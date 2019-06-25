@@ -10,6 +10,13 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  nick: {
+    type: String,
+    required: true
+  },
+  balance: {
+    type: Number
+  },
   date: {
     type: Date,
     default: Date.now

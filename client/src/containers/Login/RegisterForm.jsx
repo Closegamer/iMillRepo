@@ -30,6 +30,14 @@ let RegisterForm = props => {
             </h3>
           </div>
           <Field
+            name='nick'
+            component={TextField}
+            type='text'
+            label='Имя в системе'
+            group
+            type='text'
+          />
+          <Field
             name='email'
             component={TextField}
             type='text'
@@ -122,6 +130,10 @@ const validate = values => {
 
   if (values && !values.password) {
     errors.password = 'Введите пароль';
+  }
+
+  if (values && !values.nick) {
+    errors.nick = 'Введите имя';
   }
 
   return errors;

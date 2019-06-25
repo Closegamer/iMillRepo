@@ -155,7 +155,7 @@ export class Navigator extends Component {
               </div>
             </MDBNavItem>
             <MDBNavItem
-              active={this.props.location.pathname.includes('/about')}
+              active={this.props.location.pathname.includes('/rules')}
             >
               <MDBNavLink to='about'>
                 <MDBIcon icon='envelope' className='d-inline-inline' />{' '}
@@ -165,7 +165,9 @@ export class Navigator extends Component {
             {isLoggedIn && (
               <MDBNavItem>
                 <MDBNavLink to='#!'>
-                  <div className='d-none d-md-inline'>{user.email}</div>
+                  <div className='d-none d-md-inline'>
+                    Вы вошли как {user.nick}
+                  </div>
                 </MDBNavLink>
               </MDBNavItem>
             )}
@@ -186,15 +188,17 @@ export class Navigator extends Component {
             {isLoggedIn && (
               <React.Fragment>
                 <MDBNavItem
-                  active={this.props.location.pathname.includes('/about')}
+                  active={this.props.location.pathname.includes('/myBalance')}
                 >
                   <MDBNavLink to='about'>
                     <MDBIcon icon='credit-card' className='d-inline-inline' />{' '}
-                    <div className='d-none d-md-inline'>Баланс: 235325234</div>
+                    <div className='d-none d-md-inline'>
+                      Баланс: {user.balance}
+                    </div>
                   </MDBNavLink>
                 </MDBNavItem>
                 <MDBNavItem
-                  active={this.props.location.pathname.includes('/about')}
+                  active={this.props.location.pathname.includes('/myGames')}
                 >
                   <MDBNavLink to='about'>
                     <MDBIcon icon='trophy' className='d-inline-inline' />{' '}
@@ -202,7 +206,7 @@ export class Navigator extends Component {
                   </MDBNavLink>
                 </MDBNavItem>
                 <MDBNavItem
-                  active={this.props.location.pathname.includes('/about')}
+                  active={this.props.location.pathname.includes('/myGifts')}
                 >
                   <MDBNavLink to='about'>
                     <MDBIcon icon='candy-cane' className='d-inline-inline' />{' '}

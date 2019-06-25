@@ -60,10 +60,14 @@ const registerUserSucceed = () => ({
   type: REGISTER_USER_SUCCEED
 });
 
-export const registerUser = ({ email, password }) => (dispatch, getState) => {
+export const registerUser = ({ nick, email, password }) => (
+  dispatch,
+  getState
+) => {
   dispatch(registerUserStart());
   return axios
     .post('/api/users', {
+      nick,
       email,
       password
     })

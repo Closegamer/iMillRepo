@@ -1,3 +1,3 @@
-const SITE_NAME = 'Flowely';
+const SITE_NAME = 'iMillGames';
 
 export { SITE_NAME };

@@ -15,6 +15,9 @@ const User = require('../../models/User');
 router.post(
   '/',
   [
+    check('nick', 'Пожалуйста, введите Ваше имя в системе').isLength({
+      min: 3
+    }),
     check('email', 'Пожалуйста, введите корректый email').isEmail(),
     check('password', 'Пароль должен содержать не менее 6 символов').isLength({
       min: 6
@@ -32,8 +35,8 @@ router.post(
         .json({ success: false, error: errors.array().join(', ') });
     }
 
-    const { email, password } = req.body;
-
+    const { nick, email, password } = req.body;
+    console.log(req.body);
     try {
       let user = await User.findOne({ email });
       if (user) {
@@ -42,9 +45,13 @@ router.post(
           .json({ success: false, error: 'User already exists' });
       }
 
+      let balance = 0;
+
       user = new User({
+        nick,
         email,
-        password
+        password,
+        balance
       });
 
       const salt = await bcrypt.genSalt(10);
