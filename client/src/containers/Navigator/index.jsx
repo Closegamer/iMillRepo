@@ -131,12 +131,13 @@ export class Navigator extends Component {
           expand='md'
           fixed='top'
           scrolling
-          color='purple-gradient'
+          color='pink accent-4'
           dark
         >
           <MDBNavbarBrand href='/'>
             <strong className='white-text'>
-              <img src={logoSM2} className='img-fluid' alt='' />
+              {/* <img src={logoSM2} className='img-fluid' alt='' /> */}
+              <h2>iMillGames</h2>
             </strong>
           </MDBNavbarBrand>
           <MDBNavbarNav left>
@@ -153,6 +154,14 @@ export class Navigator extends Component {
                 <MDBIcon icon='bars' color='white' />
               </div>
             </MDBNavItem>
+            <MDBNavItem
+              active={this.props.location.pathname.includes('/about')}
+            >
+              <MDBNavLink to='about'>
+                <MDBIcon icon='envelope' className='d-inline-inline' />{' '}
+                <div className='d-none d-md-inline'>Правила</div>
+              </MDBNavLink>
+            </MDBNavItem>
             {isLoggedIn && (
               <MDBNavItem>
                 <MDBNavLink to='#!'>
@@ -162,20 +171,6 @@ export class Navigator extends Component {
             )}
           </MDBNavbarNav>
           <MDBNavbarNav right style={specialCaseNavbarStyles}>
-            <MDBNavItem
-              active={this.props.location.pathname.includes('/about')}
-            >
-              <MDBNavLink to='about'>
-                <MDBIcon icon='envelope' className='d-inline-inline' />{' '}
-                <div className='d-none d-md-inline'>Контакты</div>
-              </MDBNavLink>
-            </MDBNavItem>
-            <MDBNavItem>
-              <MDBNavLink to='#!'>
-                <MDBIcon far icon='comments' className='d-inline-inline' />{' '}
-                <div className='d-none d-md-inline'>Поддержка</div>
-              </MDBNavLink>
-            </MDBNavItem>
             {!isLoggedIn && (
               <MDBNavItem>
                 <WaveComponent
@@ -189,16 +184,42 @@ export class Navigator extends Component {
               </MDBNavItem>
             )}
             {isLoggedIn && (
-              <MDBNavItem>
-                <WaveComponent
-                  onClick={this.props.logout}
-                  tag='a'
-                  className='nav-link'
+              <React.Fragment>
+                <MDBNavItem
+                  active={this.props.location.pathname.includes('/about')}
                 >
-                  <MDBIcon icon='sign-out-alt' className='d-inline-inline' />{' '}
-                  <div className='d-none d-md-inline'>Выйти</div>
-                </WaveComponent>
-              </MDBNavItem>
+                  <MDBNavLink to='about'>
+                    <MDBIcon icon='credit-card' className='d-inline-inline' />{' '}
+                    <div className='d-none d-md-inline'>Баланс: 235325234</div>
+                  </MDBNavLink>
+                </MDBNavItem>
+                <MDBNavItem
+                  active={this.props.location.pathname.includes('/about')}
+                >
+                  <MDBNavLink to='about'>
+                    <MDBIcon icon='trophy' className='d-inline-inline' />{' '}
+                    <div className='d-none d-md-inline'>Мои игры</div>
+                  </MDBNavLink>
+                </MDBNavItem>
+                <MDBNavItem
+                  active={this.props.location.pathname.includes('/about')}
+                >
+                  <MDBNavLink to='about'>
+                    <MDBIcon icon='candy-cane' className='d-inline-inline' />{' '}
+                    <div className='d-none d-md-inline'>Мои подарки</div>
+                  </MDBNavLink>
+                </MDBNavItem>
+                <MDBNavItem>
+                  <WaveComponent
+                    onClick={this.props.logout}
+                    tag='a'
+                    className='nav-link'
+                  >
+                    <MDBIcon icon='sign-out-alt' className='d-inline-inline' />{' '}
+                    <div className='d-none d-md-inline'>Выйти</div>
+                  </WaveComponent>
+                </MDBNavItem>
+              </React.Fragment>
             )}
           </MDBNavbarNav>
         </MDBNavbar>
