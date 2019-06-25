@@ -1,0 +1,5 @@
+{
+  "mongoURI": "mongodb+srv://iMillUser1:***@iMillCluster1-w7wjp.mongodb.net/iMillDB?retryWrites=true",
+  "jwtSecret": "***",
+  "jwtRefreshSecret": "***"
+}
