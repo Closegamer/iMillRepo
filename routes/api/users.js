@@ -8,6 +8,7 @@ const { createTokenPair } = require('../../utils/TokenHelpers');
 const sendMail = require('../../utils/sendMail');
 
 const User = require('../../models/User');
+const Balance = require('../../models/Balance');
 
 // @route    POST api/users
 // @desc     Register user
@@ -36,7 +37,7 @@ router.post(
     }
 
     const { nick, email, password } = req.body;
-    console.log(req.body);
+
     try {
       let user = await User.findOne({ email });
       if (user) {
@@ -45,13 +46,10 @@ router.post(
           .json({ success: false, error: 'User already exists' });
       }
 
-      let balance = 0;
-
       user = new User({
         nick,
         email,
-        password,
-        balance
+        password
       });
 
       const salt = await bcrypt.genSalt(10);
@@ -59,6 +57,13 @@ router.post(
       user.password = await bcrypt.hash(password, salt);
 
       await user.save();
+
+      const balance = new Balance({
+        user: user.id,
+        value: 0
+      });
+
+      await balance.save();
 
       const payload = {
         user: {
@@ -83,4 +88,25 @@ router.post(
   }
 );
 
+// @route    GET api/users/balance
+// @desc     Get User Balance
+// @access   Public
+router.get('/', auth, async (req, res) => {
+  try {
+    const balance = await Balance.find({ user: req.user.id });
+    if (!balance) {
+      res.json({
+        success: false,
+        error: 'Balam=nce not found'
+      });
+    }
+    res.json({
+      success: true,
+      balance
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+});
 module.exports = router;

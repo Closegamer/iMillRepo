@@ -41,13 +41,13 @@ export default class PassField extends Component {
         label={label}
         group={group}
         type={type}
-        value={input.value}
         autoComplete='off'
         containerClass={containerClass}
         icon={icon}
         className={!!error ? 'is-invalid' : null}
         disabled={disabled}
         readOnly={readonly}
+        defaultValue={input.value}
       >
         <div className='invalid-tooltip'>{error}</div>
       </MDBInput>

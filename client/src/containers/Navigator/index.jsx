@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import { toggleLoginForm, logout } from '../../ducks/auth';
+import { toggleBalanceForm } from '../../ducks/balance';
 import { withRouter } from 'react-router-dom';
 import injectSheet from 'react-jss';
 import logo from '../../img/logo.png';
@@ -30,6 +31,7 @@ import {
 export class Navigator extends Component {
   static propTypes = {
     toggleLoginForm: PropTypes.func.isRequired,
+    toggleBalanceForm: PropTypes.func.isRequired,
     isLoggedIn: PropTypes.bool.isRequired
   };
 
@@ -49,7 +51,7 @@ export class Navigator extends Component {
       flexDirection: 'row'
     };
 
-    const { classes, isLoggedIn, user } = this.props;
+    const { classes, isLoggedIn, user, balance } = this.props;
 
     return (
       <div className='mdb-skin'>
@@ -187,15 +189,17 @@ export class Navigator extends Component {
             )}
             {isLoggedIn && (
               <React.Fragment>
-                <MDBNavItem
-                  active={this.props.location.pathname.includes('/myBalance')}
-                >
-                  <MDBNavLink to='about'>
+                <MDBNavItem>
+                  <WaveComponent
+                    onClick={this.props.toggleBalanceForm}
+                    tag='a'
+                    className='nav-link'
+                  >
                     <MDBIcon icon='credit-card' className='d-inline-inline' />{' '}
                     <div className='d-none d-md-inline'>
-                      Баланс: {user.balance}
+                      Баланс: {balance.value}
                     </div>
-                  </MDBNavLink>
+                  </WaveComponent>
                 </MDBNavItem>
                 <MDBNavItem
                   active={this.props.location.pathname.includes('/myGames')}
@@ -233,13 +237,15 @@ export class Navigator extends Component {
   }
 }
 
-const mapStateToProps = ({ auth }) => ({
+const mapStateToProps = ({ auth, balance }) => ({
   isLoggedIn: auth.isLoggedIn,
-  user: auth.user
+  user: auth.user,
+  balance
 });
 
 const mapDispatchToProps = dispatch => ({
   toggleLoginForm: bindActionCreators(toggleLoginForm, dispatch),
+  toggleBalanceForm: bindActionCreators(toggleBalanceForm, dispatch),
   logout: bindActionCreators(logout, dispatch)
 });
 

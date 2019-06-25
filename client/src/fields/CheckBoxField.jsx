@@ -26,11 +26,11 @@ export class CheckBoxField extends Component {
         onBlur={input.onBlur}
         onFocus={input.onFocus}
         label={label}
-        value={input.value}
         autoComplete='off'
         className={!!error ? 'is-invalid' : null}
         disabled={disabled}
         readOnly={readonly}
+        defaultValue={input.value}
       >
         <div className='invalid-tooltip'>{error}</div>
       </MDBInput>

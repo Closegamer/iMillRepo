@@ -3,6 +3,7 @@ import axios from 'axios';
 import Immutable from 'seamless-immutable';
 import { SubmissionError } from 'redux-form';
 import { toast, MDBIcon } from 'mdbreact';
+import { getBalance } from './balance';
 
 const prefix = 'auth';
 
@@ -42,6 +43,7 @@ export const loadUser = () => (dispatch, getState) => {
     .get('/api/auth')
     .then(response => {
       dispatch(loadUserSucceed(response.data.user));
+      dispatch(getBalance());
     })
     .catch(error => {
       dispatch(loadUserFailed(error.message));
@@ -250,6 +252,7 @@ export default function reducer(state = initialState, action = {}) {
         userLoadedAt: 0,
         user: {}
       });
+
     default:
       return state;
   }
