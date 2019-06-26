@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { MDBContainer, MDBRow, MDBCol, MDBBtn } from 'mdbreact';
 import styles from '../styles.css';
 
@@ -12,7 +13,9 @@ const createGame = () => {
   return <div />;
 };
 
-const AdminPanel = () => {
+const AdminPanel = props => {
+  const { handleSubmit, submitting, error, classes, toggleFormType } = props;
+  console.log(props);
   return (
     <MDBContainer className={'admin-cont'} fluid>
       <MDBRow>
