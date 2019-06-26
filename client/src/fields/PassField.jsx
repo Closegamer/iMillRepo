@@ -47,7 +47,7 @@ export default class PassField extends Component {
         className={!!error ? 'is-invalid' : null}
         disabled={disabled}
         readOnly={readonly}
-        value={input.value}
+        valueDefault={input.value}
       >
         <div className='invalid-tooltip'>{error}</div>
       </MDBInput>
