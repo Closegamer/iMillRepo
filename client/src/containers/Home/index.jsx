@@ -13,13 +13,13 @@ import {
 } from 'mdbreact';
 
 import Intro from './components/Intro';
-import Recent from './components/Recent';
+import Playground from './components/Playground';
 
 function Page(props) {
   return (
     <React.Fragment>
-      <Intro />
-      <Recent />
+      {/* <Intro /> */}
+      <Playground />
     </React.Fragment>
   );
 }
