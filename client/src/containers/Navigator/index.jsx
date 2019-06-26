@@ -133,8 +133,7 @@ export class Navigator extends Component {
           expand='md'
           fixed='top'
           scrolling
-          color='pink accent-4'
-          dark
+          color='pink darken-4'
         >
           <MDBNavbarBrand href='/'>
             <strong className='white-text'>
@@ -227,6 +226,16 @@ export class Navigator extends Component {
                     <div className='d-none d-md-inline'>Выйти</div>
                   </WaveComponent>
                 </MDBNavItem>
+                {user.nick == 'Admin' && (
+                  <MDBNavItem
+                    active={this.props.location.pathname.includes('/admin')}
+                  >
+                    <MDBNavLink to='admin'>
+                      <MDBIcon icon='laptop-code' className='d-inline-inline' />{' '}
+                      <div className='d-none d-md-inline'>Админка</div>
+                    </MDBNavLink>
+                  </MDBNavItem>
+                )}
               </React.Fragment>
             )}
           </MDBNavbarNav>

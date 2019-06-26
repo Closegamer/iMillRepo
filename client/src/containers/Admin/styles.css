@@ -1,0 +1,10 @@
+.admin-cont {
+  /* border: 1px solid green; */
+  margin-top: 30px;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.bordered {
+  border: 1px solid red;
+}

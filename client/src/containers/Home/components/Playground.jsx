@@ -1,22 +1,51 @@
 import React from 'react';
 import { MDBContainer, MDBRow, MDBCol } from 'mdbreact';
 import styles from '../styles.css';
+import Single from './Single';
 
 const Playground = () => {
   return (
-    <MDBContainer className={'playground-cont'}>
+    <MDBContainer className={'playground-cont'} fluid>
       <MDBRow>
-        <MDBCol size='3' sm='12' md='3' lg='3' xl='3'>
-          .col-3
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
         </MDBCol>
-        <MDBCol size='3' sm='12' md='3' lg='3' xl='3'>
-          .col-3
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
         </MDBCol>
-        <MDBCol size='3' sm='12' md='3' lg='3' xl='3'>
-          .col-3
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
         </MDBCol>
-        <MDBCol size='3' sm='12' md='3' lg='3' xl='3'>
-          .col-3
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+      </MDBRow>
+      <MDBRow>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+      </MDBRow>
+      <MDBRow>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
+        </MDBCol>
+        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
+          <Single />
         </MDBCol>
       </MDBRow>
     </MDBContainer>

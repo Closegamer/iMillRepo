@@ -1,0 +1,38 @@
+const mongoose = require('mongoose');
+
+const GamesSchema = new mongoose.Schema(
+  {
+    uuid: {
+      type: String,
+      required: true,
+      unique: true
+    },
+    humanId: {
+      type: Number,
+      required: true
+    },
+    marketPrice: {
+      type: Number,
+      required: true
+    },
+    currentPrice: {
+      type: Number,
+      required: true
+    },
+    status: {
+      type: String,
+      required: true
+    },
+    duration: {
+      type: Number,
+      required: true
+    },
+    autoBetting: {
+      type: Boolean,
+      required: true
+    }
+  },
+  { versionKey: false }
+);
+
+module.exports = Games = mongoose.model('games', GamesSchema);
