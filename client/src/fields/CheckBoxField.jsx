@@ -30,7 +30,7 @@ export class CheckBoxField extends Component {
         className={!!error ? 'is-invalid' : null}
         disabled={disabled}
         readOnly={readonly}
-        defaultValue={input.value}
+        value={input.value}
       >
         <div className='invalid-tooltip'>{error}</div>
       </MDBInput>

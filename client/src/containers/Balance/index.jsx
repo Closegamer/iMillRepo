@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import * as balanceActions from '../../ducks/balance';
 import injectSheet from 'react-jss';
+import Form from './Form';
 
 import signInImg from './../../img/signin.jpg';
 
@@ -11,7 +12,7 @@ import './style.css';
 
 import { MDBContainer, MDBModal } from 'mdbreact';
 
-export class Login extends Component {
+export class Balance extends Component {
   static propTypes = {
     actions: PropTypes.shape({
       toggleBalanceForm: PropTypes.func
@@ -21,11 +22,16 @@ export class Login extends Component {
   };
 
   onBalanceSubmit = values => {
-    console.log(values);
+    return this.props.actions.setBalance(values).then(res => {
+      if (res.success) {
+        this.props.actions.toggleBalanceForm();
+      }
+    });
   };
 
   render() {
     const { showBalanceForm, classes, actions } = this.props;
+    console.log(showBalanceForm);
     if (!showBalanceForm) return null;
 
     return (
@@ -39,15 +45,15 @@ export class Login extends Component {
           //backdrop={false}
           //onClick={e => alert(1)}
         >
-          wsqclkj'lkj'
+          <Form classes={classes} onSubmit={this.onBalanceSubmit} />
         </MDBModal>
       </MDBContainer>
     );
   }
 }
 
-const mapStateToProps = ({ auth }) => ({
-  showBalanceForm: auth.showBalanceForm
+const mapStateToProps = ({ balance }) => ({
+  showBalanceForm: balance.showBalanceForm
 });
 
 const mapDispatchToProps = dispatch => ({
@@ -93,4 +99,4 @@ const styles = {
 export default connect(
   mapStateToProps,
   mapDispatchToProps
-)(injectSheet(styles)(Login));
+)(injectSheet(styles)(Balance));

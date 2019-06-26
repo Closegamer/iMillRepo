@@ -2,7 +2,7 @@ import React, { Fragment, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
 import Navigator from './containers/Navigator';
 import LoginForm from './containers/Login';
-import BalanceForm from './containers/Login';
+import BalanceForm from './containers/Balance';
 import Routes from './Routes';
 import setInterceptors from './utils/setInterceptors';
 import { loadUser } from './ducks/auth';

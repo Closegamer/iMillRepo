@@ -1,6 +1,8 @@
+import React from 'react';
 import Immutable from 'seamless-immutable';
 import axios from 'axios';
 import { SubmissionError } from 'redux-form';
+import { toast, MDBIcon } from 'mdbreact';
 
 const prefix = 'balance';
 
@@ -47,6 +49,41 @@ export const getBalance = () => dispatch => {
     });
 };
 
+const SET_BALANCE_SUCCESS = `${prefix}/SET_BALANCE_SUCCESS`;
+
+const setBalanceSuccess = data => ({
+  type: SET_BALANCE_SUCCESS,
+  balance: data.balance,
+  fetchedAt: Date.now()
+});
+
+export const setBalance = ({ balance }) => dispatch => {
+  return axios
+    .post('/api/users/balance', {
+      balance
+    })
+    .then(response => {
+      if (!response.data.success) {
+        throw new Error(response.data.error);
+      } else {
+        dispatch(setBalanceSuccess(response.data));
+        toast.success(
+          <span>
+            <MDBIcon far icon='check-circle' /> баланс пополнен на {balance}
+          </span>,
+          {
+            closeButton: false,
+            position: 'bottom-left'
+          }
+        );
+        return response.data;
+      }
+    })
+    .catch(error => {
+      throw new SubmissionError({ _error: error.response.data.error });
+    });
+};
+
 const initialState = Immutable({
   showBalanceForm: false,
   value: 0,
@@ -78,6 +115,12 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         balanceIsLoading: false,
         balanceError: action.error
+      });
+
+    case SET_BALANCE_SUCCESS:
+      return Immutable.merge(state, {
+        value: action.balance.value,
+        fetchedAt: action.fetchedAt
       });
     default:
       return state;

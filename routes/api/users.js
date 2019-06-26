@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const config = require('config');
 const { check, validationResult } = require('express-validator/check');
 const { createTokenPair } = require('../../utils/TokenHelpers');
+const auth = require('../../middleware/auth');
 const sendMail = require('../../utils/sendMail');
 
 const User = require('../../models/User');
@@ -91,13 +92,13 @@ router.post(
 // @route    GET api/users/balance
 // @desc     Get User Balance
 // @access   Public
-router.get('/', auth, async (req, res) => {
+router.get('/balance', auth, async (req, res) => {
   try {
-    const balance = await Balance.find({ user: req.user.id });
+    const balance = await Balance.findOne({ user: req.user.id });
     if (!balance) {
       res.json({
         success: false,
-        error: 'Balam=nce not found'
+        error: 'Balamnce not found'
       });
     }
     res.json({
@@ -109,4 +110,44 @@ router.get('/', auth, async (req, res) => {
     res.status(500).send('Server Error');
   }
 });
+
+// @route    POST api/users/balance
+// @desc     POST User Balance
+// @access   Public
+router.post(
+  '/balance',
+  auth,
+  [check('balance', 'Пожалуйста, введите сумму').isNumeric()],
+  async (req, res) => {
+    const errors = validationResult(req).formatWith(
+      ({ location, msg, param, value, nestedErrors }) => {
+        return `${msg}`;
+      }
+    );
+    if (!errors.isEmpty()) {
+      return res
+        .status(400)
+        .json({ success: false, error: errors.array().join(', ') });
+    }
+
+    const { balance } = req.body;
+    const user = req.user;
+    try {
+      const currentBalance = await Balance.findOne({ user: user.id });
+
+      await Balance.updateOne(
+        { user: user.id },
+        { value: currentBalance.value + balance }
+      );
+
+      const updated = await Balance.findOne({ user: user.id });
+
+      res.json({ success: true, balance: updated });
+    } catch (err) {
+      console.error(err.message);
+      res.status(500).send('Server error');
+    }
+  }
+);
+
 module.exports = router;
