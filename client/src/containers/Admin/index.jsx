@@ -5,36 +5,11 @@ import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../ducks/games';
 import { withRouter } from 'react-router-dom';
 import { Route, Switch } from 'react-router-dom';
-import { loadGames, createGames } from '../../ducks/games';
+import { loadGames } from '../../ducks/games';
+import Games from './Games';
 
 import { MDBContainer, MDBRow, MDBCol, MDBBtn, MDBNavLink } from 'mdbreact';
 import './styles.css';
-
-const Games = () => (
-  <div>
-    Игры
-    <MDBNavLink to={`/admin/games/create`}>
-      <MDBBtn color='unique' className='admin-buttons' onClick={createGames}>
-        Создать игру
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/games/list`}>
-      <MDBBtn color='unique' className='admin-buttons' onClick={loadGames}>
-        Все игры
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/games/edit`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Редактировать игру
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/games/remove`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Удалить игру
-      </MDBBtn>
-    </MDBNavLink>
-  </div>
-);
 
 const Users = () => (
   <div>
@@ -66,7 +41,12 @@ const Lost = () => <div>404</div>;
 
 export class Admin extends Component {
   render() {
-    const { match } = this.props;
+    const {
+      match,
+      games,
+      gamesLoadingInProgress,
+      gamesLoadingError
+    } = this.props;
 
     return (
       <div className='mdb-skin'>
@@ -109,4 +89,19 @@ export class Admin extends Component {
   }
 }
 
-export default Admin;
+Admin.propTypes = {};
+
+const mapStateToProps = ({ games }) => ({
+  games: games.list,
+  gamesLoadingInProgress: games.gamesLoadingInProgress,
+  gamesLoadingError: games.gamesLoadingError
+});
+
+const mapDispatchToProps = dispatch => ({
+  actions: bindActionCreators({ ...gamesActions }, dispatch)
+});
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(Admin);

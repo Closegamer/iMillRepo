@@ -19,6 +19,9 @@ const GamesSchema = new mongoose.Schema(
       type: Number,
       required: true
     },
+    totalIncome: {
+      type: Number
+    },
     status: {
       type: String,
       required: true

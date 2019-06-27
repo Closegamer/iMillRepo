@@ -59,7 +59,7 @@ const initialState = Immutable({
   gamesLoadingInProgress: false,
   gamesLoadingError: '',
   gamesLoadedAt: 0,
-  games: {}
+  list: []
 });
 
 // Reducer
@@ -73,7 +73,7 @@ export default function reducer(state = initialState, action = {}) {
 
     case LOADING_GAMES_SUCCEED:
       return Immutable.merge(state, {
-        games: action.games,
+        list: action.games,
         gamesLoadedAt: action.fetchedAt,
         gamesLoadingInProgress: false,
         gamesLoadingError: ''

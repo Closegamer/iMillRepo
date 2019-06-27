@@ -55,10 +55,10 @@ router.post('/admin/games/create', async (req, res) => {
   }
 });
 
-// @route    GET api/games/list
+// @route    GET api/admin/games/list
 // @desc     Game list
 // @access   Public
-router.get('/admin/games/list', async (req, res) => {
+router.get('/games/list', async (req, res) => {
   console.log('api admin games list');
   try {
     let games = await Games.find();
