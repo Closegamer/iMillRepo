@@ -82,14 +82,14 @@ let RegisterForm = props => {
               >
                 {submitting ? (
                   <React.Fragment>
-                    <div class='spinner-grow spinner-grow-sm' role='status'>
-                      <span class='sr-only'>Загрузка...</span>
+                    <div className='spinner-grow spinner-grow-sm' role='status'>
+                      <span className='sr-only'>Загрузка...</span>
                     </div>
-                    <div class='spinner-grow spinner-grow-sm' role='status'>
-                      <span class='sr-only'>Загрузка...</span>
+                    <div className='spinner-grow spinner-grow-sm' role='status'>
+                      <span className='sr-only'>Загрузка...</span>
                     </div>
-                    <div class='spinner-grow spinner-grow-sm' role='status'>
-                      <span class='sr-only'>Загрузка...</span>
+                    <div className='spinner-grow spinner-grow-sm' role='status'>
+                      <span className='sr-only'>Загрузка...</span>
                     </div>
                   </React.Fragment>
                 ) : (

@@ -226,7 +226,7 @@ export class Navigator extends Component {
                     <div className='d-none d-md-inline'>Выйти</div>
                   </WaveComponent>
                 </MDBNavItem>
-                {user.nick == 'Admin' && (
+                {user.role == 'admin' && (
                   <MDBNavItem
                     active={this.props.location.pathname.includes('/admin')}
                   >

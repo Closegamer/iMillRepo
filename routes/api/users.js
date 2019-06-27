@@ -37,7 +37,7 @@ router.post(
         .json({ success: false, error: errors.array().join(', ') });
     }
 
-    const { nick, email, password } = req.body;
+    const { nick, email, password, role } = req.body;
 
     try {
       let user = await User.findOne({ email });
@@ -47,10 +47,13 @@ router.post(
           .json({ success: false, error: 'User already exists' });
       }
 
+      let role = 'gamer';
+
       user = new User({
         nick,
         email,
-        password
+        password,
+        role
       });
 
       const salt = await bcrypt.genSalt(10);
@@ -68,7 +71,8 @@ router.post(
 
       const payload = {
         user: {
-          id: user.id
+          id: user.id,
+          role: user.role
         }
       };
 
