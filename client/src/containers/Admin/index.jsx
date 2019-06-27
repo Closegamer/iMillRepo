@@ -1,16 +1,15 @@
-import React from 'react';
-import PropTypes from 'prop-types';
+import React, { Component } from 'react';
+import ControlPanel from './ControlPanel';
+import './styles.css';
 
-import AdminPanel from './components/AdminPanel';
-
-function Page(props) {
-  return (
-    <React.Fragment>
-      <AdminPanel props={props} />
-    </React.Fragment>
-  );
+export class Admin extends Component {
+  render() {
+    return (
+      <React.Fragment>
+        <ControlPanel />
+      </React.Fragment>
+    );
+  }
 }
 
-Page.propTypes = {};
-
-export default Page;
+export default Admin;
