@@ -9,6 +9,10 @@
   border: 1px solid red;
 }
 
+.rightBordered {
+  border-right: 1px solid gray;
+}
+
 .admin-buttons {
   width: 250px;
   height: 50px;

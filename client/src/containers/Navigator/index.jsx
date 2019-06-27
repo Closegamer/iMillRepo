@@ -158,7 +158,7 @@ export class Navigator extends Component {
             <MDBNavItem
               active={this.props.location.pathname.includes('/rules')}
             >
-              <MDBNavLink to='about'>
+              <MDBNavLink to='/about'>
                 <MDBIcon icon='envelope' className='d-inline-inline' />{' '}
                 <div className='d-none d-md-inline'>Правила</div>
               </MDBNavLink>
@@ -230,7 +230,7 @@ export class Navigator extends Component {
                   <MDBNavItem
                     active={this.props.location.pathname.includes('/admin')}
                   >
-                    <MDBNavLink to='admin'>
+                    <MDBNavLink to='/admin'>
                       <MDBIcon icon='laptop-code' className='d-inline-inline' />{' '}
                       <div className='d-none d-md-inline'>Админка</div>
                     </MDBNavLink>

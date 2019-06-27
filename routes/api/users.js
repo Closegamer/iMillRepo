@@ -102,7 +102,7 @@ router.get('/balance', auth, async (req, res) => {
     if (!balance) {
       res.json({
         success: false,
-        error: 'Balamnce not found'
+        error: 'Balance not found'
       });
     }
     res.json({

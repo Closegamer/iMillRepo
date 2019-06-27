@@ -7,11 +7,13 @@ const Games = require('../../models/Games');
 // @route    POST api/games
 // @desc     Create new game
 // @access   Public
-router.post('/game-create', [], async (req, res) => {
+router.post('/admin/games/create', async (req, res) => {
+  console.log('api admin games create');
   const {
     humanId,
     marketPrice,
     currentPrice,
+    totalIncome,
     status,
     duration,
     autoBetting
@@ -20,14 +22,16 @@ router.post('/game-create', [], async (req, res) => {
   try {
     let game = await Games.findOne({ humanId });
     if (game) {
-      return res
-        .status(400)
-        .json({ success: false, error: 'HumanId already exists' });
+      return res.status(400).json({
+        success: false,
+        error: 'Game with this HumanId already exists'
+      });
     }
 
     let humanId = '234534';
     let marketPrice = 30000;
     let currentPrice = 50;
+    let totalIncome = 5000000;
     let status = 'active';
     let duration = 30;
     let autoBetting = false;
@@ -36,6 +40,7 @@ router.post('/game-create', [], async (req, res) => {
       humanId,
       marketPrice,
       currentPrice,
+      totalIncome,
       status,
       duration,
       autoBetting
@@ -44,6 +49,27 @@ router.post('/game-create', [], async (req, res) => {
     await game.save();
 
     res.json({ success: true, game: humanId });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route    GET api/games/list
+// @desc     Game list
+// @access   Public
+router.get('/admin/games/list', async (req, res) => {
+  console.log('api admin games list');
+  try {
+    let games = await Games.find();
+    if (games.length < 1) {
+      return res.status(400).json({
+        success: false,
+        error: 'No games in collection'
+      });
+    }
+
+    res.json({ success: true, games: games });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

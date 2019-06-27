@@ -6,7 +6,6 @@ import { connect } from 'react-redux';
 import { Field, reduxForm, formValueSelector } from 'redux-form';
 import { MDBCard, MDBRow, MDBCol, MDBIcon, MDBBtn } from 'mdbreact';
 import { TextField, PassField, CheckBoxField } from '../../fields';
-import { SITE_NAME } from '../../constants';
 
 let RegisterForm = props => {
   const {
