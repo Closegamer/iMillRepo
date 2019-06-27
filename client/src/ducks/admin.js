@@ -33,7 +33,7 @@ const loadGamesCanceled = () => ({
 export const loadGames = () => (dispatch, getState) => {
   dispatch(loadGamesStart());
   return axios
-    .get('/api/admin/load-all-games')
+    .get('/api/admin/show-all-games')
     .then(response => {
       dispatch(loadGamesSucceed(response.data.games));
     })
@@ -72,6 +72,11 @@ export default function reducer(state = initialState, action = {}) {
         gamesLoadingError: action.error
       });
 
+    case LOADING_GAMES_CANCELED:
+      return Immutable.merge(state, {
+        gamesLoadingInProgress: false,
+        gamesLoadingError: action.error
+      });
     default:
       return state;
   }

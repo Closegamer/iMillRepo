@@ -8,3 +8,8 @@
 .bordered {
   border: 1px solid red;
 }
+
+.admin-buttons {
+  width: 250px;
+  height: 50px;
+}

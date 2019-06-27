@@ -7,7 +7,7 @@ const Rules = () => {
     <MDBContainer className={'about-cont'} fluid>
       <MDBRow>
         <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          Всякие правила
+          <h3>Всякие правила</h3>
         </MDBCol>
       </MDBRow>
     </MDBContainer>
