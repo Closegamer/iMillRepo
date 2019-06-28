@@ -10,6 +10,7 @@ function Routes() {
     <Suspense fallback={<div>Loading...</div>}>
       <Switch>
         <Route exact path='/' component={Home} />
+        <Route exact path='/playground' component={Home} />
         <Route path='/about' component={About} />
         <Route path='/admin' component={Admin} />
       </Switch>

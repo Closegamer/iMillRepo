@@ -1,55 +1,53 @@
-import React from 'react';
-import { MDBContainer, MDBRow, MDBCol } from 'mdbreact';
-import styles from '../styles.css';
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import { connect } from 'react-redux';
+import { MDBNavLink, MDBBtn, MDBSpinner } from 'mdbreact';
+import { bindActionCreators } from 'redux';
+import * as playgroundActions from '../../../ducks/playground';
 import Single from './Single';
+import '../styles.css';
 
-const Playground = () => {
-  return (
-    <MDBContainer className={'playground-cont'} fluid>
-      <MDBRow>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-      </MDBRow>
-      <MDBRow>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-      </MDBRow>
-      <MDBRow>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-        <MDBCol xs='12' sm='3' md='3' lg='3' xl='3'>
-          <Single />
-        </MDBCol>
-      </MDBRow>
-    </MDBContainer>
-  );
-};
+export class Playground extends Component {
+  static propTypes = {};
 
-export default Playground;
+  componentDidMount() {
+    const { gamesLoadedAt, actions } = this.props;
+    if (!gamesLoadedAt) {
+      actions.loadGames();
+    }
+  }
+
+  render() {
+    const {
+      playground,
+      gamesLoadingInProgress,
+      gamesLoadingError
+    } = this.props;
+
+    if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
+
+    if (gamesLoadingInProgress) return <MDBSpinner />;
+
+    return (
+      <React.Fragment>
+        <Single />
+      </React.Fragment>
+    );
+  }
+}
+
+const mapStateToProps = ({ playground }) => ({
+  playground: playground.list,
+  gamesLoadingInProgress: playground.gamesLoadingInProgress,
+  gamesLoadingError: playground.gamesLoadingError,
+  gamesLoadedAt: playground.gamesLoadedAt
+});
+
+const mapDispatchToProps = dispatch => ({
+  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+});
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(Playground);

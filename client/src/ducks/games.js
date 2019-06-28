@@ -4,7 +4,7 @@ import Immutable from 'seamless-immutable';
 import { SubmissionError } from 'redux-form';
 import { toast, MDBIcon } from 'mdbreact';
 
-const prefix = 'games';
+const prefix = 'games_for_admin';
 
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
 const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;

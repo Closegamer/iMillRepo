@@ -36,6 +36,7 @@ export const loadUsers = () => (dispatch, getState) => {
     .get('/api/admin/users/list')
     .then(response => {
       dispatch(loadUsersSucceed(response.data.users));
+      dispatch(loadUsersSucceed(response.data.users));
     })
     .catch(error => {
       dispatch(loadUsersFailed(error.message));

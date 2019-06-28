@@ -5,6 +5,7 @@ import auth from './auth';
 import games from './games';
 import users from './users';
 import admin from './admin';
+import playground from './playground';
 
 export default combineReducers({
   auth,
@@ -12,5 +13,6 @@ export default combineReducers({
   form,
   games,
   users,
-  admin
+  admin,
+  playground
 });
