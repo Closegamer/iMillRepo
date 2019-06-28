@@ -3,6 +3,7 @@ const router = express.Router();
 const config = require('config');
 
 const Games = require('../../models/Games');
+const Users = require('../../models/User');
 
 // @route    POST api/games
 // @desc     Create new game
@@ -70,6 +71,27 @@ router.get('/games/list', async (req, res) => {
     }
 
     res.json({ success: true, games: games });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route    GET api/admin/users/list
+// @desc     Users list
+// @access   Public
+router.get('/users/list', async (req, res) => {
+  console.log('api admin users list');
+  try {
+    let users = await Users.find();
+    if (users.length < 1) {
+      return res.status(400).json({
+        success: false,
+        error: 'No users in collection'
+      });
+    }
+
+    res.json({ success: true, users: users });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

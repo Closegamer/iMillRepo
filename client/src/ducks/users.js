@@ -33,7 +33,7 @@ const loadUsersCanceled = () => ({
 export const loadUsers = () => (dispatch, getState) => {
   dispatch(loadUsersStart());
   return axios
-    .get('/api/users/show-all-users')
+    .get('/api/admin/users/list')
     .then(response => {
       dispatch(loadUsersSucceed(response.data.users));
     })
@@ -46,7 +46,7 @@ const initialState = Immutable({
   usersLoadingInProgress: false,
   usersLoadingError: '',
   usersLoadedAt: 0,
-  users: {}
+  list: []
 });
 
 // Reducer
@@ -60,7 +60,7 @@ export default function reducer(state = initialState, action = {}) {
 
     case LOADING_USERS_SUCCEED:
       return Immutable.merge(state, {
-        users: action.games,
+        list: action.users,
         usersLoadedAt: action.fetchedAt,
         usersLoadingInProgress: false,
         usersLoadingError: ''

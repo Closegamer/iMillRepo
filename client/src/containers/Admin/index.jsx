@@ -3,39 +3,14 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../ducks/games';
+import * as usersActions from '../../ducks/users';
 import { withRouter } from 'react-router-dom';
 import { Route, Switch } from 'react-router-dom';
-import { loadGames } from '../../ducks/games';
 import Games from './Games';
+import Users from './Users';
 
 import { MDBContainer, MDBRow, MDBCol, MDBBtn, MDBNavLink } from 'mdbreact';
 import './styles.css';
-
-const Users = () => (
-  <div>
-    Пользователи
-    <MDBNavLink to={`/admin/users/list`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Все пользователи
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/users/create`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Создать
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/users/edit`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Редактировать
-      </MDBBtn>
-    </MDBNavLink>
-    <MDBNavLink to={`/admin/users/block`}>
-      <MDBBtn color='unique' className='admin-buttons'>
-        Заблокировать
-      </MDBBtn>
-    </MDBNavLink>
-  </div>
-);
 
 const Lost = () => <div>404</div>;
 
@@ -45,7 +20,10 @@ export class Admin extends Component {
       match,
       games,
       gamesLoadingInProgress,
-      gamesLoadingError
+      gamesLoadingError,
+      users,
+      usersLoadingInProgress,
+      usersLoadingError
     } = this.props;
 
     return (
@@ -57,7 +35,14 @@ export class Admin extends Component {
             </MDBCol>
           </MDBRow>
           <MDBRow>
-            <MDBCol size='3' className='rightBordered'>
+            <MDBCol
+              xs='12'
+              sm='3'
+              md='3'
+              lg='3'
+              xl='3'
+              className='rightBordered'
+            >
               <MDBNavLink to={`${match.path}/games`}>
                 <MDBBtn color='unique' className='admin-buttons'>
                   Игры
@@ -69,7 +54,7 @@ export class Admin extends Component {
                 </MDBBtn>
               </MDBNavLink>
             </MDBCol>
-            <MDBCol size='9'>
+            <MDBCol xs='12' sm='9' md='9' lg='9' xl='9'>
               <Switch>
                 <Route path={`${match.path}/`} exact component={Games} />
                 <Route path={`${match.path}/games`} component={Games} />
@@ -91,14 +76,17 @@ export class Admin extends Component {
 
 Admin.propTypes = {};
 
-const mapStateToProps = ({ games }) => ({
+const mapStateToProps = ({ games, users }) => ({
   games: games.list,
   gamesLoadingInProgress: games.gamesLoadingInProgress,
-  gamesLoadingError: games.gamesLoadingError
+  gamesLoadingError: games.gamesLoadingError,
+  users: users.list,
+  usersLoadingInProgress: users.usersLoadingInProgress,
+  usersLoadingError: users.usersLoadingError
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions }, dispatch)
+  actions: bindActionCreators({ ...gamesActions, ...usersActions }, dispatch)
 });
 
 export default connect(
