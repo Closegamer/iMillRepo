@@ -26,6 +26,14 @@ const GamesSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    caption: {
+      type: String,
+      required: true
+    },
+    description: {
+      type: String,
+      required: true
+    },
     duration: {
       type: Number,
       required: true

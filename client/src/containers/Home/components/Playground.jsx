@@ -27,10 +27,9 @@ export class Playground extends Component {
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
     if (gamesLoadingInProgress) return <MDBSpinner />;
-
     return (
       <React.Fragment>
-        <Single />
+        <Single props={this.props} />
       </React.Fragment>
     );
   }

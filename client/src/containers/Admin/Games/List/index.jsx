@@ -29,7 +29,7 @@ export class List extends Component {
           <h3>Управление играми</h3>
           <br />
           <div
-            class='btn-group btn-group-lg'
+            className='btn-group btn-group-lg'
             role='group'
             aria-label='Games admin buttons'
           >

@@ -21,6 +21,8 @@ export class Admin extends Component {
       games,
       gamesLoadingInProgress,
       gamesLoadingError,
+      gameCreationInProgress,
+      gameCreationError,
       users,
       usersLoadingInProgress,
       usersLoadingError
@@ -80,6 +82,8 @@ const mapStateToProps = ({ games, users }) => ({
   games: games.list,
   gamesLoadingInProgress: games.gamesLoadingInProgress,
   gamesLoadingError: games.gamesLoadingError,
+  gameCreationInProgress: games.gameCreationInProgress,
+  gameCreationError: games.gameCreationError,
   users: users.list,
   usersLoadingInProgress: users.usersLoadingInProgress,
   usersLoadingError: users.usersLoadingError

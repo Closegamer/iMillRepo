@@ -18,7 +18,6 @@ router.get('/', async (req, res) => {
       });
     }
 
-    console.log(games);
     res.json({ success: true, playground: games });
   } catch (err) {
     console.error(err.message);

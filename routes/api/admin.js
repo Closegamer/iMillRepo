@@ -8,7 +8,7 @@ const Users = require('../../models/User');
 // @route    POST api/games
 // @desc     Create new game
 // @access   Public
-router.post('/admin/games/create', async (req, res) => {
+router.post('/games/create', async (req, res) => {
   console.log('api admin games create');
   const {
     humanId,
@@ -17,6 +17,8 @@ router.post('/admin/games/create', async (req, res) => {
     totalIncome,
     status,
     duration,
+    caption,
+    description,
     autoBetting
   } = req.body;
 
@@ -29,13 +31,15 @@ router.post('/admin/games/create', async (req, res) => {
       });
     }
 
-    let humanId = '234534';
-    let marketPrice = 30000;
-    let currentPrice = 50;
-    let totalIncome = 5000000;
-    let status = 'active';
-    let duration = 30;
-    let autoBetting = false;
+    humanId = '12334534';
+    marketPrice = 30000;
+    currentPrice = 50;
+    totalIncome = 5000000;
+    status = 'active';
+    duration = 30;
+    caption = 'Соковыжималка';
+    description = 'Очень здоровская соковыжималска';
+    autoBetting = false;
 
     game = new Games({
       humanId,
@@ -44,6 +48,8 @@ router.post('/admin/games/create', async (req, res) => {
       totalIncome,
       status,
       duration,
+      caption,
+      description,
       autoBetting
     });
 
