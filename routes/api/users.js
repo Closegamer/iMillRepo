@@ -56,18 +56,19 @@ router.post(
         role
       });
 
-      const salt = await bcrypt.genSalt(10);
-
-      user.password = await bcrypt.hash(password, salt);
-
-      await user.save();
-
       const balance = new Balance({
         user: user.id,
         value: 0
       });
 
       await balance.save();
+
+      const salt = await bcrypt.genSalt(10);
+
+      user.password = await bcrypt.hash(password, salt);
+      user.balance = balance.id;
+
+      await user.save();
 
       const payload = {
         user: {

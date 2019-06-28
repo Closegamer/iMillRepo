@@ -19,6 +19,8 @@ export class List extends Component {
   render() {
     const { users, usersLoadingInProgress, usersLoadingError } = this.props;
 
+    // console.log(this.props);
+
     if (!!usersLoadingError) return <div>{usersLoadingError}</div>;
 
     if (usersLoadingInProgress) return <MDBSpinner />;
@@ -77,7 +79,7 @@ export class List extends Component {
                       <td>{user.nick}</td>
                       <td>{user.email}</td>
                       <td>{user.role}</td>
-                      <td>-</td>
+                      <td>{!!user.balance && user.balance.value}</td>
                       <td>{user.date}</td>
                     </tr>
                   );

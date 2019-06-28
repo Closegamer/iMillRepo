@@ -60,7 +60,6 @@ router.post('/admin/games/create', async (req, res) => {
 // @desc     Game list
 // @access   Public
 router.get('/games/list', async (req, res) => {
-  console.log('api admin games list');
   try {
     let games = await Games.find();
     if (games.length < 1) {
@@ -81,9 +80,8 @@ router.get('/games/list', async (req, res) => {
 // @desc     Users list
 // @access   Public
 router.get('/users/list', async (req, res) => {
-  console.log('api admin users list');
   try {
-    let users = await Users.find();
+    let users = await Users.find().populate('balance', ['value']);
     if (users.length < 1) {
       return res.status(400).json({
         success: false,
