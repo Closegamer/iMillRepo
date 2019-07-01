@@ -5,12 +5,14 @@ const config = require('config');
 const Games = require('../../models/Games');
 const Users = require('../../models/User');
 
-// @route    POST api/games
+// @route    POST api/admin/games/create
 // @desc     Create new game
 // @access   Public
 router.post('/games/create', async (req, res) => {
   console.log('api admin games create');
-  const {
+  console.log(req);
+
+  let {
     humanId,
     marketPrice,
     currentPrice,
@@ -23,7 +25,7 @@ router.post('/games/create', async (req, res) => {
   } = req.body;
 
   try {
-    let game = await Games.findOne({ humanId });
+    let game = await Games.findOne({ humanId: humanId });
     if (game) {
       return res.status(400).json({
         success: false,
@@ -31,15 +33,11 @@ router.post('/games/create', async (req, res) => {
       });
     }
 
-    humanId = '12334534';
-    marketPrice = 30000;
-    currentPrice = 50;
-    totalIncome = 5000000;
-    status = 'active';
-    duration = 30;
-    caption = 'Соковыжималка';
-    description = 'Очень здоровская соковыжималска';
-    autoBetting = false;
+    let humanId = '000';
+    let currentPrice = 0;
+    let totalIncome = 0;
+    let status = 'active';
+    let autoBetting = false;
 
     game = new Games({
       humanId,
@@ -55,7 +53,29 @@ router.post('/games/create', async (req, res) => {
 
     await game.save();
 
-    res.json({ success: true, game: humanId });
+    res.json({ success: true, game: game });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route    GET api/admin/games/create/:humanId
+// @desc     Load game
+// @access   Public
+router.get('/games/create/:humanId', async (req, res) => {
+  try {
+    let humId = req.params.humanId;
+    console.log(humId);
+    let game = await Games.findOne({ humanId: humId });
+    if (!game) {
+      return res.status(400).json({
+        success: false,
+        error: 'No game found'
+      });
+    }
+
+    res.json({ success: true, loadedGame: game });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

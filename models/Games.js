@@ -2,11 +2,6 @@ const mongoose = require('mongoose');
 
 const GamesSchema = new mongoose.Schema(
   {
-    uuid: {
-      type: String,
-      required: true,
-      unique: true
-    },
     humanId: {
       type: Number,
       required: true
