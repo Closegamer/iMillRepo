@@ -3,39 +3,39 @@ const mongoose = require('mongoose');
 const GamesSchema = new mongoose.Schema(
   {
     humanId: {
-      type: Number,
-      required: true
+      type: String,
+      required: false
     },
     marketPrice: {
       type: Number,
-      required: true
+      required: false
     },
     currentPrice: {
       type: Number,
-      required: true
+      required: false
     },
     totalIncome: {
       type: Number
     },
     status: {
       type: String,
-      required: true
+      required: false
     },
     caption: {
       type: String,
-      required: true
+      required: false
     },
     description: {
       type: String,
-      required: true
+      required: false
     },
     duration: {
-      type: Number,
-      required: true
+      type: String,
+      required: false
     },
     autoBetting: {
-      type: Boolean,
-      required: true
+      type: String,
+      required: false
     }
   },
   { versionKey: false }

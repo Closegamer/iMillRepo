@@ -108,10 +108,10 @@ export const loadGames = () => (dispatch, getState) => {
     });
 };
 
-export const createGame = () => (dispatch, getState) => {
+export const createGame = values => (dispatch, getState) => {
   dispatch(createGameStart());
   return axios
-    .post('/api/admin/games/create')
+    .post('/api/admin/games/create', values)
     .then(response => {
       dispatch(createGameSucceed(response.data.games));
     })
@@ -130,7 +130,7 @@ const initialState = Immutable({
   gameCreationInProgress: false,
   gameCreationError: '',
   gameCreatedAt: 0,
-  loadedGame: [],
+  loadedGame: false,
   list: []
 });
 

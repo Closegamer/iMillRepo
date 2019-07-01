@@ -1,7 +1,14 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { MDBNavLink, MDBBtn, MDBSpinner } from 'mdbreact';
+import {
+  MDBNavLink,
+  MDBBtn,
+  MDBSpinner,
+  MDBContainer,
+  MDBRow,
+  MDBCol
+} from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
 import Form from './Form';
@@ -15,14 +22,13 @@ export class Edit extends Component {
 
     const humanId = match.params.humanId;
     if (humanId) {
-      //actions.loadGame(humanId);
       actions.loadGame(humanId);
     }
   }
 
-  onSubmit = ({ values, actions }) => {
-    console.log(values);
-    actions.createGame();
+  onSubmit = values => {
+    const { actions } = this.props;
+    actions.createGame(values);
   };
 
   render() {
@@ -46,14 +52,21 @@ export class Edit extends Component {
       initialValues = loadedGame;
     } else {
       initialValues = {
-        duration: '30'
+        duration: '30',
+        autoBetting: 'Да'
       };
     }
-
     return (
       <div className='monitor-cont'>
-        <h3>Новая игра</h3>
-        <Form onSubmit={this.onSubmit} initialValues={initialValues} />
+        {humanId && <h3>Редактировать игру</h3>}
+        {!humanId && <h3>Новая</h3>}
+        <MDBContainer>
+          <MDBRow>
+            <MDBCol size='4'>
+              <Form onSubmit={this.onSubmit} initialValues={initialValues} />
+            </MDBCol>
+          </MDBRow>
+        </MDBContainer>
       </div>
     );
   }

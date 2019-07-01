@@ -10,7 +10,12 @@ const Users = require('../../models/User');
 // @access   Public
 router.post('/games/create', async (req, res) => {
   console.log('api admin games create');
-  console.log(req);
+
+  let updateFlag = false;
+
+  if (!!req.body.humanId) {
+    updateFlag = true;
+  }
 
   let {
     humanId,
@@ -24,32 +29,67 @@ router.post('/games/create', async (req, res) => {
     autoBetting
   } = req.body;
 
+  function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  if (!humanId) {
+    humanId = getRandomInt(10000, 90000);
+  }
+
+  if (!currentPrice) {
+    currentPrice = 0;
+  }
+  if (!totalIncome) {
+    totalIncome = 0;
+  }
+  if (!status) {
+    status = 'await';
+  }
+
   try {
-    let game = await Games.findOne({ humanId: humanId });
-    if (game) {
+    let game = null;
+
+    if (updateFlag) {
+      game = await Games.findOneAndUpdate(
+        { humanId: humanId },
+        req.body,
+        { upsert: false },
+        null
+      );
+    } else {
+      game = await Games.findOne({ humanId: humanId });
+    }
+
+    if (updateFlag && !game) {
       return res.status(400).json({
         success: false,
-        error: 'Game with this HumanId already exists'
+        error: 'No game to update'
       });
     }
 
-    let humanId = '000';
-    let currentPrice = 0;
-    let totalIncome = 0;
-    let status = 'active';
-    let autoBetting = false;
+    if (!updateFlag && game) {
+      if (game) {
+        return res.status(400).json({
+          success: false,
+          error: 'Game with this HumanId already exists'
+        });
+      }
+    }
 
-    game = new Games({
-      humanId,
-      marketPrice,
-      currentPrice,
-      totalIncome,
-      status,
-      duration,
-      caption,
-      description,
-      autoBetting
-    });
+    if (!updateFlag) {
+      game = new Games({
+        humanId,
+        marketPrice,
+        currentPrice,
+        totalIncome,
+        status,
+        duration,
+        caption,
+        description,
+        autoBetting
+      });
+    }
 
     await game.save();
 
@@ -64,9 +104,9 @@ router.post('/games/create', async (req, res) => {
 // @desc     Load game
 // @access   Public
 router.get('/games/create/:humanId', async (req, res) => {
+  console.log('api admin games create :humanId GET');
   try {
     let humId = req.params.humanId;
-    console.log(humId);
     let game = await Games.findOne({ humanId: humId });
     if (!game) {
       return res.status(400).json({
@@ -86,6 +126,7 @@ router.get('/games/create/:humanId', async (req, res) => {
 // @desc     Game list
 // @access   Public
 router.get('/games/list', async (req, res) => {
+  console.log('api admin games list');
   try {
     let games = await Games.find();
     if (games.length < 1) {
@@ -106,6 +147,7 @@ router.get('/games/list', async (req, res) => {
 // @desc     Users list
 // @access   Public
 router.get('/users/list', async (req, res) => {
+  console.log('api admin users list');
   try {
     let users = await Users.find().populate('balance', ['value']);
     if (users.length < 1) {

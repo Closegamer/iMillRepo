@@ -1,11 +1,20 @@
 import React from 'react';
 import { Field, reduxForm } from 'redux-form';
-import { TextField, SelectField } from '../../../../fields';
+import { TextField, SelectField, CheckBoxField } from '../../../../fields';
 import { MDBBtn } from 'mdbreact';
 
-let Form = () => {
+let Form = props => {
+  const { handleSubmit, pristine, reset, submitting } = props;
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
+      <Field
+        name='humanId'
+        component={TextField}
+        type='text'
+        label='Id игры'
+        group
+        disabled
+      />
       <Field
         name='description'
         component={TextField}
@@ -44,6 +53,23 @@ let Form = () => {
           {
             text: '45 секунд',
             value: 45
+          }
+        ]}
+        search={false}
+      />
+      <Field
+        name='autoBetting'
+        component={SelectField}
+        label='Автоставки'
+        group
+        options={[
+          {
+            text: 'Да',
+            value: 'on'
+          },
+          {
+            text: 'Нет',
+            value: 'off'
           }
         ]}
         search={false}

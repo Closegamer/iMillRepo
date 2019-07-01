@@ -34,6 +34,7 @@ export class List extends Component {
               <thead>
                 <tr>
                   <th scope='col'>HumanId</th>
+                  <th scope='col'>Caption</th>
                   <th scope='col'>MarketPrice</th>
                   <th scope='col'>CurrentPrice</th>
                   <th scope='col'>TotalIncome</th>
@@ -47,6 +48,7 @@ export class List extends Component {
                   return (
                     <tr key={index}>
                       <td>{game.humanId}</td>
+                      <td>{game.caption}</td>
                       <td>{game.marketPrice}</td>
                       <td>{game.currentPrice}</td>
                       <td>{game.totalIncome}</td>
