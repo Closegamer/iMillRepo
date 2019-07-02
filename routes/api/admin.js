@@ -26,7 +26,9 @@ router.post('/games/create', async (req, res) => {
     duration,
     caption,
     description,
-    autoBetting
+    autoBetting,
+    bigPic,
+    smallPic
   } = req.body;
 
   function getRandomInt(min, max) {
@@ -45,6 +47,12 @@ router.post('/games/create', async (req, res) => {
   }
   if (!status) {
     status = 'await';
+  }
+  if (!bigPic) {
+    bigPic = '';
+  }
+  if (!smallPic) {
+    smallPic = '';
   }
 
   try {
@@ -87,7 +95,9 @@ router.post('/games/create', async (req, res) => {
         duration,
         caption,
         description,
-        autoBetting
+        autoBetting,
+        bigPic,
+        smallPic
       });
     }
 

@@ -36,14 +36,14 @@ class Single extends Component {
           <MDBCardUp>
             <img
               className='card-img-top'
-              src='https://mdbootstrap.com/img/Photos/Others/photo7.jpg'
-              alt=''
+              src={singleGame.bigPic}
+              alt={singleGame.caption}
             />
           </MDBCardUp>
           <MDBAvatar className='mx-auto white' circle>
             <img
-              src='https://mdbootstrap.com/img/Photos/Avatars/img%20(20).jpg'
-              alt=''
+              src={singleGame.smallPic}
+              alt={singleGame.caption}
               className='rounded-circle'
             />
           </MDBAvatar>

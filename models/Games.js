@@ -36,6 +36,14 @@ const GamesSchema = new mongoose.Schema(
     autoBetting: {
       type: String,
       required: false
+    },
+    linkToBigPicture: {
+      type: String,
+      required: false
+    },
+    linkToSmallPicture: {
+      type: String,
+      required: false
     }
   },
   { versionKey: false }
