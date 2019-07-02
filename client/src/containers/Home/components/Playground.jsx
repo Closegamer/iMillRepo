@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { MDBNavLink, MDBBtn, MDBSpinner } from 'mdbreact';
+import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as playgroundActions from '../../../ducks/playground';
 import Single from './Single';
@@ -24,13 +24,39 @@ export class Playground extends Component {
       gamesLoadingError
     } = this.props;
 
+    const allGames = this.props.playground;
+
+    const allGamesCnt = allGames.length;
+
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
     if (gamesLoadingInProgress) return <MDBSpinner />;
+
+    const colStyle = {
+      minHeight: 550,
+      marginBottom: 25
+    };
+
     return (
-      <React.Fragment>
-        <Single props={this.props} />
-      </React.Fragment>
+      <MDBContainer className='playground-cont' fluid>
+        <MDBRow>
+          {allGames.map((game, index) => {
+            return (
+              <MDBCol
+                xs='12'
+                sm='4'
+                md='3'
+                lg='2'
+                xl='2'
+                key={index}
+                style={colStyle}
+              >
+                <Single props={game} />
+              </MDBCol>
+            );
+          })}
+        </MDBRow>
+      </MDBContainer>
     );
   }
 }

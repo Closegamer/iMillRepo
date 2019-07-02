@@ -11,7 +11,7 @@ let Form = props => {
         name='humanId'
         component={TextField}
         type='text'
-        label='Id игры'
+        label='Id игры (формируется автоматически)'
         group
         disabled
       />
