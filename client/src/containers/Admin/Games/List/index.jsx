@@ -16,9 +16,14 @@ export class List extends Component {
     actions.loadGames();
   }
 
-  statusChange = (humanId, values) => {
-    console.log('new status for game ' + humanId + ': ', values);
+  statusChange = (values, newStatus) => {
+    console.log('new status for game ' + values.humanId + ': ', newStatus);
+
     // const { actions, history } = this.props;
+
+    // if ((newStatus = 'open')) {
+    //   values.status = 'open';
+    // }
     // return actions.createGame(values).then(result => {
     //   if (result.success) {
     //     history.replace('/admin/games/list');
@@ -123,9 +128,7 @@ export class List extends Component {
                               color='dark-green'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'open')
-                              }
+                              onClick={e => this.statusChange(game, 'open')}
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
@@ -164,9 +167,7 @@ export class List extends Component {
                               color='blue-grey'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'paused')
-                              }
+                              onClick={e => this.statusChange(game, 'paused')}
                             >
                               <MDBIcon icon='pause' />
                             </MDBBtn>
@@ -174,9 +175,7 @@ export class List extends Component {
                               color='pink'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'closed')
-                              }
+                              onClick={e => this.statusChange(game, 'closed')}
                             >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
@@ -188,9 +187,7 @@ export class List extends Component {
                               color='dark-green'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'open')
-                              }
+                              onClick={e => this.statusChange(game, 'open')}
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
@@ -207,9 +204,7 @@ export class List extends Component {
                               color='pink'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'closed')
-                              }
+                              onClick={e => this.statusChange(game, 'closed')}
                             >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
