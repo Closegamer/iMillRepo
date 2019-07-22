@@ -4,7 +4,8 @@ import {
   MDBCardUp,
   MDBCardBody,
   MDBRotatingCard,
-  MDBIcon
+  MDBIcon,
+  MDBBtn
 } from 'mdbreact';
 import '../styles.css';
 
@@ -15,6 +16,10 @@ class Single extends Component {
 
   handleFlipping = () => {
     this.setState({ flipped: !this.state.flipped });
+  };
+
+  raisePrice = values => {
+    console.log('the price is up for: ', values);
   };
 
   render() {
@@ -60,7 +65,9 @@ class Single extends Component {
             <p className='font-weight-bold blue-text'>
               Период: {singleGame.duration} сек
             </p>
-
+            <p className='font-weight-bold blue-text'>
+              Цена участия: {singleGame.betSize} руб.
+            </p>
             <a
               href='#!'
               className='rotate-btn'
@@ -70,6 +77,12 @@ class Single extends Component {
               <MDBIcon icon='redo' /> Подробности...
             </a>
           </MDBCardBody>
+          <MDBBtn
+            color='unique'
+            onClick={e => this.raisePrice(singleGame.humanId)}
+          >
+            Поднять
+          </MDBBtn>
         </MDBCard>
         <MDBCard className='face back'>
           <MDBCardBody>

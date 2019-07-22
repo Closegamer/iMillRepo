@@ -57,7 +57,8 @@ export class Edit extends Component {
     } else {
       initialValues = {
         duration: '30',
-        autoBetting: 'Да'
+        autoBetting: 'Да',
+        betSize: '10'
       };
     }
     return (

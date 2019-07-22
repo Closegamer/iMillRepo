@@ -28,7 +28,8 @@ router.post('/games/create', async (req, res) => {
     duration,
     caption,
     description,
-    autoBetting
+    autoBetting,
+    betSize
   } = req.body;
 
   function getRandomInt(min, max) {
@@ -37,6 +38,10 @@ router.post('/games/create', async (req, res) => {
 
   if (!humanId) {
     humanId = getRandomInt(10000, 90000);
+  }
+
+  if (!currentPrice) {
+    currentPrice = 250;
   }
 
   if (!currentPrice) {
@@ -89,7 +94,8 @@ router.post('/games/create', async (req, res) => {
         duration,
         caption,
         description,
-        autoBetting
+        autoBetting,
+        betSize
       });
     }
 

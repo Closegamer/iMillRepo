@@ -44,19 +44,19 @@ let Form = props => {
       <Field
         name='duration'
         component={SelectField}
-        label='Период'
+        label='Период, секунд'
         group
         options={[
           {
-            text: '15 секунд',
+            text: '15',
             value: 15
           },
           {
-            text: '30 секунд',
+            text: '30',
             value: 30
           },
           {
-            text: '45 секунд',
+            text: '45',
             value: 45
           }
         ]}
@@ -75,6 +75,35 @@ let Form = props => {
           {
             text: 'Нет',
             value: 'off'
+          }
+        ]}
+        search={false}
+      />
+      <Field
+        name='betSize'
+        component={SelectField}
+        label='Цена участия, рублей'
+        group
+        options={[
+          {
+            text: '10',
+            value: 10
+          },
+          {
+            text: '15',
+            value: 15
+          },
+          {
+            text: '20',
+            value: 20
+          },
+          {
+            text: '30',
+            value: 30
+          },
+          {
+            text: '100',
+            value: 100
           }
         ]}
         search={false}

@@ -28,7 +28,6 @@ app.use('/api/playground', require('./routes/api/playground'));
 // Serve static assets in production
 
 app.use('/upload', express.static(__dirname + '/upload'));
-console.log(process.env.NODE_ENV);
 if (process.env.NODE_ENV === 'production') {
   // Set static folder
   app.use(express.static('client/build'));
