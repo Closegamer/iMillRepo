@@ -10,7 +10,7 @@ const Users = require('../../models/User');
 // @access   Public
 router.get('/', async (req, res) => {
   try {
-    let games = await Games.find();
+    let games = await Games.find().select('-totalIncome');
     if (games.length < 1) {
       return res.status(400).json({
         success: false,

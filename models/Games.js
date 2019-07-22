@@ -37,13 +37,16 @@ const GamesSchema = new mongoose.Schema(
       type: String,
       required: false
     },
-    linkToBigPicture: {
-      type: String,
-      required: false
-    },
-    linkToSmallPicture: {
-      type: String,
-      required: false
+    bigPic: {
+      guid: {
+        type: String,
+        unique: true,
+        required: true
+      },
+      ext: {
+        type: String,
+        required: true
+      }
     }
   },
   { versionKey: false }

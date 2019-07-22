@@ -6,14 +6,14 @@ import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
 import '../../styles.css';
 
+const uploadDir = 'http://localhost:5000/upload/';
+
 export class List extends Component {
   static propTypes = {};
 
   componentDidMount() {
     const { gamesLoadedAt, actions } = this.props;
-    if (!gamesLoadedAt) {
-      actions.loadGames();
-    }
+    actions.loadGames();
   }
 
   render() {
@@ -34,6 +34,7 @@ export class List extends Component {
               <thead>
                 <tr>
                   <th scope='col'>HumanId</th>
+                  <th scope='col'>BigPic</th>
                   <th scope='col'>Caption</th>
                   <th scope='col'>MarketPrice</th>
                   <th scope='col'>CurrentPrice</th>
@@ -48,6 +49,17 @@ export class List extends Component {
                   return (
                     <tr key={index}>
                       <td>{game.humanId}</td>
+                      <td>
+                        {game.bigPic && game.bigPic.guid && game.bigPic.ext && (
+                          <img
+                            width={90}
+                            height={90}
+                            src={`${uploadDir}${game.bigPic.guid}${
+                              game.bigPic.ext
+                            }`}
+                          />
+                        )}
+                      </td>
                       <td>{game.caption}</td>
                       <td>{game.marketPrice}</td>
                       <td>{game.currentPrice}</td>

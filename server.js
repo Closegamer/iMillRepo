@@ -1,6 +1,7 @@
 const express = require('express');
 const connectDB = require('./config/db');
 const path = require('path');
+const fileUpload = require('express-fileupload');
 
 const app = express();
 
@@ -8,6 +9,13 @@ const app = express();
 connectDB();
 
 // Init Middleware
+app.use(
+  fileUpload({
+    limits: { fileSize: 1 * 1024 * 1024 },
+    useTempFiles: true,
+    tempFileDir: './tmp/'
+  })
+);
 app.use(express.json({ extended: false }));
 
 // Define Routes
@@ -18,6 +26,9 @@ app.use('/api/admin', require('./routes/api/admin'));
 app.use('/api/playground', require('./routes/api/playground'));
 
 // Serve static assets in production
+
+app.use('/upload', express.static(__dirname + '/upload'));
+console.log(process.env.NODE_ENV);
 if (process.env.NODE_ENV === 'production') {
   // Set static folder
   app.use(express.static('client/build'));

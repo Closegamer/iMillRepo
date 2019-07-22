@@ -108,12 +108,23 @@ export const loadGames = () => (dispatch, getState) => {
     });
 };
 
-export const createGame = values => (dispatch, getState) => {
+export const createGame = ({ bigPic, ...values }) => (dispatch, getState) => {
   dispatch(createGameStart());
+  let formData = new FormData();
+
+  for (var key in values) {
+    formData.append(key, values[key]);
+  }
+  if (bigPic) {
+    for (var i = 0; i < bigPic.length; i++) {
+      formData.append('bigPic', bigPic[i], bigPic[i].name);
+    }
+  }
   return axios
-    .post('/api/admin/games/create', values)
+    .post('/api/admin/games/create', formData)
     .then(response => {
       dispatch(createGameSucceed(response.data.games));
+      return response.data;
     })
     .catch(error => {
       dispatch(createGameFailed(error.message));

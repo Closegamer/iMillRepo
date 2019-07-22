@@ -3,7 +3,6 @@ import {
   MDBCard,
   MDBCardUp,
   MDBCardBody,
-  MDBAvatar,
   MDBRotatingCard,
   MDBIcon
 } from 'mdbreact';
@@ -19,7 +18,11 @@ class Single extends Component {
   };
 
   render() {
-    const singleGame = this.props.props;
+    const singleGame = this.props.game;
+
+    const index = this.props.index;
+
+    const uploadDir = 'http://localhost:5000/upload/';
 
     const colStyle = {
       height: 530,
@@ -36,17 +39,12 @@ class Single extends Component {
           <MDBCardUp>
             <img
               className='card-img-top'
-              src={singleGame.bigPic}
+              src={`${uploadDir}${singleGame.bigPic.guid}${
+                singleGame.bigPic.ext
+              }`}
               alt={singleGame.caption}
             />
           </MDBCardUp>
-          <MDBAvatar className='mx-auto white' circle>
-            <img
-              src={singleGame.smallPic}
-              alt={singleGame.caption}
-              className='rounded-circle'
-            />
-          </MDBAvatar>
           <MDBCardBody>
             <h4 className='font-weight-bold mb-3'>{singleGame.caption}</h4>
             <p className='font-weight-bold blue-text'>
@@ -62,10 +60,11 @@ class Single extends Component {
             <p className='font-weight-bold blue-text'>
               Период: {singleGame.duration} сек
             </p>
+
             <a
               href='#!'
               className='rotate-btn'
-              data-card='card-1'
+              data-card={`card-${index}`}
               onClick={this.handleFlipping}
             >
               <MDBIcon icon='redo' /> Подробности...
@@ -83,10 +82,10 @@ class Single extends Component {
             <a
               href='#!'
               className='rotate-btn'
-              data-card='card-1'
+              data-card={`card-${index}`}
               onClick={this.handleFlipping}
             >
-              <MDBIcon icon='undo' /> Click here to rotate back
+              <MDBIcon icon='undo' /> Перевернуть обратно
             </a>
           </MDBCardBody>
         </MDBCard>

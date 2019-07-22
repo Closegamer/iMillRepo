@@ -27,8 +27,12 @@ export class Edit extends Component {
   }
 
   onSubmit = values => {
-    const { actions } = this.props;
-    actions.createGame(values);
+    const { actions, history } = this.props;
+    return actions.createGame(values).then(result => {
+      if (result.success) {
+        history.replace('/admin/games/list');
+      }
+    });
   };
 
   render() {

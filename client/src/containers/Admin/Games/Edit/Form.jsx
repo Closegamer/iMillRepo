@@ -1,20 +1,22 @@
 import React from 'react';
 import { Field, reduxForm } from 'redux-form';
-import { TextField, SelectField } from '../../../../fields';
-import { MDBBtn, MDBFileInput } from 'mdbreact';
+import {
+  TextField,
+  SelectField,
+  CheckBoxField,
+  FileField
+} from '../../../../fields';
+import { MDBBtn } from 'mdbreact';
 
 let Form = props => {
   const { handleSubmit, pristine, reset, submitting } = props;
-
-  const filePath = '../../../img/';
-
   return (
     <form onSubmit={handleSubmit}>
       <Field
         name='humanId'
         component={TextField}
         type='text'
-        label='Id игры (формируется автоматически)'
+        label='Id игры'
         group
         disabled
       />
@@ -77,12 +79,7 @@ let Form = props => {
         ]}
         search={false}
       />
-      <p>Большая картинка</p>
-      <MDBFileInput btnColor='unique' btn-size='sm' name='bigPic' />
-
-      <p>Маленькая картинка</p>
-      <MDBFileInput btnColor='unique' btn-size='sm' name='smallPic' />
-
+      <Field name='bigPic' component={FileField} />
       <MDBBtn type='submit' color='unique'>
         Создать
       </MDBBtn>

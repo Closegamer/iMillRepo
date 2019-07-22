@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const config = require('config');
+const path = require('path');
+const uuid = require('uuid/v4');
 
 const Games = require('../../models/Games');
 const Users = require('../../models/User');
@@ -26,9 +28,7 @@ router.post('/games/create', async (req, res) => {
     duration,
     caption,
     description,
-    autoBetting,
-    bigPic,
-    smallPic
+    autoBetting
   } = req.body;
 
   function getRandomInt(min, max) {
@@ -47,12 +47,6 @@ router.post('/games/create', async (req, res) => {
   }
   if (!status) {
     status = 'await';
-  }
-  if (!bigPic) {
-    bigPic = '';
-  }
-  if (!smallPic) {
-    smallPic = '';
   }
 
   try {
@@ -95,9 +89,23 @@ router.post('/games/create', async (req, res) => {
         duration,
         caption,
         description,
-        autoBetting,
-        bigPic,
-        smallPic
+        autoBetting
+      });
+    }
+
+    if (Object.keys(req.files).length !== 0) {
+      let bigPic = req.files.bigPic;
+      const realName = bigPic.name;
+      const guidName = uuid();
+      const ext = path.extname(realName);
+
+      game.bigPic = {
+        guid: guidName,
+        ext
+      };
+
+      bigPic.mv(`./upload/${guidName}${ext}`, function(err) {
+        if (err) throw new Error(err);
       });
     }
 

@@ -51,7 +51,7 @@ export class Playground extends Component {
                 key={index}
                 style={colStyle}
               >
-                <Single props={game} />
+                <Single game={game} index={index} />
               </MDBCol>
             );
           })}
