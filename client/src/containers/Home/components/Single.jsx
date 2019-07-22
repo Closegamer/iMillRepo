@@ -5,7 +5,8 @@ import {
   MDBCardBody,
   MDBRotatingCard,
   MDBIcon,
-  MDBBtn
+  MDBBtn,
+  MDBAlert
 } from 'mdbreact';
 import '../styles.css';
 
@@ -18,8 +19,19 @@ class Single extends Component {
     this.setState({ flipped: !this.state.flipped });
   };
 
-  raisePrice = values => {
-    console.log('the price is up for: ', values);
+  contribute = (humanId, contribution, singleStep) => {
+    console.log(
+      'the game ' +
+        humanId +
+        ' was contributed for: ' +
+        contribution +
+        '. Game price raised to ' +
+        singleStep
+    );
+  };
+
+  toCart = values => {
+    console.log('item is in cart: ', values);
   };
 
   render() {
@@ -60,27 +72,29 @@ class Single extends Component {
               {singleGame.currentPrice} руб.
             </p>
             <p className='font-weight-bold blue-text'>
-              Статус: {singleGame.status}
-            </p>
-            <p className='font-weight-bold blue-text'>
               Период: {singleGame.duration} сек
             </p>
-            <p className='font-weight-bold blue-text'>
-              Цена участия: {singleGame.betSize} руб.
-            </p>
-            {singleGame.status == 'open' ||
-              (singleGame.status == 'paused' && (
-                <p className='font-weight-bold blue-text'>
-                  На финише: {singleGame.winner}
-                </p>
-              ))}
 
+            {singleGame.status == 'await' && (
+              <p className='font-weight-bold blue-text'>
+                На финише: {singleGame.winner}
+              </p>
+            )}
+            {singleGame.status == 'open' && (
+              <p className='font-weight-bold blue-text'>
+                На финише: {singleGame.winner}
+              </p>
+            )}
+            {singleGame.status == 'paused' && (
+              <p className='font-weight-bold blue-text'>
+                На финише: {singleGame.winner}
+              </p>
+            )}
             {singleGame.status == 'closed' && (
               <p className='font-weight-bold blue-text'>
                 Победил: {singleGame.winner}
               </p>
             )}
-
             <a
               href='#!'
               className='rotate-btn'
@@ -92,29 +106,54 @@ class Single extends Component {
           </MDBCardBody>
           {singleGame.status == 'open' && (
             <MDBBtn
-              color='unique'
-              onClick={e => this.raisePrice(singleGame.humanId)}
+              color='success'
+              onClick={e =>
+                this.contribute(
+                  singleGame.humanId,
+                  singleGame.betSize,
+                  singleGame.singleStep
+                )
+              }
             >
-              Поднять
+              Поднять цену
             </MDBBtn>
+          )}
+          {singleGame.status == 'await' && (
+            <MDBAlert color='warning'>СКОРО НАЧАЛО!</MDBAlert>
           )}
           {singleGame.status == 'paused' && (
-            <MDBBtn color='grey' disabled>
-              Остановлено
-            </MDBBtn>
+            <MDBAlert color='dark'>ОСТАНОВЛЕНО</MDBAlert>
           )}
           {singleGame.status == 'closed' && (
-            <MDBBtn color='grey' disabled>
-              Продано!
-            </MDBBtn>
+            <MDBAlert color='danger'>ПРОДАНО!</MDBAlert>
           )}
         </MDBCard>
         <MDBCard className='face back'>
+          <MDBCardUp>
+            <img
+              className='card-img-top'
+              src={`${uploadDir}${singleGame.bigPic.guid}${
+                singleGame.bigPic.ext
+              }`}
+              alt={singleGame.caption}
+            />
+          </MDBCardUp>
           <MDBCardBody>
-            <h4 className='font-weight-bold'>Описалово</h4>
+            <h4 className='font-weight-bold'>{singleGame.caption}</h4>
             <hr />
             <p>Рыночная цена: {singleGame.marketPrice} руб.</p>
-            <p>{singleGame.description}</p>
+            <p>Текущая цена: {singleGame.currentPrice} руб.</p>
+            <p>Описание товара: {singleGame.description}</p>
+            <p>Цена участия в аукционе: {singleGame.betSize} руб.</p>
+            <p>Шаг поднятия цены: {singleGame.singleStep} руб.</p>
+            <MDBBtn
+              color='success'
+              onClick={e => this.toCart(singleGame.humanId)}
+              outline
+            >
+              Купить за <br />
+              {singleGame.marketPrice} рублей
+            </MDBBtn>
             <hr />
 
             <a
@@ -123,7 +162,7 @@ class Single extends Component {
               data-card={`card-${index}`}
               onClick={this.handleFlipping}
             >
-              <MDBIcon icon='undo' /> Перевернуть обратно
+              <MDBIcon icon='undo' /> Купить за меньшую цену
             </a>
           </MDBCardBody>
         </MDBCard>

@@ -49,6 +49,10 @@ const GamesSchema = new mongoose.Schema(
       type: String,
       required: false
     },
+    reactor: {
+      type: String,
+      required: false
+    },
     bigPic: {
       guid: {
         type: String,

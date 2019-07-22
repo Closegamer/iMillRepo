@@ -25,16 +25,6 @@ export default function Games({ match }) {
               Все игры
             </MDBBtn>
           </MDBNavLink>
-          <MDBNavLink to={`/admin/games/edit`}>
-            <MDBBtn color='unique' className='admin-buttons'>
-              Редактировать игру
-            </MDBBtn>
-          </MDBNavLink>
-          <MDBNavLink to={`/admin/games/remove`}>
-            <MDBBtn color='unique' className='admin-buttons'>
-              Удалить игру
-            </MDBBtn>
-          </MDBNavLink>
         </div>
       </div>
       <Switch>

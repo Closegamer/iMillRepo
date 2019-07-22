@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { MDBNavLink, MDBBtn, MDBSpinner } from 'mdbreact';
+import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
 import '../../styles.css';
@@ -44,6 +44,7 @@ export class List extends Component {
                   <th scope='col'>BetSize</th>
                   <th scope='col'>SingleStep</th>
                   <th scope='col'>AutoBetting</th>
+                  <th scope='col'>Reactor</th>
                   <th scope='col'>Actions</th>
                 </tr>
               </thead>
@@ -73,42 +74,110 @@ export class List extends Component {
                       <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
                       <td>
+                        {game.reactor == 'on' && (
+                          <MDBBtn color='danger' rounded size='sm'>
+                            Остановить
+                          </MDBBtn>
+                        )}
+                        {game.reactor == 'off' && (
+                          <MDBBtn color='success' rounded size='sm'>
+                            Запустить
+                          </MDBBtn>
+                        )}
+                        {!game.reactor && (
+                          <MDBAlert color='warning'>Problems!</MDBAlert>
+                        )}
+                      </td>
+                      <td>
+                        {game.status == 'await' && (
+                          <React.Fragment>
+                            <MDBBtn
+                              color='dark-green'
+                              rounded
+                              outline
+                              size='sm'
+                            >
+                              <MDBIcon icon='play' />
+                            </MDBBtn>
+                            <MDBBtn
+                              color='blue-grey'
+                              rounded
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='pause' />
+                            </MDBBtn>
+                            <MDBBtn disabled color='pink' rounded size='sm'>
+                              <MDBIcon icon='stop' />
+                            </MDBBtn>
+                          </React.Fragment>
+                        )}
                         {game.status == 'open' && (
                           <React.Fragment>
-                            <MDBBtn color='dark-green' rounded outline disabled>
-                              Пуск
+                            <MDBBtn
+                              color='dark-green'
+                              rounded
+                              outline
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='play' />
                             </MDBBtn>
-                            <MDBBtn color='blue-grey' rounded outline>
-                              Пауза
+                            <MDBBtn color='blue-grey' rounded size='sm'>
+                              <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn color='pink' rounded outline>
-                              Стоп
+                            <MDBBtn color='pink' rounded size='sm'>
+                              <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
                         )}
                         {game.status == 'paused' && (
                           <React.Fragment>
-                            <MDBBtn color='dark-green' rounded outline>
-                              Пуск
+                            <MDBBtn color='dark-green' rounded size='sm'>
+                              <MDBIcon icon='play' />
                             </MDBBtn>
-                            <MDBBtn color='blue-grey' rounded outline disabled>
-                              Пауза
+                            <MDBBtn
+                              color='blue-grey'
+                              rounded
+                              outline
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn color='pink' rounded outline>
-                              Стоп
+                            <MDBBtn color='pink' rounded size='sm'>
+                              <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
                         )}
                         {game.status == 'closed' && (
                           <React.Fragment>
-                            <MDBBtn color='dark-green' rounded outline disabled>
-                              Пуск
+                            <MDBBtn
+                              color='dark-green'
+                              rounded
+                              outline
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='play' />
                             </MDBBtn>
-                            <MDBBtn color='blue-grey' rounded outline disabled>
-                              Пауза
+                            <MDBBtn
+                              color='blue-grey'
+                              rounded
+                              outline
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn color='pink' rounded outline disabled>
-                              Стоп
+                            <MDBBtn
+                              color='pink'
+                              rounded
+                              outline
+                              disabled
+                              size='sm'
+                            >
+                              <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
                         )}
