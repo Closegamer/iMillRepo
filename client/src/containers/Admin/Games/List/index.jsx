@@ -16,6 +16,20 @@ export class List extends Component {
     actions.loadGames();
   }
 
+  statusChange = (humanId, values) => {
+    console.log('new status for game ' + humanId + ': ', values);
+    // const { actions, history } = this.props;
+    // return actions.createGame(values).then(result => {
+    //   if (result.success) {
+    //     history.replace('/admin/games/list');
+    //   }
+    // });
+  };
+
+  handleReactor = (humanId, values) => {
+    console.log('reactor status for ' + humanId + ': ', values);
+  };
+
   render() {
     const { games, gamesLoadingInProgress, gamesLoadingError } = this.props;
 
@@ -75,12 +89,26 @@ export class List extends Component {
                       <td>{game.autoBetting}</td>
                       <td>
                         {game.reactor == 'on' && (
-                          <MDBBtn color='danger' rounded size='sm'>
+                          <MDBBtn
+                            color='danger'
+                            rounded
+                            size='sm'
+                            onClick={e =>
+                              this.handleReactor(game.humanId, 'stop')
+                            }
+                          >
                             Остановить
                           </MDBBtn>
                         )}
                         {game.reactor == 'off' && (
-                          <MDBBtn color='success' rounded size='sm'>
+                          <MDBBtn
+                            color='success'
+                            rounded
+                            size='sm'
+                            onClick={e =>
+                              this.handleReactor(game.humanId, 'start')
+                            }
+                          >
                             Запустить
                           </MDBBtn>
                         )}
@@ -94,8 +122,10 @@ export class List extends Component {
                             <MDBBtn
                               color='dark-green'
                               rounded
-                              outline
                               size='sm'
+                              onClick={e =>
+                                this.statusChange(game.humanId, 'open')
+                              }
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
@@ -103,11 +133,18 @@ export class List extends Component {
                               color='blue-grey'
                               rounded
                               disabled
+                              outline
                               size='sm'
                             >
                               <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn disabled color='pink' rounded size='sm'>
+                            <MDBBtn
+                              disabled
+                              color='pink'
+                              rounded
+                              size='sm'
+                              outline
+                            >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
@@ -123,17 +160,38 @@ export class List extends Component {
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
-                            <MDBBtn color='blue-grey' rounded size='sm'>
+                            <MDBBtn
+                              color='blue-grey'
+                              rounded
+                              size='sm'
+                              onClick={e =>
+                                this.statusChange(game.humanId, 'paused')
+                              }
+                            >
                               <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn color='pink' rounded size='sm'>
+                            <MDBBtn
+                              color='pink'
+                              rounded
+                              size='sm'
+                              onClick={e =>
+                                this.statusChange(game.humanId, 'closed')
+                              }
+                            >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
                         )}
                         {game.status == 'paused' && (
                           <React.Fragment>
-                            <MDBBtn color='dark-green' rounded size='sm'>
+                            <MDBBtn
+                              color='dark-green'
+                              rounded
+                              size='sm'
+                              onClick={e =>
+                                this.statusChange(game.humanId, 'open')
+                              }
+                            >
                               <MDBIcon icon='play' />
                             </MDBBtn>
                             <MDBBtn
@@ -145,7 +203,14 @@ export class List extends Component {
                             >
                               <MDBIcon icon='pause' />
                             </MDBBtn>
-                            <MDBBtn color='pink' rounded size='sm'>
+                            <MDBBtn
+                              color='pink'
+                              rounded
+                              size='sm'
+                              onClick={e =>
+                                this.statusChange(game.humanId, 'closed')
+                              }
+                            >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
                           </React.Fragment>
