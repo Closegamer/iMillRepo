@@ -68,6 +68,10 @@ router.post(
       user.password = await bcrypt.hash(password, salt);
       user.balance = balance.id;
 
+      if (!user.contribution) {
+        user.contribution = 0;
+      }
+
       await user.save();
 
       const payload = {

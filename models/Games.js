@@ -41,6 +41,10 @@ const GamesSchema = new mongoose.Schema(
       type: Number,
       required: false
     },
+    singleStep: {
+      type: Number,
+      required: false
+    },
     bigPic: {
       guid: {
         type: String,

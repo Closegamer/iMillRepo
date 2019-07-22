@@ -69,6 +69,7 @@ export class List extends Component {
                   <th scope='col'>Email</th>
                   <th scope='col'>Role</th>
                   <th scope='col'>Balance</th>
+                  <th scope='col'>Contribution</th>
                   <th scope='col'>Date</th>
                 </tr>
               </thead>
@@ -80,6 +81,7 @@ export class List extends Component {
                       <td>{user.email}</td>
                       <td>{user.role}</td>
                       <td>{!!user.balance && user.balance.value}</td>
+                      <td>{user.contribution}</td>
                       <td>{user.date}</td>
                     </tr>
                   );

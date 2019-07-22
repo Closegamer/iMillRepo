@@ -42,6 +42,7 @@ export class List extends Component {
                   <th scope='col'>Status</th>
                   <th scope='col'>Duration</th>
                   <th scope='col'>BetSize</th>
+                  <th scope='col'>SingleStep</th>
                   <th scope='col'>AutoBetting</th>
                 </tr>
               </thead>
@@ -68,6 +69,7 @@ export class List extends Component {
                       <td>{game.status}</td>
                       <td>{game.duration}</td>
                       <td>{game.betSize}</td>
+                      <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
                     </tr>
                   );

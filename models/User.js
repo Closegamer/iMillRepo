@@ -22,6 +22,10 @@ const UserSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'balance'
   },
+  contribution: {
+    type: Number,
+    required: true
+  },
   date: {
     type: Date,
     default: Date.now

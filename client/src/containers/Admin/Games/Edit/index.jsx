@@ -58,7 +58,8 @@ export class Edit extends Component {
       initialValues = {
         duration: '30',
         autoBetting: 'Да',
-        betSize: '10'
+        betSize: '10',
+        singleStep: 1
       };
     }
     return (

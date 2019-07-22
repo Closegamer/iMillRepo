@@ -108,6 +108,13 @@ let Form = props => {
         ]}
         search={false}
       />
+      <Field
+        name='singleStep'
+        component={TextField}
+        type='text'
+        label='Шаг роста цены, рублей'
+        group
+      />
       <Field name='bigPic' component={FileField} />
       <MDBBtn type='submit' color='unique'>
         Создать

@@ -39,10 +39,10 @@ export class Admin extends Component {
           <MDBRow>
             <MDBCol
               xs='12'
-              sm='3'
-              md='3'
-              lg='3'
-              xl='3'
+              sm='2'
+              md='2'
+              lg='2'
+              xl='2'
               className='rightBordered'
             >
               <MDBNavLink to={`${match.path}/games`}>
@@ -56,7 +56,7 @@ export class Admin extends Component {
                 </MDBBtn>
               </MDBNavLink>
             </MDBCol>
-            <MDBCol xs='12' sm='9' md='9' lg='9' xl='9'>
+            <MDBCol xs='12' sm='10' md='10' lg='10' xl='10'>
               <Switch>
                 <Route path={`${match.path}/`} exact component={Games} />
                 <Route path={`${match.path}/games`} component={Games} />
