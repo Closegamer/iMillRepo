@@ -44,6 +44,7 @@ export class List extends Component {
                   <th scope='col'>BetSize</th>
                   <th scope='col'>SingleStep</th>
                   <th scope='col'>AutoBetting</th>
+                  <th scope='col'>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,6 +72,47 @@ export class List extends Component {
                       <td>{game.betSize}</td>
                       <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
+                      <td>
+                        {game.status == 'open' && (
+                          <React.Fragment>
+                            <MDBBtn color='dark-green' rounded outline disabled>
+                              Пуск
+                            </MDBBtn>
+                            <MDBBtn color='blue-grey' rounded outline>
+                              Пауза
+                            </MDBBtn>
+                            <MDBBtn color='pink' rounded outline>
+                              Стоп
+                            </MDBBtn>
+                          </React.Fragment>
+                        )}
+                        {game.status == 'paused' && (
+                          <React.Fragment>
+                            <MDBBtn color='dark-green' rounded outline>
+                              Пуск
+                            </MDBBtn>
+                            <MDBBtn color='blue-grey' rounded outline disabled>
+                              Пауза
+                            </MDBBtn>
+                            <MDBBtn color='pink' rounded outline>
+                              Стоп
+                            </MDBBtn>
+                          </React.Fragment>
+                        )}
+                        {game.status == 'closed' && (
+                          <React.Fragment>
+                            <MDBBtn color='dark-green' rounded outline disabled>
+                              Пуск
+                            </MDBBtn>
+                            <MDBBtn color='blue-grey' rounded outline disabled>
+                              Пауза
+                            </MDBBtn>
+                            <MDBBtn color='pink' rounded outline disabled>
+                              Стоп
+                            </MDBBtn>
+                          </React.Fragment>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}

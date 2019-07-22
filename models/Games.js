@@ -45,6 +45,10 @@ const GamesSchema = new mongoose.Schema(
       type: Number,
       required: false
     },
+    winner: {
+      type: String,
+      required: false
+    },
     bigPic: {
       guid: {
         type: String,
