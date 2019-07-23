@@ -22,8 +22,11 @@ export class List extends Component {
     actions.gameStatusChange(humanId, newStatus);
   };
 
-  handleReactor = (humanId, values) => {
-    console.log('reactor status for ' + humanId + ': ', values);
+  reactorSwitch = (humanId, reactorSwitch) => {
+    const { actions } = this.props;
+
+    actions.gameReactorSwitch(humanId, reactorSwitch);
+    // console.log('reactor status for ' + humanId + ': ', values);
   };
 
   render() {
@@ -90,10 +93,10 @@ export class List extends Component {
                             rounded
                             size='sm'
                             onClick={e =>
-                              this.handleReactor(game.humanId, 'stop')
+                              this.reactorSwitch(game.humanId, 'off')
                             }
                           >
-                            Остановить
+                            стоп
                           </MDBBtn>
                         )}
                         {game.reactor == 'off' && (
@@ -102,10 +105,10 @@ export class List extends Component {
                             rounded
                             size='sm'
                             onClick={e =>
-                              this.handleReactor(game.humanId, 'start')
+                              this.reactorSwitch(game.humanId, 'on')
                             }
                           >
-                            Запустить
+                            пуск
                           </MDBBtn>
                         )}
                         {!game.reactor && (

@@ -26,6 +26,11 @@ const CHANGING_GAME_STATUS_SUCCEED = `${prefix}/CHANGING_GAME_STATUS_SUCCEED`;
 const CHANGING_GAME_STATUS_FAILED = `${prefix}/CHANGING_GAME_STATUS_FAILED`;
 const CHANGING_GAME_STATUS_CANCELED = `${prefix}/CHANGING_GAME_STATUS_CANCELED`;
 
+const GAME_REACTOR_SWITCH_START = `${prefix}/GAME_REACTOR_SWITCH_START`;
+const GAME_REACTOR_SWITCH_SUCCEED = `${prefix}/GAME_REACTOR_SWITCH_SUCCEED`;
+const GAME_REACTOR_SWITCH_FAILED = `${prefix}/GAME_REACTOR_SWITCH_FAILED`;
+const GAME_REACTOR_SWITCH_CANCELED = `${prefix}/GAME_REACTOR_SWITCH_CANCELED`;
+
 // Loading
 
 const loadGamesStart = () => ({
@@ -109,6 +114,46 @@ const gameStatusChangeFailed = error => ({
 const gameStatusChangeCanceled = () => ({
   type: CHANGING_GAME_STATUS_CANCELED
 });
+
+// Reactor controls
+
+const gameReactorSwitchStart = () => ({
+  type: GAME_REACTOR_SWITCH_START
+});
+
+const gameReactorSwitchSucceed = ({ humanId, reactor }) => ({
+  type: GAME_REACTOR_SWITCH_SUCCEED,
+  humanId,
+  reactor
+});
+
+const gameReactorSwitchFailed = error => ({
+  type: GAME_REACTOR_SWITCH_FAILED,
+  error
+});
+
+const gameReactorSwitchCanceled = () => ({
+  type: GAME_REACTOR_SWITCH_CANCELED
+});
+
+export const gameReactorSwitch = (humanId, reactorSwitch) => (
+  dispatch,
+  getState
+) => {
+  dispatch(gameReactorSwitchStart());
+  return axios
+    .post('/api/admin/games/reactor-switch', {
+      humanId: humanId,
+      reactorSwitch: reactorSwitch
+    })
+    .then(response => {
+      dispatch(gameReactorSwitchSucceed(response.data));
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(gameReactorSwitchFailed(error.message));
+    });
+};
 
 export const gameStatusChange = (humanId, newStatus) => (
   dispatch,
@@ -301,6 +346,36 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameStatusChangingInProgress: false,
         gameStatusChangingError: action.error
+      });
+
+    case GAME_REACTOR_SWITCH_START:
+      return Immutable.merge(state, {
+        gameReactorSwitchInProgress: true,
+        gameReactorSwitchError: ''
+      });
+
+    case GAME_REACTOR_SWITCH_SUCCEED:
+      return Immutable.merge(state, {
+        gameReactorSwitchInProgress: false,
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId == action.humanId) {
+            return { ...game, reactor: action.reactor };
+          } else {
+            return game;
+          }
+        })
+      });
+
+    case GAME_REACTOR_SWITCH_FAILED:
+      return Immutable.merge(state, {
+        gameReactorSwitchInProgress: false,
+        gameReactorSwitchError: action.error
+      });
+
+    case GAME_REACTOR_SWITCH_CANCELED:
+      return Immutable.merge(state, {
+        gameReactorSwitchInProgress: false,
+        gameReactorSwitchError: action.error
       });
     default:
       return state;

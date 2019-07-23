@@ -45,6 +45,44 @@ router.post('/games/status-change', async (req, res) => {
   }
 });
 
+// @route    POST api/admin/games/reactor-switch
+// @desc     Changing game reactor state
+// @access   Public
+
+router.post('/games/reactor-switch', async (req, res) => {
+  console.log('api admin games reactor-switch ');
+
+  const humanId = req.body.humanId;
+  const reactorSwitch = req.body.reactorSwitch;
+
+  try {
+    let game = null;
+
+    if (!humanId) {
+      return res.status(400).json({
+        success: false,
+        error: 'No game to update'
+      });
+    } else {
+      game = await Games.findOneAndUpdate(
+        { humanId: humanId },
+        { reactor: reactorSwitch },
+        { upsert: false },
+        null
+      );
+    }
+
+    res.json({
+      success: true,
+      humanId: humanId,
+      reactor: reactorSwitch
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
 // @route    POST api/admin/games/create
 // @desc     Create new game
 // @access   Public
