@@ -54,6 +54,7 @@ router.post('/games/reactor-switch', async (req, res) => {
 
   const humanId = req.body.humanId;
   const reactorSwitch = req.body.reactorSwitch;
+  const status = req.body.status;
 
   try {
     let game = null;
@@ -70,13 +71,13 @@ router.post('/games/reactor-switch', async (req, res) => {
         { upsert: false },
         null
       );
-    }
 
-    res.json({
-      success: true,
-      humanId: humanId,
-      reactor: reactorSwitch
-    });
+      res.json({
+        success: true,
+        humanId: humanId,
+        reactor: reactorSwitch
+      });
+    }
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');
@@ -132,7 +133,7 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!status) {
-    status = 'await';
+    status = 'holded';
   }
 
   if (!winner) {
@@ -140,7 +141,7 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!reactor) {
-    reactor = 'on';
+    reactor = 'off';
   }
 
   try {

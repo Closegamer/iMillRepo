@@ -75,12 +75,12 @@ class Single extends Component {
               Период: {singleGame.duration} сек
             </p>
 
-            {singleGame.status == 'await' && (
+            {singleGame.status == 'holded' && (
               <p className='font-weight-bold blue-text'>
                 На финише: {singleGame.winner}
               </p>
             )}
-            {singleGame.status == 'open' && (
+            {singleGame.status == 'opened' && (
               <p className='font-weight-bold blue-text'>
                 На финише: {singleGame.winner}
               </p>
@@ -104,7 +104,7 @@ class Single extends Component {
               <MDBIcon icon='redo' /> Подробности...
             </a>
           </MDBCardBody>
-          {singleGame.status == 'open' && (
+          {singleGame.status == 'opened' && (
             <MDBBtn
               color='success'
               onClick={e =>
@@ -118,7 +118,7 @@ class Single extends Component {
               Поднять цену
             </MDBBtn>
           )}
-          {singleGame.status == 'await' && (
+          {singleGame.status == 'holded' && (
             <MDBAlert color='warning'>СКОРО НАЧАЛО!</MDBAlert>
           )}
           {singleGame.status == 'paused' && (

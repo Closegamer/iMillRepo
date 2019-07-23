@@ -26,7 +26,6 @@ export class List extends Component {
     const { actions } = this.props;
 
     actions.gameReactorSwitch(humanId, reactorSwitch);
-    // console.log('reactor status for ' + humanId + ': ', values);
   };
 
   render() {
@@ -89,7 +88,7 @@ export class List extends Component {
                       <td>
                         {game.reactor == 'on' && (
                           <MDBBtn
-                            color='danger'
+                            color='success'
                             rounded
                             size='sm'
                             onClick={e =>
@@ -101,7 +100,7 @@ export class List extends Component {
                         )}
                         {game.reactor == 'off' && (
                           <MDBBtn
-                            color='success'
+                            color='danger'
                             rounded
                             size='sm'
                             onClick={e =>
@@ -116,14 +115,14 @@ export class List extends Component {
                         )}
                       </td>
                       <td>
-                        {game.status == 'await' && (
+                        {game.status == 'holded' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'
                               rounded
                               size='sm'
                               onClick={e =>
-                                this.statusChange(game.humanId, 'open')
+                                this.statusChange(game.humanId, 'opened')
                               }
                             >
                               <MDBIcon icon='play' />
@@ -148,7 +147,7 @@ export class List extends Component {
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status == 'open' && (
+                        {game.status == 'opened' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'
@@ -188,7 +187,7 @@ export class List extends Component {
                               rounded
                               size='sm'
                               onClick={e =>
-                                this.statusChange(game.humanId, 'open')
+                                this.statusChange(game.humanId, 'opened')
                               }
                             >
                               <MDBIcon icon='play' />

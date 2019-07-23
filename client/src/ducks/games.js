@@ -167,6 +167,9 @@ export const gameStatusChange = (humanId, newStatus) => (
     })
     .then(response => {
       dispatch(gameStatusChangeSucceed(response.data));
+      if (newStatus == 'paused' || newStatus == 'closed') {
+        dispatch(gameReactorSwitch(humanId, 'off'));
+      }
       return response.data;
     })
     .catch(error => {
@@ -329,7 +332,11 @@ export default function reducer(state = initialState, action = {}) {
         gameStatusChangingInProgress: false,
         list: Immutable.flatMap(state.list, game => {
           if (game.humanId == action.humanId) {
-            return { ...game, status: action.status };
+            if (action.status == 'closed' || action.status == 'paused') {
+              return { ...game, status: action.status, reactor: 'off' };
+            } else {
+              return { ...game, status: action.status };
+            }
           } else {
             return game;
           }
