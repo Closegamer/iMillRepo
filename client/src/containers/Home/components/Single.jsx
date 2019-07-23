@@ -8,6 +8,7 @@ import {
   MDBBtn,
   MDBAlert
 } from 'mdbreact';
+import { getBalance, setBalance } from '../../../ducks/balance';
 import '../styles.css';
 
 class Single extends Component {
@@ -26,7 +27,8 @@ class Single extends Component {
         ' was contributed for: ' +
         contribution +
         '. Game price raised to ' +
-        singleStep
+        singleStep +
+        ' by '
     );
   };
 
@@ -36,7 +38,8 @@ class Single extends Component {
 
   render() {
     const singleGame = this.props.game;
-
+    console.log('props of single: ', this.props);
+    console.log('state of single: ', this.state);
     const index = this.props.index;
 
     const uploadDir = 'http://localhost:5000/upload/';
