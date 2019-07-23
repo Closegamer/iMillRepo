@@ -21,10 +21,10 @@ const CREATING_GAME_SUCCEED = `${prefix}/CREATING_GAME_SUCCEED`;
 const CREATING_GAME_FAILED = `${prefix}/CREATING_GAME_FAILED`;
 const CREATING_GAME_CANCELED = `${prefix}/CREATING_GAME_CANCELED`;
 
-const CHANGING_STATUS_START = `${prefix}/CHANGING_STATUS_START`;
-const CHANGING_STATUS_SUCCEED = `${prefix}/CHANGING_STATUS_SUCCEED`;
-const CHANGING_STATUS_FAILED = `${prefix}/CHANGING_STATUS_FAILED`;
-const CHANGING_STATUS_CANCELED = `${prefix}/CHANGING_STATUS_CANCELED`;
+const CHANGING_GAME_STATUS_START = `${prefix}/CHANGING_GAME_STATUS_START`;
+const CHANGING_GAME_STATUS_SUCCEED = `${prefix}/CHANGING_GAME_STATUS_SUCCEED`;
+const CHANGING_GAME_STATUS_FAILED = `${prefix}/CHANGING_GAME_STATUS_FAILED`;
+const CHANGING_GAME_STATUS_CANCELED = `${prefix}/CHANGING_GAME_STATUS_CANCELED`;
 
 // Loading
 
@@ -89,6 +89,46 @@ const loadGameCanceled = () => ({
   type: LOADING_GAME_CANCELED
 });
 
+// Changing Status
+
+const gameStatusChangeStart = () => ({
+  type: CHANGING_GAME_STATUS_START
+});
+
+const gameStatusChangeSucceed = ({ humanId, status }) => ({
+  type: CHANGING_GAME_STATUS_SUCCEED,
+  humanId,
+  status
+});
+
+const gameStatusChangeFailed = error => ({
+  type: CHANGING_GAME_STATUS_FAILED,
+  error
+});
+
+const gameStatusChangeCanceled = () => ({
+  type: CHANGING_GAME_STATUS_CANCELED
+});
+
+export const gameStatusChange = (humanId, newStatus) => (
+  dispatch,
+  getState
+) => {
+  dispatch(gameStatusChangeStart());
+  return axios
+    .post('/api/admin/games/status-change', {
+      humanId: humanId,
+      newStatus: newStatus
+    })
+    .then(response => {
+      dispatch(gameStatusChangeSucceed(response.data));
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(gameStatusChangeFailed(error.message));
+    });
+};
+
 export const loadGame = humanId => (dispatch, getState) => {
   dispatch(loadGameStart());
   return axios
@@ -146,6 +186,9 @@ const initialState = Immutable({
   gameCreationInProgress: false,
   gameCreationError: '',
   gameCreatedAt: 0,
+  gameStatusChangingInProgress: false,
+  gameStatusChangingError: '',
+  gameStatusChangedAt: 0,
   loadedGame: false,
   list: []
 });
@@ -228,6 +271,36 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameLoadingInProgress: false,
         gameLoadingError: action.error
+      });
+
+    case CHANGING_GAME_STATUS_START:
+      return Immutable.merge(state, {
+        gameStatusChangingInProgress: true,
+        gameStatusChangingError: ''
+      });
+
+    case CHANGING_GAME_STATUS_SUCCEED:
+      return Immutable.merge(state, {
+        gameStatusChangingInProgress: false,
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId == action.humanId) {
+            return { ...game, status: action.status };
+          } else {
+            return game;
+          }
+        })
+      });
+
+    case CHANGING_GAME_STATUS_FAILED:
+      return Immutable.merge(state, {
+        gameStatusChangingInProgress: false,
+        gameStatusChangingError: action.error
+      });
+
+    case CHANGING_GAME_STATUS_CANCELED:
+      return Immutable.merge(state, {
+        gameStatusChangingInProgress: false,
+        gameStatusChangingError: action.error
       });
     default:
       return state;

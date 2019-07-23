@@ -7,6 +7,44 @@ const uuid = require('uuid/v4');
 const Games = require('../../models/Games');
 const Users = require('../../models/User');
 
+// @route    POST api/admin/games/status-change
+// @desc     Changing game status
+// @access   Public
+
+router.post('/games/status-change', async (req, res) => {
+  console.log('api admin games status-change ');
+
+  const humanId = req.body.humanId;
+  const newStatus = req.body.newStatus;
+
+  try {
+    let game = null;
+
+    if (!humanId) {
+      return res.status(400).json({
+        success: false,
+        error: 'No game to update'
+      });
+    } else {
+      game = await Games.findOneAndUpdate(
+        { humanId: humanId },
+        { status: newStatus },
+        { upsert: false },
+        null
+      );
+    }
+
+    res.json({
+      success: true,
+      humanId: humanId,
+      status: newStatus
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
 // @route    POST api/admin/games/create
 // @desc     Create new game
 // @access   Public
