@@ -4,6 +4,7 @@ import Immutable from 'seamless-immutable';
 import { SubmissionError } from 'redux-form';
 import { toast, MDBIcon } from 'mdbreact';
 import { Playground } from '../containers/Home/components/Playground';
+import { setBalanceSuccess } from './balance';
 
 const prefix = 'playground';
 
@@ -61,10 +62,17 @@ export const gameContribution = singleGame => (dispatch, getState) => {
   dispatch(gameContributeStart());
   return axios
     .post('/api/playground/contribute', {
-      singleGame
+      singleGame,
+      user: getState().auth.user._id
     })
     .then(response => {
-      dispatch(gameContributeSucceed(response.data));
+      console.log(response);
+      dispatch(gameContributeSucceed(response.data.updatedGame));
+      dispatch(
+        setBalanceSuccess({
+          balance: { value: response.data.balance }
+        })
+      );
       return response.data;
     })
     .catch(error => {
@@ -132,10 +140,10 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameContributionInProgress: false,
         list: Immutable.flatMap(state.list, singleGame => {
-          if (singleGame.humanId == action.game.updatedGame.humanId) {
+          if (singleGame.humanId == action.game.humanId) {
             return {
               ...singleGame,
-              currentPrice: action.game.updatedGame.currentPrice
+              currentPrice: action.game.currentPrice
             };
           } else {
             return singleGame;

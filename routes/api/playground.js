@@ -3,7 +3,7 @@ const router = express.Router();
 const config = require('config');
 
 const Games = require('../../models/Games');
-const Users = require('../../models/User');
+const Balance = require('../../models/Balance');
 
 // @route    GET api/playground
 // @desc     Game list for playground
@@ -31,29 +31,39 @@ router.get('/', async (req, res) => {
 
 router.post('/contribute', async (req, res) => {
   console.log('api playground contribute ');
-  const targetGame = req.body.singleGame;
-
+  const targetGame = req.body;
+  const { singleGame, user } = req.body;
   try {
-    const chosenGame = await Games.findOne({ humanId: targetGame.humanId });
-    console.log('chosenGame: ', chosenGame.humanId);
-    console.log('currentPrice: ', chosenGame.currentPrice);
-    console.log('totalIncome: ', chosenGame.totalIncome);
-    console.log('betSize: ', chosenGame.betSize);
-    console.log('singleStep: ', chosenGame.singleStep);
+    const chosenGame = await Games.findById(singleGame);
+
     if (chosenGame.status == 'opened') {
-      await Games.updateOne(
-        { humanId: chosenGame.humanId },
-        {
-          totalIncome: chosenGame.totalIncome + chosenGame.betSize,
-          currentPrice: chosenGame.currentPrice + chosenGame.singleStep
-        }
-      );
+      const balance = await Balance.findOne({ user });
+      const value = balance.value;
+      const newValue = value - chosenGame.betSize;
+      if (newValue > 0) {
+        const result = await Games.updateOne(
+          { _id: singleGame },
+          {
+            totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+            currentPrice: chosenGame.currentPrice + chosenGame.singleStep
+          }
+        );
 
-      const updatedGame = await Games.findOne({ humanId: chosenGame.humanId });
+        const updatedGame = await Games.findById(singleGame);
 
-      res.json({ success: true, updatedGame: updatedGame });
+        await Balance.updateOne(
+          { user },
+          {
+            value: newValue
+          }
+        );
+
+        res.json({ success: true, updatedGame, balance: newValue });
+      } else {
+        res.status(401).json({ error: 'No money' });
+      }
     } else {
-      res.json({ success: false, updatedGame: updatedGame });
+      res.json({ success: false, updatedGame });
     }
   } catch (err) {
     console.error(err.message);

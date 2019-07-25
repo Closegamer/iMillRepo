@@ -11,6 +11,7 @@ import {
   MDBAlert
 } from 'mdbreact';
 import * as playgroundActions from '../../../ducks/playground';
+import * as balanceActions from '../../../ducks/balance';
 import '../styles.css';
 
 class Single extends Component {
@@ -24,8 +25,18 @@ class Single extends Component {
 
   contribute = singleGame => {
     const { actions } = this.props;
+    actions.gameContribution(singleGame._id);
 
-    actions.gameContribution(singleGame);
+    //const bal = actions.getBalance();
+
+    //const newBal = bal - singleGame.betSize;
+
+    // console.log(bal);
+    //console.log(newBal);
+
+    // if (newBal && newBal !== 0) {
+    //   actions.setBalance(newBal);
+    // }
   };
 
   toCart = values => {
@@ -34,8 +45,6 @@ class Single extends Component {
 
   render() {
     const singleGame = this.props.game;
-    console.log('props of single: ', this.props);
-    console.log('state of single: ', this.state);
     const index = this.props.index;
 
     const uploadDir = 'http://localhost:5000/upload/';
@@ -166,7 +175,10 @@ const mapStateToProps = ({ singleGame }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+  actions: bindActionCreators(
+    { ...playgroundActions, ...balanceActions },
+    dispatch
+  )
 });
 
 export default connect(

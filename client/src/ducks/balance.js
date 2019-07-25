@@ -51,7 +51,7 @@ export const getBalance = () => dispatch => {
 
 const SET_BALANCE_SUCCESS = `${prefix}/SET_BALANCE_SUCCESS`;
 
-const setBalanceSuccess = data => ({
+export const setBalanceSuccess = data => ({
   type: SET_BALANCE_SUCCESS,
   balance: data.balance,
   fetchedAt: Date.now()
