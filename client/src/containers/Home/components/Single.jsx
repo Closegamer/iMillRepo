@@ -23,13 +23,9 @@ class Single extends Component {
   };
 
   contribute = singleGame => {
-    console.log(playgroundActions);
+    const { actions } = this.props;
 
-    const {
-      actions: { gameContribution }
-    } = this.props;
-
-    gameContribution(singleGame);
+    actions.gameContribution(singleGame);
   };
 
   toCart = values => {

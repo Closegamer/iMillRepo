@@ -56,12 +56,12 @@ const loadGamesCanceled = () => ({
   type: LOADING_GAMES_CANCELED
 });
 
-export const gameContribution = game => (dispatch, getState) => {
+export const gameContribution = singleGame => (dispatch, getState) => {
   console.log('gameContribution is here');
   dispatch(gameContributeStart());
   return axios
     .post('/api/playground/contribute', {
-      game
+      singleGame
     })
     .then(response => {
       dispatch(gameContributeSucceed(response.data));
@@ -130,7 +130,17 @@ export default function reducer(state = initialState, action = {}) {
 
     case GAME_CONTRIBUTE_SUCCEED:
       return Immutable.merge(state, {
-        gameContributionInProgress: false
+        gameContributionInProgress: false,
+        list: Immutable.flatMap(state.list, singleGame => {
+          if (singleGame.humanId == action.game.updatedGame.humanId) {
+            return {
+              ...singleGame,
+              currentPrice: action.game.updatedGame.currentPrice
+            };
+          } else {
+            return singleGame;
+          }
+        })
       });
 
     case GAME_CONTRIBUTE_FAILED:

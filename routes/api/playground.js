@@ -29,7 +29,36 @@ router.get('/', async (req, res) => {
 // @desc     Contributing a game
 // @access   Public
 
-router.post('/playground/contribute', async (req, res) => {
+router.post('/contribute', async (req, res) => {
   console.log('api playground contribute ');
+  const targetGame = req.body.singleGame;
+
+  try {
+    const chosenGame = await Games.findOne({ humanId: targetGame.humanId });
+    console.log('chosenGame: ', chosenGame.humanId);
+    console.log('currentPrice: ', chosenGame.currentPrice);
+    console.log('totalIncome: ', chosenGame.totalIncome);
+    console.log('betSize: ', chosenGame.betSize);
+    console.log('singleStep: ', chosenGame.singleStep);
+    if (chosenGame.status == 'opened') {
+      await Games.updateOne(
+        { humanId: chosenGame.humanId },
+        {
+          totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+          currentPrice: chosenGame.currentPrice + chosenGame.singleStep
+        }
+      );
+
+      const updatedGame = await Games.findOne({ humanId: chosenGame.humanId });
+
+      res.json({ success: true, updatedGame: updatedGame });
+    } else {
+      res.json({ success: false, updatedGame: updatedGame });
+    }
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
 });
+
 module.exports = router;
