@@ -25,4 +25,11 @@ router.get('/', async (req, res) => {
   }
 });
 
+// @route    POST api/playground/contribute
+// @desc     Contributing a game
+// @access   Public
+
+router.post('/playground/contribute', async (req, res) => {
+  console.log('api playground contribute ');
+});
 module.exports = router;

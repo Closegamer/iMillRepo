@@ -384,6 +384,7 @@ export default function reducer(state = initialState, action = {}) {
         gameReactorSwitchInProgress: false,
         gameReactorSwitchError: action.error
       });
+
     default:
       return state;
   }

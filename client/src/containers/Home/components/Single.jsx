@@ -1,4 +1,6 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { bindActionCreators } from 'redux';
 import {
   MDBCard,
   MDBCardUp,
@@ -8,7 +10,7 @@ import {
   MDBBtn,
   MDBAlert
 } from 'mdbreact';
-import { getBalance, setBalance } from '../../../ducks/balance';
+import * as playgroundActions from '../../../ducks/playground';
 import '../styles.css';
 
 class Single extends Component {
@@ -20,16 +22,14 @@ class Single extends Component {
     this.setState({ flipped: !this.state.flipped });
   };
 
-  contribute = (humanId, contribution, singleStep) => {
-    console.log(
-      'the game ' +
-        humanId +
-        ' was contributed for: ' +
-        contribution +
-        '. Game price raised to ' +
-        singleStep +
-        ' by '
-    );
+  contribute = singleGame => {
+    console.log(playgroundActions);
+
+    const {
+      actions: { gameContribution }
+    } = this.props;
+
+    gameContribution(singleGame);
   };
 
   toCart = values => {
@@ -108,16 +108,7 @@ class Single extends Component {
             </a>
           </MDBCardBody>
           {singleGame.status == 'opened' && (
-            <MDBBtn
-              color='success'
-              onClick={e =>
-                this.contribute(
-                  singleGame.humanId,
-                  singleGame.betSize,
-                  singleGame.singleStep
-                )
-              }
-            >
+            <MDBBtn color='success' onClick={e => this.contribute(singleGame)}>
               Поднять цену
             </MDBBtn>
           )}
@@ -174,4 +165,15 @@ class Single extends Component {
   }
 }
 
-export default Single;
+const mapStateToProps = ({ singleGame }) => ({
+  singleGame
+});
+
+const mapDispatchToProps = dispatch => ({
+  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+});
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(Single);

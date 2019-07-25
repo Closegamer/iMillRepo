@@ -12,6 +12,31 @@ const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;
 const LOADING_GAMES_FAILED = `${prefix}/LOADING_GAMES_FAILED`;
 const LOADING_GAMES_CANCELED = `${prefix}/LOADING_GAMES_CANCELED`;
 
+const GAME_CONTRIBUTE_START = `${prefix}/GAME_CONTRIBUTE_START`;
+const GAME_CONTRIBUTE_SUCCEED = `${prefix}/GAME_CONTRIBUTE_SUCCEED`;
+const GAME_CONTRIBUTE_FAILED = `${prefix}/GAME_CONTRIBUTE_FAILED`;
+const GAME_CONTRIBUTE_CANCELED = `${prefix}/GAME_CONTRIBUTE_CANCELED`;
+
+// Game contribute
+
+const gameContributeStart = () => ({
+  type: GAME_CONTRIBUTE_START
+});
+
+const gameContributeSucceed = game => ({
+  type: GAME_CONTRIBUTE_SUCCEED,
+  game
+});
+
+const gameContributeFailed = error => ({
+  type: GAME_CONTRIBUTE_FAILED,
+  error
+});
+
+const gameContributeCanceled = () => ({
+  type: GAME_CONTRIBUTE_CANCELED
+});
+
 const loadGamesStart = () => ({
   type: LOADING_GAMES_START
 });
@@ -31,6 +56,22 @@ const loadGamesCanceled = () => ({
   type: LOADING_GAMES_CANCELED
 });
 
+export const gameContribution = game => (dispatch, getState) => {
+  console.log('gameContribution is here');
+  dispatch(gameContributeStart());
+  return axios
+    .post('/api/playground/contribute', {
+      game
+    })
+    .then(response => {
+      dispatch(gameContributeSucceed(response.data));
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(gameContributeFailed(error.message));
+    });
+};
+
 export const loadGames = () => (dispatch, getState) => {
   dispatch(loadGamesStart());
   return axios
@@ -47,6 +88,9 @@ const initialState = Immutable({
   gamesLoadingInProgress: false,
   gamesLoadingError: '',
   gamesLoadedAt: 0,
+  gameContributionInProgress: false,
+  gameContributionError: '',
+  gameContributedAt: 0,
   list: []
 });
 
@@ -77,6 +121,28 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gamesLoadingInProgress: false,
         gamesLoadingError: action.error
+      });
+    case GAME_CONTRIBUTE_START:
+      return Immutable.merge(state, {
+        gameContributionInProgress: true,
+        gameContributionError: ''
+      });
+
+    case GAME_CONTRIBUTE_SUCCEED:
+      return Immutable.merge(state, {
+        gameContributionInProgress: false
+      });
+
+    case GAME_CONTRIBUTE_FAILED:
+      return Immutable.merge(state, {
+        gameContributionInProgress: false,
+        gameContributionError: action.error
+      });
+
+    case GAME_CONTRIBUTE_CANCELED:
+      return Immutable.merge(state, {
+        gameContributionInProgress: false,
+        gameContributionError: action.error
       });
     default:
       return state;

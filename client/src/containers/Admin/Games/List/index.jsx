@@ -18,13 +18,11 @@ export class List extends Component {
 
   statusChange = (humanId, newStatus) => {
     const { actions } = this.props;
-
     actions.gameStatusChange(humanId, newStatus);
   };
 
   reactorSwitch = (humanId, reactorSwitch) => {
     const { actions } = this.props;
-
     actions.gameReactorSwitch(humanId, reactorSwitch);
   };
 
