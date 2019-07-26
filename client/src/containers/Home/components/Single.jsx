@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import Countdown from 'react-countdown-now';
 import {
   MDBCard,
   MDBCardUp,
@@ -8,10 +9,12 @@ import {
   MDBRotatingCard,
   MDBIcon,
   MDBBtn,
-  MDBAlert
+  MDBAlert,
+  MDBProgress
 } from 'mdbreact';
 import * as playgroundActions from '../../../ducks/playground';
 import * as balanceActions from '../../../ducks/balance';
+import * as gamesActions from '../../../ducks/games';
 import '../styles.css';
 
 class Single extends Component {
@@ -27,16 +30,9 @@ class Single extends Component {
     const { actions } = this.props;
     actions.gameContribution(singleGame._id);
 
-    //const bal = actions.getBalance();
+    this.setState({ timer: singleGame.duration });
 
-    //const newBal = bal - singleGame.betSize;
-
-    // console.log(bal);
-    //console.log(newBal);
-
-    // if (newBal && newBal !== 0) {
-    //   actions.setBalance(newBal);
-    // }
+    console.log(this.state);
   };
 
   toCart = values => {
@@ -45,6 +41,7 @@ class Single extends Component {
 
   render() {
     const singleGame = this.props.game;
+
     const index = this.props.index;
 
     const uploadDir = 'http://localhost:5000/upload/';
@@ -52,6 +49,12 @@ class Single extends Component {
     const colStyle = {
       height: 530,
       fontSize: 12
+    };
+
+    const WhenTimerIsOver = () => {
+      const { actions } = this.props;
+      actions.gameStatusChange(singleGame.humanId, 'closed');
+      return true;
     };
 
     return (
@@ -113,9 +116,18 @@ class Single extends Component {
             </a>
           </MDBCardBody>
           {singleGame.status == 'opened' && (
-            <MDBBtn color='success' onClick={e => this.contribute(singleGame)}>
-              Поднять цену
-            </MDBBtn>
+            <React.Fragment>
+              <Countdown date={Date.now() + singleGame.duration * 1000}>
+                <WhenTimerIsOver />
+              </Countdown>
+
+              <MDBBtn
+                color='success'
+                onClick={e => this.contribute(singleGame)}
+              >
+                Поднять цену
+              </MDBBtn>
+            </React.Fragment>
           )}
           {singleGame.status == 'holded' && (
             <MDBAlert color='warning'>СКОРО НАЧАЛО!</MDBAlert>
@@ -176,7 +188,7 @@ const mapStateToProps = ({ singleGame }) => ({
 
 const mapDispatchToProps = dispatch => ({
   actions: bindActionCreators(
-    { ...playgroundActions, ...balanceActions },
+    { ...playgroundActions, ...balanceActions, ...gamesActions },
     dispatch
   )
 });

@@ -9,6 +9,7 @@
     "email-validator": "^2.0.4",
     "mdbreact": "git+https://oauth2:***@git.mdbootstrap.com/mdb/react/re-pro.git",
     "react": "^16.8.6",
+    "react-countdown-now": "^2.1.1",
     "react-dom": "^16.8.6",
     "react-helmet": "^5.2.1",
     "react-jss": "^8.6.1",
