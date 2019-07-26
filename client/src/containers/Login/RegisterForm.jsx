@@ -34,7 +34,6 @@ let RegisterForm = props => {
             type='text'
             label='Имя в системе'
             group
-            type='text'
           />
           <Field
             name='email'
@@ -42,12 +41,10 @@ let RegisterForm = props => {
             type='text'
             label='Email'
             group
-            type='text'
           />
           <Field
             name='password'
             component={PassField}
-            type='text'
             label='Пароль'
             group
             type='password'
@@ -74,7 +71,6 @@ let RegisterForm = props => {
               <MDBBtn
                 color='success'
                 rounded
-                type='button'
                 className='btn-block z-depth-1'
                 type='submit'
                 disabled={!agree || submitting}

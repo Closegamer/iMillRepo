@@ -7,7 +7,6 @@ import { toggleBalanceForm } from '../../ducks/balance';
 import { withRouter } from 'react-router-dom';
 import injectSheet from 'react-jss';
 import logo from '../../img/logo.png';
-import logoSM2 from '../../img/logo_sm2.png';
 import WaveComponent from '../../components/WaveComponent';
 import {
   MDBNavbarBrand,
@@ -16,16 +15,11 @@ import {
   MDBNavbarNav,
   MDBNavItem,
   MDBNavLink,
-  MDBDropdown,
-  MDBDropdownToggle,
-  MDBDropdownMenu,
-  MDBDropdownItem,
   MDBIcon,
   MDBSideNavItem,
   MDBSideNavCat,
   MDBSideNavNav,
-  MDBSideNav,
-  MDBBtn
+  MDBSideNav
 } from 'mdbreact';
 
 export class Navigator extends Component {
@@ -226,7 +220,7 @@ export class Navigator extends Component {
                     <div className='d-none d-md-inline'>Выйти</div>
                   </WaveComponent>
                 </MDBNavItem>
-                {user.role == 'admin' && (
+                {user.role === 'admin' && (
                   <MDBNavItem
                     active={this.props.location.pathname.includes('/admin')}
                   >

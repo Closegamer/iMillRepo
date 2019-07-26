@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from 'mdbreact';
 import { bindActionCreators } from 'redux';
@@ -12,7 +11,7 @@ export class List extends Component {
   static propTypes = {};
 
   componentDidMount() {
-    const { gamesLoadedAt, actions } = this.props;
+    const { actions } = this.props;
     actions.loadGames();
   }
 
@@ -66,6 +65,7 @@ export class List extends Component {
                       <td>
                         {game.bigPic && game.bigPic.guid && game.bigPic.ext && (
                           <img
+                            alt={game.caption}
                             width={90}
                             height={90}
                             src={`${uploadDir}${game.bigPic.guid}${
@@ -84,7 +84,7 @@ export class List extends Component {
                       <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
                       <td>
-                        {game.reactor == 'on' && (
+                        {game.reactor === 'on' && (
                           <MDBBtn
                             color='success'
                             rounded
@@ -96,7 +96,7 @@ export class List extends Component {
                             стоп
                           </MDBBtn>
                         )}
-                        {game.reactor == 'off' && (
+                        {game.reactor === 'off' && (
                           <MDBBtn
                             color='danger'
                             rounded
@@ -113,7 +113,7 @@ export class List extends Component {
                         )}
                       </td>
                       <td>
-                        {game.status == 'holded' && (
+                        {game.status === 'holded' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'
@@ -145,7 +145,7 @@ export class List extends Component {
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status == 'opened' && (
+                        {game.status === 'opened' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'
@@ -178,7 +178,7 @@ export class List extends Component {
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status == 'paused' && (
+                        {game.status === 'paused' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'
@@ -211,7 +211,7 @@ export class List extends Component {
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status == 'closed' && (
+                        {game.status === 'closed' && (
                           <React.Fragment>
                             <MDBBtn
                               color='dark-green'

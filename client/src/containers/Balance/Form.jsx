@@ -1,8 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import classNames from 'classnames';
 import { Field, reduxForm } from 'redux-form';
-import { MDBCard, MDBRow, MDBCol, MDBIcon, MDBBtn } from 'mdbreact';
+import { MDBCard, MDBRow, MDBIcon, MDBBtn } from 'mdbreact';
 import { TextField } from '../../fields';
 
 let Form = props => {
@@ -25,7 +24,6 @@ let Form = props => {
             type='text'
             label='Введите сумму'
             group
-            type='text'
             normalize={value => Number(value)}
           />
           <MDBRow className='d-flex align-items-center mb-4'>
@@ -33,7 +31,6 @@ let Form = props => {
               <MDBBtn
                 color='success'
                 rounded
-                type='button'
                 className='btn-block z-depth-1'
                 type='submit'
                 disabled={submitting}

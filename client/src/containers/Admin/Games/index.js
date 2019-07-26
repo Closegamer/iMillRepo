@@ -1,6 +1,6 @@
 import React from 'react';
 import { Switch, Route } from 'react-router-dom';
-import { MDBNavLink, MDBBtn, MDBSpinner } from 'mdbreact';
+import { MDBNavLink, MDBBtn } from 'mdbreact';
 import List from './List';
 import Edit from './Edit';
 

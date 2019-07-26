@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
 import { bindActionCreators } from 'redux';
@@ -12,22 +11,16 @@ export class Playground extends Component {
 
   componentDidMount() {
     const { gamesLoadedAt, actions } = this.props;
-    console.log('props of playground: ', this.props);
+    // console.log('props of playground: ', this.props);
     if (!gamesLoadedAt) {
       actions.loadGames();
     }
   }
 
   render() {
-    const {
-      playground,
-      gamesLoadingInProgress,
-      gamesLoadingError
-    } = this.props;
+    const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
     const allGames = this.props.playground;
-
-    const allGamesCnt = allGames.length;
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 

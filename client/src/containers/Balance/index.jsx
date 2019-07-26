@@ -31,7 +31,7 @@ export class Balance extends Component {
 
   render() {
     const { showBalanceForm, classes, actions } = this.props;
-    console.log(showBalanceForm);
+    // console.log(showBalanceForm);
     if (!showBalanceForm) return null;
 
     return (

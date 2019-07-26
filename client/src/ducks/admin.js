@@ -1,8 +1,4 @@
-import React from 'react';
-import axios from 'axios';
 import Immutable from 'seamless-immutable';
-import { SubmissionError } from 'redux-form';
-import { toast, MDBIcon } from 'mdbreact';
 
 const prefix = 'admin';
 

@@ -1,10 +1,8 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../ducks/games';
 import * as usersActions from '../../ducks/users';
-import { withRouter } from 'react-router-dom';
 import { Route, Switch } from 'react-router-dom';
 import Games from './Games';
 import Users from './Users';
@@ -16,17 +14,7 @@ const Lost = () => <div>404</div>;
 
 export class Admin extends Component {
   render() {
-    const {
-      match,
-      games,
-      gamesLoadingInProgress,
-      gamesLoadingError,
-      gameCreationInProgress,
-      gameCreationError,
-      users,
-      usersLoadingInProgress,
-      usersLoadingError
-    } = this.props;
+    const { match } = this.props;
 
     return (
       <div className='mdb-skin'>

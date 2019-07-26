@@ -4,8 +4,7 @@ import classNames from 'classnames';
 import emailValidator from 'email-validator';
 import { Field, reduxForm } from 'redux-form';
 import { MDBCard, MDBRow, MDBCol, MDBIcon, MDBBtn } from 'mdbreact';
-import { TextField, PassField, CheckBoxField } from '../../fields';
-import { SITE_NAME } from '../../constants';
+import { TextField } from '../../fields';
 
 let RecoveryForm = props => {
   const { handleSubmit, classes, toggleFormType } = props;
@@ -27,14 +26,12 @@ let RecoveryForm = props => {
             type='text'
             label='Email, указанный при регистрации'
             group
-            type='text'
           />
           <MDBRow className='d-flex align-items-center mb-4'>
             <div className='text-center mb-3 col-md-12'>
               <MDBBtn
                 color='success'
                 rounded
-                type='button'
                 className='btn-block z-depth-1'
                 type='submit'
               >

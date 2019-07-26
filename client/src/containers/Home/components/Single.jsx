@@ -9,8 +9,7 @@ import {
   MDBRotatingCard,
   MDBIcon,
   MDBBtn,
-  MDBAlert,
-  MDBProgress
+  MDBAlert
 } from 'mdbreact';
 import * as playgroundActions from '../../../ducks/playground';
 import * as balanceActions from '../../../ducks/balance';
@@ -31,8 +30,6 @@ class Single extends Component {
     actions.gameContribution(singleGame._id);
 
     this.setState({ timer: singleGame.duration });
-
-    console.log(this.state);
   };
 
   toCart = values => {
@@ -86,22 +83,22 @@ class Single extends Component {
               Период: {singleGame.duration} сек
             </p>
 
-            {singleGame.status == 'holded' && (
+            {singleGame.status === 'holded' && (
               <p className='font-weight-bold blue-text'>
                 На финише: {singleGame.winner}
               </p>
             )}
-            {singleGame.status == 'opened' && (
+            {singleGame.status === 'opened' && (
               <p className='font-weight-bold blue-text'>
                 На финише: {singleGame.winner}
               </p>
             )}
-            {singleGame.status == 'paused' && (
+            {singleGame.status === 'paused' && (
               <p className='font-weight-bold blue-text'>
                 На финише: {singleGame.winner}
               </p>
             )}
-            {singleGame.status == 'closed' && (
+            {singleGame.status === 'closed' && (
               <p className='font-weight-bold blue-text'>
                 Победил: {singleGame.winner}
               </p>
@@ -115,7 +112,7 @@ class Single extends Component {
               <MDBIcon icon='redo' /> Подробности...
             </a>
           </MDBCardBody>
-          {singleGame.status == 'opened' && (
+          {singleGame.status === 'opened' && (
             <React.Fragment>
               <Countdown date={Date.now() + singleGame.duration * 1000}>
                 <WhenTimerIsOver />
@@ -129,13 +126,13 @@ class Single extends Component {
               </MDBBtn>
             </React.Fragment>
           )}
-          {singleGame.status == 'holded' && (
+          {singleGame.status === 'holded' && (
             <MDBAlert color='warning'>СКОРО НАЧАЛО!</MDBAlert>
           )}
-          {singleGame.status == 'paused' && (
+          {singleGame.status === 'paused' && (
             <MDBAlert color='dark'>ОСТАНОВЛЕНО</MDBAlert>
           )}
-          {singleGame.status == 'closed' && (
+          {singleGame.status === 'closed' && (
             <MDBAlert color='danger'>ПРОДАНО!</MDBAlert>
           )}
         </MDBCard>

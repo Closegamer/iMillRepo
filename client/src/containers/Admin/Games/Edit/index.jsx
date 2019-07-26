@@ -1,14 +1,6 @@
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import {
-  MDBNavLink,
-  MDBBtn,
-  MDBSpinner,
-  MDBContainer,
-  MDBRow,
-  MDBCol
-} from 'mdbreact';
+import { MDBSpinner, MDBContainer, MDBRow, MDBCol } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
 import Form from './Form';
@@ -18,7 +10,7 @@ export class Edit extends Component {
   static propTypes = {};
 
   componentDidMount() {
-    const { gameCreatedAt, actions, match } = this.props;
+    const { actions, match } = this.props;
 
     const humanId = match.params.humanId;
     if (humanId) {
@@ -36,14 +28,7 @@ export class Edit extends Component {
   };
 
   render() {
-    const {
-      games,
-      gameCreationInProgress,
-      gameCreationError,
-      loadedGame,
-      loadedGameInProgress,
-      match
-    } = this.props;
+    const { loadedGame, loadedGameInProgress, match } = this.props;
 
     const humanId = match.params.humanId;
 

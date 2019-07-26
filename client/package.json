@@ -20,7 +20,8 @@
     "redux-devtools-extension": "^2.13.8",
     "redux-form": "^8.2.4",
     "redux-thunk": "^2.3.0",
-    "seamless-immutable": "^7.1.4"
+    "seamless-immutable": "^7.1.4",
+    "socket.io": "^2.2.0"
   },
   "scripts": {
     "start": "react-scripts start",

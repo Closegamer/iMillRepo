@@ -1,5 +1,5 @@
-import React, { Fragment, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router } from 'react-router-dom';
 import Navigator from './containers/Navigator';
 import LoginForm from './containers/Login';
 import BalanceForm from './containers/Balance';

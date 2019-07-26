@@ -2,10 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Field, reduxForm } from 'redux-form';
 import classNames from 'classnames';
-import { MDBCard, MDBRow, MDBCol, MDBIcon, MDBBtn, MDBSpinner } from 'mdbreact';
+import { MDBCard, MDBRow, MDBCol, MDBIcon, MDBBtn } from 'mdbreact';
 import { TextField, PassField } from '../../fields';
 import emailValidator from 'email-validator';
-import { SITE_NAME } from '../../constants';
 
 const LoginForm = props => {
   const { handleSubmit, submitting, error, classes, toggleFormType } = props;
@@ -24,7 +23,6 @@ const LoginForm = props => {
           <Field
             name='email'
             component={TextField}
-            type='text'
             label='Email'
             group
             type='text'
@@ -33,7 +31,6 @@ const LoginForm = props => {
           <Field
             name='password'
             component={PassField}
-            type='text'
             label='Пароль'
             group
             type='password'
@@ -62,7 +59,6 @@ const LoginForm = props => {
               <MDBBtn
                 color='success'
                 rounded
-                type='button'
                 className='btn-block z-depth-1'
                 type='submit'
                 disabled={submitting}

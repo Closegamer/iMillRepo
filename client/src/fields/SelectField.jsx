@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { MDBSelect } from 'mdbreact';
-import { getError } from './utils';
 
 export default class TextField extends Component {
   static propTypes = {
@@ -21,19 +20,12 @@ export default class TextField extends Component {
 
   render() {
     const {
-      meta,
       input,
       label,
-      group,
-      containerClass,
-      icon,
-      readonly,
-      disabled,
+
       options,
       search
     } = this.props;
-
-    const error = getError(meta);
 
     return (
       <MDBSelect

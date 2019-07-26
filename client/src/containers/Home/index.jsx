@@ -1,6 +1,6 @@
 import React from 'react';
 
-import Intro from './components/Intro';
+// import Intro from './components/Intro';
 import Playground from './components/Playground';
 
 function Page(props) {

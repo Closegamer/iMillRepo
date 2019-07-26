@@ -1,9 +1,5 @@
-import React from 'react';
 import axios from 'axios';
 import Immutable from 'seamless-immutable';
-import { SubmissionError } from 'redux-form';
-import { toast, MDBIcon } from 'mdbreact';
-import { Playground } from '../containers/Home/components/Playground';
 import { setBalanceSuccess } from './balance';
 
 const prefix = 'playground';
@@ -34,9 +30,9 @@ const gameContributeFailed = error => ({
   error
 });
 
-const gameContributeCanceled = () => ({
-  type: GAME_CONTRIBUTE_CANCELED
-});
+// const gameContributeCanceled = () => ({
+//   type: GAME_CONTRIBUTE_CANCELED
+// });
 
 const loadGamesStart = () => ({
   type: LOADING_GAMES_START
@@ -53,9 +49,9 @@ const loadGamesFailed = error => ({
   error
 });
 
-const loadGamesCanceled = () => ({
-  type: LOADING_GAMES_CANCELED
-});
+// const loadGamesCanceled = () => ({
+//   type: LOADING_GAMES_CANCELED
+// });
 
 export const gameContribution = singleGame => (dispatch, getState) => {
   console.log('gameContribution is here');
@@ -66,7 +62,6 @@ export const gameContribution = singleGame => (dispatch, getState) => {
       user: getState().auth.user._id
     })
     .then(response => {
-      console.log(response);
       dispatch(gameContributeSucceed(response.data.updatedGame));
       dispatch(
         setBalanceSuccess({
@@ -140,7 +135,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameContributionInProgress: false,
         list: Immutable.flatMap(state.list, singleGame => {
-          if (singleGame.humanId == action.game.humanId) {
+          if (singleGame.humanId === action.game.humanId) {
             return {
               ...singleGame,
               currentPrice: action.game.currentPrice

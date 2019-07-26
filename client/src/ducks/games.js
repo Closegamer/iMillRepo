@@ -1,8 +1,5 @@
-import React from 'react';
 import axios from 'axios';
 import Immutable from 'seamless-immutable';
-import { SubmissionError } from 'redux-form';
-import { toast, MDBIcon } from 'mdbreact';
 
 const prefix = 'games_for_admin';
 
@@ -48,9 +45,9 @@ const loadGamesFailed = error => ({
   error
 });
 
-const loadGamesCanceled = () => ({
-  type: LOADING_GAMES_CANCELED
-});
+// const loadGamesCanceled = () => ({
+//   type: LOADING_GAMES_CANCELED
+// });
 
 // Creation
 
@@ -69,9 +66,9 @@ const createGameFailed = error => ({
   error
 });
 
-const createGameCanceled = () => ({
-  type: CREATING_GAME_CANCELED
-});
+// const createGameCanceled = () => ({
+//   type: CREATING_GAME_CANCELED
+// });
 
 // Loading SINGLE
 
@@ -90,9 +87,9 @@ const loadGameFailed = error => ({
   error
 });
 
-const loadGameCanceled = () => ({
-  type: LOADING_GAME_CANCELED
-});
+// const loadGameCanceled = () => ({
+//   type: LOADING_GAME_CANCELED
+// });
 
 // Changing Status
 
@@ -111,9 +108,9 @@ const gameStatusChangeFailed = error => ({
   error
 });
 
-const gameStatusChangeCanceled = () => ({
-  type: CHANGING_GAME_STATUS_CANCELED
-});
+// const gameStatusChangeCanceled = () => ({
+//   type: CHANGING_GAME_STATUS_CANCELED
+// });
 
 // Reactor controls
 
@@ -132,9 +129,9 @@ const gameReactorSwitchFailed = error => ({
   error
 });
 
-const gameReactorSwitchCanceled = () => ({
-  type: GAME_REACTOR_SWITCH_CANCELED
-});
+// const gameReactorSwitchCanceled = () => ({
+//   type: GAME_REACTOR_SWITCH_CANCELED
+// });
 
 export const gameReactorSwitch = (humanId, reactorSwitch) => (
   dispatch,
@@ -167,7 +164,7 @@ export const gameStatusChange = (humanId, newStatus) => (
     })
     .then(response => {
       dispatch(gameStatusChangeSucceed(response.data));
-      if (newStatus == 'paused' || newStatus == 'closed') {
+      if (newStatus === 'paused' || newStatus === 'closed') {
         dispatch(gameReactorSwitch(humanId, 'off'));
       }
       return response.data;
@@ -331,8 +328,8 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameStatusChangingInProgress: false,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId == action.humanId) {
-            if (action.status == 'closed' || action.status == 'paused') {
+          if (game.humanId === action.humanId) {
+            if (action.status === 'closed' || action.status === 'paused') {
               return { ...game, status: action.status, reactor: 'off' };
             } else {
               return { ...game, status: action.status };
@@ -365,7 +362,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: false,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId == action.humanId) {
+          if (game.humanId === action.humanId) {
             return { ...game, reactor: action.reactor };
           } else {
             return game;

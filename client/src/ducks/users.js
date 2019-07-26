@@ -1,8 +1,5 @@
-import React from 'react';
 import axios from 'axios';
 import Immutable from 'seamless-immutable';
-import { SubmissionError } from 'redux-form';
-import { toast, MDBIcon } from 'mdbreact';
 
 const prefix = 'users';
 
@@ -26,9 +23,9 @@ const loadUsersFailed = error => ({
   error
 });
 
-const loadUsersCanceled = () => ({
-  type: LOADING_USERS_CANCELED
-});
+// const loadUsersCanceled = () => ({
+//   type: LOADING_USERS_CANCELED
+// });
 
 export const loadUsers = () => (dispatch, getState) => {
   dispatch(loadUsersStart());

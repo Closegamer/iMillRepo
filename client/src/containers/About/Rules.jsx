@@ -1,6 +1,5 @@
 import React from 'react';
 import { MDBContainer, MDBRow, MDBCol } from 'mdbreact';
-import styles from './styles.css';
 
 const Rules = () => {
   return (

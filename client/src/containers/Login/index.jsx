@@ -8,7 +8,6 @@ import LoginForm from './LoginForm';
 import RegisterForm from './RegisterForm';
 import RecoveryForm from './RecoveryForm';
 import signInImg from './../../img/signin.jpg';
-import signUpImg from './../../img/signup.jpg';
 import './style.css';
 
 import { MDBContainer, MDBModal } from 'mdbreact';
