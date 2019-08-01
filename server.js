@@ -2,8 +2,12 @@ const express = require('express');
 const connectDB = require('./config/db');
 const path = require('path');
 const fileUpload = require('express-fileupload');
-
+const socketIO = require('socket.io');
+const socketPort = 4001;
 const app = express();
+const http = require('http');
+const server = http.createServer(app);
+const io = socketIO(server);
 
 // Connect Database
 connectDB();
@@ -40,5 +44,23 @@ if (process.env.NODE_ENV === 'production') {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+
+io.on('connection', socket => {
+  console.log('User connected');
+
+  socket.on('disconnect', () => {
+    console.log('user disconnected');
+  });
+  socket.on('change color', color => {
+    // once we get a 'change color' event from one of our clients, we will send it to the rest of the clients
+    // we make use of the socket.emit method again with the argument given to use from the callback function above
+    console.log('Color Changed to: ', color);
+    io.sockets.emit('change color', color);
+  });
+});
+
+server.listen(socketPort, () =>
+  console.log(`Sockets started on port ${socketPort}`)
+);
 
 module.exports = app;
