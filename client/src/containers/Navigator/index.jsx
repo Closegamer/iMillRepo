@@ -136,7 +136,7 @@ export class Navigator extends Component {
             </strong>
           </MDBNavbarBrand>
           <MDBNavbarNav left>
-            <MDBNavItem>
+            {/* <MDBNavItem>
               <div
                 onClick={this.toggleLeftMenu}
                 key='sideNavToggleA'
@@ -148,7 +148,7 @@ export class Navigator extends Component {
               >
                 <MDBIcon icon='bars' color='white' />
               </div>
-            </MDBNavItem>
+            </MDBNavItem> */}
             <MDBNavItem
               active={this.props.location.pathname.includes('/rules')}
             >

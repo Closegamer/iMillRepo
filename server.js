@@ -57,6 +57,10 @@ io.on('connection', socket => {
     console.log('Color Changed to: ', color);
     io.sockets.emit('change color', color);
   });
+  socket.on('alert', msg => {
+    console.log('Alert is given with message: ', msg);
+    io.sockets.emit('alert', msg);
+  });
 });
 
 server.listen(socketPort, () =>
