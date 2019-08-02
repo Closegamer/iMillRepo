@@ -5,6 +5,7 @@ const path = require('path');
 const uuid = require('uuid/v4');
 
 const Games = require('../../models/Games');
+const GameHistory = require('../../models/GameHistory');
 const Users = require('../../models/User');
 
 // @route    POST api/admin/games/status-change
@@ -138,7 +139,7 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!winner) {
-    winner = 'Стань первым!';
+    winner = '-';
   }
 
   if (!lastClick) {
@@ -150,6 +151,7 @@ router.post('/games/create', async (req, res) => {
 
   try {
     let game = null;
+    let gamehistory = null;
 
     if (updateFlag) {
       game = await Games.findOneAndUpdate(
@@ -158,8 +160,16 @@ router.post('/games/create', async (req, res) => {
         { upsert: false },
         null
       );
+
+      gamehistory = await GameHistory.findOneAndUpdate(
+        { humanId: humanId },
+        req.body,
+        { upsert: false },
+        null
+      );
     } else {
       game = await Games.findOne({ humanId: humanId });
+      gamehistory = await GameHistory.findOne({ humanId: humanId });
     }
 
     if (updateFlag && !game) {
@@ -194,6 +204,22 @@ router.post('/games/create', async (req, res) => {
         winner,
         reactor
       });
+
+      gamehistory = new GameHistory({
+        humanId,
+        marketPrice,
+        currentPrice,
+        totalIncome,
+        status,
+        duration,
+        caption,
+        description,
+        autoBetting,
+        betSize,
+        singleStep,
+        winner,
+        reactor
+      });
     }
 
     if (Object.keys(req.files).length !== 0) {
@@ -213,6 +239,7 @@ router.post('/games/create', async (req, res) => {
     }
 
     await game.save();
+    await gamehistory.save();
 
     res.json({ success: true, game: game });
   } catch (err) {
@@ -279,6 +306,41 @@ router.get('/users/list', async (req, res) => {
     }
 
     res.json({ success: true, users: users });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route    POST api/admin/games/delete/:humanId
+// @desc     Delete current game
+// @access   Public
+router.post('/games/delete/:humanId', async (req, res) => {
+  console.log('api admin games delete');
+  let humId = req.params.humanId;
+  try {
+    const gameInGames = await Games.findOneAndDelete({ humanId: humId });
+
+    if (!gameInGames) {
+      console.error(err.message);
+      res.status(404).send('Game not found. Nothing to delete!');
+    }
+
+    const gameInGameHistory = await GameHistory.findOneAndUpdate(
+      { humanId: humId },
+      { status: 'inHistory' },
+      { upsert: false },
+      null
+    );
+
+    if (!gameInGameHistory) {
+      console.error(err.message);
+      res
+        .status(404)
+        .send('Game not found in GameHistory Collection. Nothing to change!');
+    }
+
+    res.json({ success: true, deleted: humId });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

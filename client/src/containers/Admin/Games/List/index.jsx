@@ -20,6 +20,12 @@ export class List extends Component {
     actions.gameStatusChange(humanId, newStatus);
   };
 
+  deleteCurrentGame = humanId => {
+    const { actions } = this.props;
+    actions.deleteGame(humanId);
+    actions.loadGames();
+  };
+
   reactorSwitch = (humanId, reactorSwitch) => {
     const { actions } = this.props;
     actions.gameReactorSwitch(humanId, reactorSwitch);
@@ -84,7 +90,7 @@ export class List extends Component {
                       <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
                       <td>
-                        {game.reactor === 'on' && (
+                        {game.reactor === 'on' && game.status !== 'closed' && (
                           <MDBBtn
                             color='success'
                             rounded
@@ -96,7 +102,7 @@ export class List extends Component {
                             стоп
                           </MDBBtn>
                         )}
-                        {game.reactor === 'off' && (
+                        {game.reactor === 'off' && game.status !== 'closed' && (
                           <MDBBtn
                             color='danger'
                             rounded
@@ -214,31 +220,14 @@ export class List extends Component {
                         {game.status === 'closed' && (
                           <React.Fragment>
                             <MDBBtn
-                              color='dark-green'
+                              color='red'
                               rounded
-                              outline
-                              disabled
                               size='sm'
+                              onClick={e =>
+                                this.deleteCurrentGame(game.humanId)
+                              }
                             >
-                              <MDBIcon icon='play' />
-                            </MDBBtn>
-                            <MDBBtn
-                              color='blue-grey'
-                              rounded
-                              outline
-                              disabled
-                              size='sm'
-                            >
-                              <MDBIcon icon='pause' />
-                            </MDBBtn>
-                            <MDBBtn
-                              color='pink'
-                              rounded
-                              outline
-                              disabled
-                              size='sm'
-                            >
-                              <MDBIcon icon='stop' />
+                              <MDBIcon icon='times' />
                             </MDBBtn>
                           </React.Fragment>
                         )}

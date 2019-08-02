@@ -28,6 +28,11 @@ const GAME_REACTOR_SWITCH_SUCCEED = `${prefix}/GAME_REACTOR_SWITCH_SUCCEED`;
 const GAME_REACTOR_SWITCH_FAILED = `${prefix}/GAME_REACTOR_SWITCH_FAILED`;
 const GAME_REACTOR_SWITCH_CANCELED = `${prefix}/GAME_REACTOR_SWITCH_CANCELED`;
 
+const GAME_DEMOLITION_START = `${prefix}/GAME_DEMOLITION_START`;
+const GAME_DEMOLITION_SUCCEED = `${prefix}/GAME_DEMOLITION_SUCCEED`;
+const GAME_DEMOLITION_FAILED = `${prefix}/GAME_DEMOLITION_FAILED`;
+const GAME_DEMOLITION_CANCELED = `${prefix}/GAME_DEMOLITION_CANCELED`;
+
 // Loading
 
 const loadGamesStart = () => ({
@@ -133,6 +138,27 @@ const gameReactorSwitchFailed = error => ({
 //   type: GAME_REACTOR_SWITCH_CANCELED
 // });
 
+// Game Demolition
+
+const gameDemolitionStart = () => ({
+  type: GAME_DEMOLITION_START
+});
+
+const gameDemolitionSucceed = games => ({
+  type: GAME_DEMOLITION_SUCCEED,
+  games,
+  fetchedAt: Date.now()
+});
+
+const gameDemolitionFailed = error => ({
+  type: GAME_DEMOLITION_FAILED,
+  error
+});
+
+// const gameDemolitionCanceled = () => ({
+//   type: GAME_DEMOLITION_CANCELED
+// });
+
 export const gameReactorSwitch = (humanId, reactorSwitch) => (
   dispatch,
   getState
@@ -195,6 +221,18 @@ export const loadGames = () => (dispatch, getState) => {
     })
     .catch(error => {
       dispatch(loadGamesFailed(error.message));
+    });
+};
+
+export const deleteGame = humanId => (dispatch, getState) => {
+  dispatch(gameDemolitionStart());
+  return axios
+    .post(`/api/admin/games/delete/${humanId}`)
+    .then(response => {
+      dispatch(gameDemolitionSucceed(response.data.games));
+    })
+    .catch(error => {
+      dispatch(gameDemolitionFailed(error.message));
     });
 };
 

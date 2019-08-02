@@ -21,8 +21,8 @@ export class App extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: 'localhost:4001',
-      color: 'green'
+      endpoint: 'localhost:4001'
+      // color: 'green'
     };
   }
 
