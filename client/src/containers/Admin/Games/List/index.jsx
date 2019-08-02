@@ -3,11 +3,18 @@ import { connect } from 'react-redux';
 import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
+import socketIOClient from 'socket.io-client';
 import '../../styles.css';
 
 const uploadDir = 'http://localhost:5000/upload/';
 
 export class List extends Component {
+  constructor() {
+    super();
+    this.state = {
+      endpoint: 'localhost:4001'
+    };
+  }
   static propTypes = {};
 
   componentDidMount() {
@@ -24,6 +31,9 @@ export class List extends Component {
     const { actions } = this.props;
     actions.deleteGame(humanId);
     actions.loadGames();
+
+    const socket = socketIOClient(this.state.endpoint);
+    socket.emit('gameDemolition', null);
   };
 
   reactorSwitch = (humanId, reactorSwitch) => {

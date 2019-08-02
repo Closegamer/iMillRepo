@@ -2,9 +2,11 @@ import React from 'react';
 import { Field, reduxForm } from 'redux-form';
 import { TextField, SelectField, FileField } from '../../../../fields';
 import { MDBBtn } from 'mdbreact';
+import store from '../../../../store';
 
 let Form = props => {
   const { handleSubmit } = props;
+
   return (
     <form onSubmit={handleSubmit}>
       <Field

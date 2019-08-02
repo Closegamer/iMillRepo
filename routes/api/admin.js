@@ -321,10 +321,9 @@ router.post('/games/delete/:humanId', async (req, res) => {
   try {
     const gameInGames = await Games.findOneAndDelete({ humanId: humId });
 
-    if (!gameInGames) {
-      console.error(err.message);
-      res.status(404).send('Game not found. Nothing to delete!');
-    }
+    // if (!gameInGames) {
+    //   res.status(404).send('Game not found. Nothing to delete!');
+    // }
 
     const gameInGameHistory = await GameHistory.findOneAndUpdate(
       { humanId: humId },
@@ -333,12 +332,11 @@ router.post('/games/delete/:humanId', async (req, res) => {
       null
     );
 
-    if (!gameInGameHistory) {
-      console.error(err.message);
-      res
-        .status(404)
-        .send('Game not found in GameHistory Collection. Nothing to change!');
-    }
+    // if (!gameInGameHistory) {
+    //   res
+    //     .status(404)
+    //     .send('Game not found in GameHistory Collection. Nothing to change!');
+    // }
 
     res.json({ success: true, deleted: humId });
   } catch (err) {

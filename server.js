@@ -61,6 +61,14 @@ io.on('connection', socket => {
     console.log('Alert is given with message: ', msg);
     io.sockets.emit('alert', msg);
   });
+  socket.on('gameAppear', () => {
+    console.log('New game appeared');
+    io.sockets.emit('gameAppear', null);
+  });
+  socket.on('gameDemolition', () => {
+    console.log('A game deleted');
+    io.sockets.emit('gameDemolition', null);
+  });
 });
 
 server.listen(socketPort, () =>

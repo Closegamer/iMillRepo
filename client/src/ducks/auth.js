@@ -33,6 +33,7 @@ const loadUserCanceled = () => ({
 });
 
 export const loadUser = () => (dispatch, getState) => {
+  console.log(dispatch);
   if (!localStorage.accessToken || !localStorage.refreshToken) {
     dispatch(loadUserCanceled());
     return;

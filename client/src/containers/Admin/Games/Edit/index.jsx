@@ -2,11 +2,18 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { MDBSpinner, MDBContainer, MDBRow, MDBCol } from 'mdbreact';
 import { bindActionCreators } from 'redux';
+import socketIOClient from 'socket.io-client';
 import * as gamesActions from '../../../../ducks/games';
 import Form from './Form';
 import '../../styles.css';
 
 export class Edit extends Component {
+  constructor() {
+    super();
+    this.state = {
+      endpoint: 'localhost:4001'
+    };
+  }
   static propTypes = {};
 
   componentDidMount() {
@@ -20,9 +27,12 @@ export class Edit extends Component {
 
   onSubmit = values => {
     const { actions, history } = this.props;
+    const socket = socketIOClient(this.state.endpoint);
+
     return actions.createGame(values).then(result => {
       if (result.success) {
         history.replace('/admin/games/list');
+        socket.emit('gameAppear', null);
       }
     });
   };

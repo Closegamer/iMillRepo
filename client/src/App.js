@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, useEffect } from 'react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import socketIOClient from 'socket.io-client';
 import Navigator from './containers/Navigator';
@@ -7,6 +7,7 @@ import BalanceForm from './containers/Balance';
 import Routes from './Routes';
 import setInterceptors from './utils/setInterceptors';
 import { loadUser } from './ducks/auth';
+import { loadGames } from './ducks/playground';
 import { MDBBtn } from 'mdbreact';
 import { ToastContainer } from 'mdbreact';
 
@@ -42,7 +43,8 @@ export class App extends Component {
   };
 
   componentDidMount() {
-    loadUser();
+    store.dispatch(loadUser());
+
     const socket = socketIOClient(this.state.endpoint);
     setInterval(this.send(), 1000);
     socket.on('change color', col => {
@@ -50,6 +52,12 @@ export class App extends Component {
     });
     socket.on('alert', msg => {
       alert(msg);
+    });
+    socket.on('gameAppear', () => {
+      store.dispatch(loadGames());
+    });
+    socket.on('gameDemolition', () => {
+      store.dispatch(loadGames());
     });
   }
 

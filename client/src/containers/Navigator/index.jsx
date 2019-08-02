@@ -132,7 +132,7 @@ export class Navigator extends Component {
           <MDBNavbarBrand href='/'>
             <strong className='white-text'>
               {/* <img src={logoSM2} className='img-fluid' alt='' /> */}
-              <h2>ULikeIT</h2>
+              <h2>iMillGames</h2>
             </strong>
           </MDBNavbarBrand>
           <MDBNavbarNav left>
