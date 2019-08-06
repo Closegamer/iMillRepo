@@ -40,8 +40,8 @@ export class List extends Component {
     const { actions } = this.props;
     actions.deleteGame(humanId);
 
-    // const socket = socketIOClient(this.state.endpoint);
-    // socket.emit('gameDemolition', null);
+    const socket = socketIOClient(this.state.endpoint);
+    socket.emit('gameDemolition', humanId);
   };
 
   reactorSwitch = (humanId, reactorSwitch) => {

@@ -7,7 +7,7 @@ import BalanceForm from './containers/Balance';
 import Routes from './Routes';
 import setInterceptors from './utils/setInterceptors';
 import { loadUser } from './ducks/auth';
-import { loadGames } from './ducks/playground';
+import * as playgroundActions from './ducks/playground';
 import { ToastContainer } from 'mdbreact';
 
 import './App.css';
@@ -50,11 +50,11 @@ export class App extends Component {
       alert(msg);
     });
     socket.on('gameAppear', () => {
-      store.dispatch(loadGames());
+      store.dispatch(playgroundActions.loadGames());
     });
-    // socket.on('gameDemolition', () => {
-    //   store.dispatch(loadGames());
-    // });
+    socket.on('gameDemolition', humanId => {
+      store.dispatch(playgroundActions.gameDemolition(humanId));
+    });
     // socket.on('gameToPause', () => {
     //   store.dispatch(loadGames());
     // });

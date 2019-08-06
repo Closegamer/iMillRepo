@@ -14,6 +14,8 @@ const GAME_CONTRIBUTE_SUCCEED = `${prefix}/GAME_CONTRIBUTE_SUCCEED`;
 const GAME_CONTRIBUTE_FAILED = `${prefix}/GAME_CONTRIBUTE_FAILED`;
 const GAME_CONTRIBUTE_CANCELED = `${prefix}/GAME_CONTRIBUTE_CANCELED`;
 
+const GAME_DEMOLITION_EXECUTION = `${prefix}/GAME_DEMOLITION_EXECUTION`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -52,6 +54,18 @@ const loadGamesFailed = error => ({
 // const loadGamesCanceled = () => ({
 //   type: LOADING_GAMES_CANCELED
 // });
+
+// Game demolition
+
+const gameDemolitionExecution = humanId => ({
+  type: GAME_DEMOLITION_EXECUTION,
+  humanId
+});
+
+export const gameDemolition = humanId => (dispatch, getState) => {
+  console.log('gameDemolition is here');
+  dispatch(gameDemolitionExecution(humanId));
+};
 
 export const gameContribution = singleGame => (dispatch, getState) => {
   console.log('gameContribution is here');
@@ -157,6 +171,14 @@ export default function reducer(state = initialState, action = {}) {
         gameContributionInProgress: false,
         gameContributionError: action.error
       });
+
+    case GAME_DEMOLITION_EXECUTION:
+      const games = [...state.list.asMutable()];
+      return Immutable.merge(state, {
+        gameDemolitionInProgress: false,
+        list: Immutable(games.filter(g => g.humanId !== action.humanId))
+      });
+
     default:
       return state;
   }

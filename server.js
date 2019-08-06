@@ -59,22 +59,22 @@ io.on('connection', socket => {
     console.log('New game appeared');
     io.sockets.emit('gameAppear', null);
   });
-  socket.on('gameDemolition', () => {
-    console.log('A game deleted');
-    io.sockets.emit('gameDemolition', null);
+  socket.on('gameDemolition', humanId => {
+    console.log('server: A game deleted');
+    io.sockets.emit('gameDemolition', humanId);
   });
-  socket.on('gameToPause', () => {
-    console.log('A game is paused');
-    io.sockets.emit('gameToPause', null);
-  });
-  socket.on('gameToStart', () => {
-    console.log('A game is started');
-    io.sockets.emit('gameToStart', null);
-  });
-  socket.on('gameToStop', () => {
-    console.log('A game is stopped');
-    io.sockets.emit('gameToStop', null);
-  });
+  // socket.on('gameToPause', () => {
+  //   console.log('A game is paused');
+  //   io.sockets.emit('gameToPause', null);
+  // });
+  // socket.on('gameToStart', () => {
+  //   console.log('A game is started');
+  //   io.sockets.emit('gameToStart', null);
+  // });
+  // socket.on('gameToStop', () => {
+  //   console.log('A game is stopped');
+  //   io.sockets.emit('gameToStop', null);
+  // });
 });
 
 server.listen(socketPort, () =>
