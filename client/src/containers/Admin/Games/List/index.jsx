@@ -5,6 +5,7 @@ import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
 import socketIOClient from 'socket.io-client';
 import '../../styles.css';
+import store from '../../../../store';
 
 const uploadDir = 'http://localhost:5000/upload/';
 
@@ -24,7 +25,15 @@ export class List extends Component {
 
   statusChange = (humanId, newStatus) => {
     const { actions } = this.props;
+    const socket = socketIOClient(this.state.endpoint);
     actions.gameStatusChange(humanId, newStatus);
+    if (newStatus === 'paused') {
+      socket.emit('gameToPause', null);
+    } else if (newStatus === 'opened') {
+      socket.emit('gameToStart', null);
+    } else if (newStatus === 'closed') {
+      socket.emit('gameToStop', null);
+    }
   };
 
   deleteCurrentGame = humanId => {

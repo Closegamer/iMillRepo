@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import Countdown from 'react-countdown-now';
+import socketIOClient from 'socket.io-client';
 import {
   MDBCard,
   MDBCardUp,
@@ -18,7 +19,8 @@ import '../styles.css';
 
 class Single extends Component {
   state = {
-    flipped: false
+    flipped: false,
+    endpoint: 'localhost:4001'
   };
 
   handleFlipping = () => {
@@ -50,7 +52,10 @@ class Single extends Component {
 
     const WhenTimerIsOver = () => {
       const { actions } = this.props;
+      const socket = socketIOClient(this.state.endpoint);
       actions.gameStatusChange(singleGame.humanId, 'closed');
+      socket.emit('gameToStop', null);
+      socket.emit('adminListChanged', null);
       return true;
     };
 

@@ -51,12 +51,6 @@ io.on('connection', socket => {
   socket.on('disconnect', () => {
     console.log('user disconnected');
   });
-  socket.on('change color', color => {
-    // once we get a 'change color' event from one of our clients, we will send it to the rest of the clients
-    // we make use of the socket.emit method again with the argument given to use from the callback function above
-    console.log('Color Changed to: ', color);
-    io.sockets.emit('change color', color);
-  });
   socket.on('alert', msg => {
     console.log('Alert is given with message: ', msg);
     io.sockets.emit('alert', msg);
@@ -68,6 +62,18 @@ io.on('connection', socket => {
   socket.on('gameDemolition', () => {
     console.log('A game deleted');
     io.sockets.emit('gameDemolition', null);
+  });
+  socket.on('gameToPause', () => {
+    console.log('A game is paused');
+    io.sockets.emit('gameToPause', null);
+  });
+  socket.on('gameToStart', () => {
+    console.log('A game is started');
+    io.sockets.emit('gameToStart', null);
+  });
+  socket.on('gameToStop', () => {
+    console.log('A game is stopped');
+    io.sockets.emit('gameToStop', null);
   });
 });
 
