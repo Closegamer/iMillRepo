@@ -251,7 +251,7 @@ export const createGame = ({ bigPic, ...values }) => (dispatch, getState) => {
   return axios
     .post('/api/admin/games/create', formData)
     .then(response => {
-      dispatch(createGameSucceed(response.data.games));
+      dispatch(createGameSucceed(response.data.game));
       return response.data;
     })
     .catch(error => {

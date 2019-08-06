@@ -49,8 +49,8 @@ export class App extends Component {
     socket.on('alert', msg => {
       alert(msg);
     });
-    socket.on('gameAppear', () => {
-      store.dispatch(playgroundActions.loadGames());
+    socket.on('gameAppear', game => {
+      store.dispatch(playgroundActions.gameAppear(game));
     });
     socket.on('gameDemolition', humanId => {
       store.dispatch(playgroundActions.gameDemolition(humanId));

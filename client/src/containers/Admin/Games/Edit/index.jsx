@@ -4,6 +4,7 @@ import { MDBSpinner, MDBContainer, MDBRow, MDBCol } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import socketIOClient from 'socket.io-client';
 import * as gamesActions from '../../../../ducks/games';
+import * as playgroundActions from '../../../../ducks/playground';
 import Form from './Form';
 import '../../styles.css';
 
@@ -32,7 +33,7 @@ export class Edit extends Component {
     return actions.createGame(values).then(result => {
       if (result.success) {
         history.replace('/admin/games/list');
-        socket.emit('gameAppear', null);
+        socket.emit('gameAppear', result.game);
       }
     });
   };
@@ -83,7 +84,8 @@ const mapStateToProps = ({ games }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions }, dispatch)
+  actions: bindActionCreators({ ...gamesActions }, dispatch),
+  playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 
 export default connect(
