@@ -52,18 +52,18 @@ export class App extends Component {
     socket.on('gameAppear', () => {
       store.dispatch(loadGames());
     });
-    socket.on('gameDemolition', () => {
-      store.dispatch(loadGames());
-    });
-    socket.on('gameToPause', () => {
-      store.dispatch(loadGames());
-    });
-    socket.on('gameToStart', () => {
-      store.dispatch(loadGames());
-    });
-    socket.on('gameToStop', () => {
-      store.dispatch(loadGames());
-    });
+    // socket.on('gameDemolition', () => {
+    //   store.dispatch(loadGames());
+    // });
+    // socket.on('gameToPause', () => {
+    //   store.dispatch(loadGames());
+    // });
+    // socket.on('gameToStart', () => {
+    //   store.dispatch(loadGames());
+    // });
+    // socket.on('gameToStop', () => {
+    //   store.dispatch(loadGames());
+    // });
   }
 
   render() {

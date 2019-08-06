@@ -144,9 +144,9 @@ const gameDemolitionStart = () => ({
   type: GAME_DEMOLITION_START
 });
 
-const gameDemolitionSucceed = games => ({
+const gameDemolitionSucceed = humanId => ({
   type: GAME_DEMOLITION_SUCCEED,
-  games,
+  humanId,
   fetchedAt: Date.now()
 });
 
@@ -229,7 +229,7 @@ export const deleteGame = humanId => (dispatch, getState) => {
   return axios
     .post(`/api/admin/games/delete/${humanId}`)
     .then(response => {
-      dispatch(gameDemolitionSucceed(response.data.games));
+      dispatch(gameDemolitionSucceed(humanId));
     })
     .catch(error => {
       dispatch(gameDemolitionFailed(error.message));
@@ -272,6 +272,9 @@ const initialState = Immutable({
   gameStatusChangingInProgress: false,
   gameStatusChangingError: '',
   gameStatusChangedAt: 0,
+  gameDemolitionInProgress: false,
+  gameDemolitionError: '',
+  gameDemolitedAt: 0,
   loadedGame: false,
   list: []
 });
@@ -419,7 +422,24 @@ export default function reducer(state = initialState, action = {}) {
         gameReactorSwitchInProgress: false,
         gameReactorSwitchError: action.error
       });
+    case GAME_DEMOLITION_START:
+      return Immutable.merge(state, {
+        gameDemolitionInProgress: true,
+        gameDemolitionError: ''
+      });
 
+    case GAME_DEMOLITION_SUCCEED:
+      const games = [...state.list.asMutable()];
+      return Immutable.merge(state, {
+        gameDemolitionInProgress: false,
+        list: Immutable(games.filter(g => g.humanId !== action.humanId))
+      });
+
+    case GAME_DEMOLITION_FAILED:
+      return Immutable.merge(state, {
+        gameDemolitionInProgress: false,
+        gameDemolitionError: action.error
+      });
     default:
       return state;
   }
