@@ -15,7 +15,7 @@ const Users = require('../../models/User');
 router.post('/games/status-change', async (req, res) => {
   console.log('api admin games status-change ');
 
-  const humanId = req.body.humanId;
+  const humanId = req.body.game.humanId;
   const newStatus = req.body.newStatus;
 
   try {
@@ -37,7 +37,8 @@ router.post('/games/status-change', async (req, res) => {
 
     res.json({
       success: true,
-      humanId: humanId,
+      humanId,
+      game,
       status: newStatus
     });
   } catch (err) {

@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as gamesActions from '../../../../ducks/games';
+import * as playgroundActions from '../../../../ducks/playground';
 import socketIOClient from 'socket.io-client';
 import '../../styles.css';
 import store from '../../../../store';
@@ -23,17 +24,13 @@ export class List extends Component {
     actions.loadGames();
   }
 
-  statusChange = (humanId, newStatus) => {
+  statusChange = (game, newStatus) => {
     const { actions } = this.props;
+    actions.gameStatusChange(game, newStatus);
+
     const socket = socketIOClient(this.state.endpoint);
-    actions.gameStatusChange(humanId, newStatus);
-    if (newStatus === 'paused') {
-      socket.emit('gameToPause', null);
-    } else if (newStatus === 'opened') {
-      socket.emit('gameToStart', null);
-    } else if (newStatus === 'closed') {
-      socket.emit('gameToStop', null);
-    }
+    const shuttle = [game, newStatus];
+    socket.emit('gameStatusChange', shuttle);
   };
 
   deleteCurrentGame = humanId => {
@@ -143,9 +140,7 @@ export class List extends Component {
                               color='dark-green'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'opened')
-                              }
+                              onClick={e => this.statusChange(game, 'opened')}
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
@@ -184,9 +179,7 @@ export class List extends Component {
                               color='blue-grey'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'paused')
-                              }
+                              onClick={e => this.statusChange(game, 'paused')}
                             >
                               <MDBIcon icon='pause' />
                             </MDBBtn>
@@ -194,9 +187,7 @@ export class List extends Component {
                               color='pink'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'closed')
-                              }
+                              onClick={e => this.statusChange(game, 'closed')}
                             >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
@@ -208,9 +199,7 @@ export class List extends Component {
                               color='dark-green'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'opened')
-                              }
+                              onClick={e => this.statusChange(game, 'opened')}
                             >
                               <MDBIcon icon='play' />
                             </MDBBtn>
@@ -227,9 +216,7 @@ export class List extends Component {
                               color='pink'
                               rounded
                               size='sm'
-                              onClick={e =>
-                                this.statusChange(game.humanId, 'closed')
-                              }
+                              onClick={e => this.statusChange(game, 'closed')}
                             >
                               <MDBIcon icon='stop' />
                             </MDBBtn>
@@ -270,7 +257,8 @@ const mapStateToProps = ({ games }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions }, dispatch)
+  actions: bindActionCreators({ ...gamesActions }, dispatch),
+  playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 
 export default connect(

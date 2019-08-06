@@ -63,6 +63,10 @@ io.on('connection', socket => {
     console.log('server: A game deleted');
     io.sockets.emit('gameDemolition', humanId);
   });
+  socket.on('gameStatusChange', shuttle => {
+    console.log('server: A status changed');
+    io.sockets.emit('gameStatusChange', shuttle);
+  });
   // socket.on('gameToPause', () => {
   //   console.log('A game is paused');
   //   io.sockets.emit('gameToPause', null);

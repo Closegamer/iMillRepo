@@ -55,6 +55,11 @@ export class App extends Component {
     socket.on('gameDemolition', humanId => {
       store.dispatch(playgroundActions.gameDemolition(humanId));
     });
+    socket.on('gameStatusChange', shuttle => {
+      store.dispatch(
+        playgroundActions.gameStatusChange(shuttle[0], shuttle[1])
+      );
+    });
     // socket.on('gameToPause', () => {
     //   store.dispatch(loadGames());
     // });

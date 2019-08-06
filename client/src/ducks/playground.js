@@ -18,6 +18,8 @@ const GAME_DEMOLITION_EXECUTION = `${prefix}/GAME_DEMOLITION_EXECUTION`;
 
 const GAME_APPEAR_EXECUTION = `${prefix}/GAME_APPEAR_EXECUTION`;
 
+const GAME_STATUS_CHANGE_EXECUTION = `${prefix}/GAME_STATUS_CHANGE_EXECUTION`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -71,9 +73,21 @@ const gameAppearExecution = newGame => ({
   newGame
 });
 
+// Game status change
+
+const gameStatusChangeExecution = (game, newStatus) => ({
+  type: GAME_STATUS_CHANGE_EXECUTION,
+  game,
+  newStatus
+});
+
+export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
+  console.log('gameStatusChange is here');
+  return dispatch(gameStatusChangeExecution(game, newStatus));
+};
+
 export const gameAppear = newGame => (dispatch, getState) => {
   console.log('gameAppear is here');
-  console.log('newGame in playground reducer: ', newGame);
   return dispatch(gameAppearExecution(newGame));
 };
 
@@ -196,6 +210,20 @@ export default function reducer(state = initialState, action = {}) {
       const gamesList = [...state.list.asMutable(), action.newGame];
       return Immutable.merge(state, {
         list: Immutable(gamesList)
+      });
+    case GAME_STATUS_CHANGE_EXECUTION:
+      console.log(action);
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              status: action.newStatus
+            };
+          } else {
+            return game;
+          }
+        })
       });
     default:
       return state;

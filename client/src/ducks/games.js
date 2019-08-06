@@ -178,20 +178,18 @@ export const gameReactorSwitch = (humanId, reactorSwitch) => (
     });
 };
 
-export const gameStatusChange = (humanId, newStatus) => (
-  dispatch,
-  getState
-) => {
+export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
   dispatch(gameStatusChangeStart());
   return axios
     .post('/api/admin/games/status-change', {
-      humanId: humanId,
+      game,
+      humanId: game.humanId,
       newStatus: newStatus
     })
     .then(response => {
       dispatch(gameStatusChangeSucceed(response.data));
       if (newStatus === 'paused' || newStatus === 'closed') {
-        dispatch(gameReactorSwitch(humanId, 'off'));
+        dispatch(gameReactorSwitch(game.humanId, 'off'));
       }
       return response.data;
     })
