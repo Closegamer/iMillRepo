@@ -74,6 +74,8 @@ export class List extends Component {
                   <th scope='col'>BetSize</th>
                   <th scope='col'>SingleStep</th>
                   <th scope='col'>AutoBetting</th>
+                  <th scope='col'>Timer</th>
+                  <th scope='col'>Winner</th>
                   <th scope='col'>Reactor</th>
                   <th scope='col'>Actions</th>
                 </tr>
@@ -104,6 +106,8 @@ export class List extends Component {
                       <td>{game.betSize}</td>
                       <td>{game.singleStep}</td>
                       <td>{game.autoBetting}</td>
+                      <td>hserh</td>
+                      <td>{game.winner}</td>
                       <td>
                         {game.reactor === 'on' && game.status !== 'closed' && (
                           <MDBBtn

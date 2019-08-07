@@ -398,7 +398,11 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         list: Immutable.flatMap(state.list, game => {
           if (game.humanId === action.game.humanId) {
-            return { ...game, status: action.status };
+            return {
+              ...game,
+              status: action.status,
+              winner: action.game.winner
+            };
           } else {
             return game;
           }

@@ -49,6 +49,10 @@ const GamesSchema = new mongoose.Schema(
       type: Number,
       required: false
     },
+    timer: {
+      type: Number,
+      required: false
+    },
     winner: {
       type: String,
       required: false

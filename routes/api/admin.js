@@ -112,6 +112,7 @@ router.post('/games/create', async (req, res) => {
     singleStep,
     winner,
     lastClick,
+    timer,
     reactor
   } = req.body;
 
@@ -146,8 +147,13 @@ router.post('/games/create', async (req, res) => {
   if (!lastClick) {
     lastClick = null;
   }
+
   if (!reactor) {
     reactor = 'off';
+  }
+
+  if (!timer) {
+    timer = 0;
   }
 
   try {
@@ -203,6 +209,7 @@ router.post('/games/create', async (req, res) => {
         betSize,
         singleStep,
         winner,
+        timer,
         lastClick,
         reactor
       });

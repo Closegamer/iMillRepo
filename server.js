@@ -72,8 +72,12 @@ io.on('connection', socket => {
     io.sockets.emit('gameCardUpdate', game);
   });
   socket.on('adminGameOverNotice', game => {
-    console.log('server: The gameis over (to admin)');
+    console.log('server: The game is over (to admin)');
     io.sockets.emit('adminGameOverNotice', game);
+  });
+  socket.on('tick', shuttle => {
+    console.log('server: tick-tack');
+    io.sockets.emit('tick', shuttle);
   });
 });
 

@@ -33,12 +33,24 @@ class Single extends Component {
 
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
-
-    this.setState({ timer: singleGame.duration });
+    const shuttle = [singleGame, singleGame.duration];
+    socket.emit('tick', shuttle);
+    // this.setState({ timer: singleGame.duration });
   };
 
   toCart = values => {
     console.log('item is in cart: ', values);
+  };
+
+  tickEvent = (singleGame, time) => {
+    let reverse = (time - singleGame.lastClick) / 1000;
+    reverse = parseInt(reverse);
+    let preResultTime = reverse - singleGame.duration;
+    let resultTime = singleGame.duration - preResultTime - 1;
+
+    const socket = socketIOClient(this.state.endpoint);
+    const shuttle = [singleGame, resultTime];
+    socket.emit('tick', shuttle);
   };
 
   render() {
@@ -56,6 +68,7 @@ class Single extends Component {
     const WhenTimerIsOver = () => {
       const { gameActions, playgroundActions } = this.props;
       gameActions.gameStatusChange(singleGame, 'closed');
+
       const socket = socketIOClient(this.state.endpoint);
       const shuttle = [singleGame, 'closed'];
       socket.emit('gameStatusChange', shuttle);
@@ -124,9 +137,24 @@ class Single extends Component {
           </MDBCardBody>
           {singleGame.status === 'opened' && (
             <React.Fragment>
-              <Countdown date={Date.now() + singleGame.duration * 1000}>
-                <WhenTimerIsOver />
-              </Countdown>
+              <p>
+                Баймер:&nbsp;{singleGame.timer}
+                <br />
+                Таймер:&nbsp;
+                <Countdown
+                  date={Date.now() + singleGame.duration * 1000}
+                  onTick={e =>
+                    this.tickEvent(
+                      singleGame,
+                      Date.now() + singleGame.duration * 1000
+                    )
+                  }
+                  precision={3}
+                  zeroPadTime={2}
+                >
+                  <WhenTimerIsOver />
+                </Countdown>
+              </p>
 
               <MDBBtn
                 color='success'

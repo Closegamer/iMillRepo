@@ -22,6 +22,8 @@ const GAME_WINNER_CHANGE_EXECUTION = `${prefix}/GAME_WINNER_CHANGE_EXECUTION`;
 
 const GAME_CARD_UPDATE_EXECUTION = `${prefix}/GAME_CARD_UPDATE_EXECUTION`;
 
+const GAME_TICK_TACK_EXECUTION = `${prefix}/GAME_TICK_TACK_EXECUTION`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -89,6 +91,19 @@ const gameCardUpdateExecution = game => ({
   type: GAME_CARD_UPDATE_EXECUTION,
   game
 });
+
+// Game timer update
+
+const tickExecution = (game, time) => ({
+  type: GAME_TICK_TACK_EXECUTION,
+  game,
+  time
+});
+
+export const tick = (game, time) => (dispatch, getState) => {
+  console.log('tick is here');
+  return dispatch(tickExecution(game, time));
+};
 
 export const gameCardUpdate = game => (dispatch, getState) => {
   console.log('gameCardUpdate is here');
@@ -196,7 +211,8 @@ export default function reducer(state = initialState, action = {}) {
             return {
               ...singleGame,
               currentPrice: action.game.currentPrice,
-              winner: action.game.winner
+              winner: action.game.winner,
+              lastClick: action.game.lastClick
             };
           } else {
             return singleGame;
@@ -254,6 +270,19 @@ export default function reducer(state = initialState, action = {}) {
               ...game,
               winner: action.game.winner,
               currentPrice: action.game.currentPrice
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case GAME_TICK_TACK_EXECUTION:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              timer: action.time
             };
           } else {
             return game;
