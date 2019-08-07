@@ -71,6 +71,10 @@ io.on('connection', socket => {
     console.log('server: A game card updated');
     io.sockets.emit('gameCardUpdate', game);
   });
+  socket.on('adminGameOverNotice', game => {
+    console.log('server: The gameis over (to admin)');
+    io.sockets.emit('adminGameOverNotice', game);
+  });
 });
 
 server.listen(socketPort, () =>

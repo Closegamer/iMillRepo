@@ -8,6 +8,7 @@ import Routes from './Routes';
 import setInterceptors from './utils/setInterceptors';
 import { loadUser } from './ducks/auth';
 import * as playgroundActions from './ducks/playground';
+import * as gameActions from './ducks/games';
 import { ToastContainer } from 'mdbreact';
 
 import './App.css';
@@ -62,6 +63,9 @@ export class App extends Component {
     });
     socket.on('gameCardUpdate', game => {
       store.dispatch(playgroundActions.gameCardUpdate(game));
+    });
+    socket.on('adminGameOverNotice', game => {
+      store.dispatch(gameActions.adminGameOverNotice(game));
     });
   }
 

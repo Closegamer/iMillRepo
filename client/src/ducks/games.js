@@ -27,6 +27,8 @@ const GAME_DEMOLITION_START = `${prefix}/GAME_DEMOLITION_START`;
 const GAME_DEMOLITION_SUCCEED = `${prefix}/GAME_DEMOLITION_SUCCEED`;
 const GAME_DEMOLITION_FAILED = `${prefix}/GAME_DEMOLITION_FAILED`;
 
+const ADMIN_GAME_OVER_NOTICE = `${prefix}/ADMIN_GAME_OVER_NOTICE`;
+
 // Loading
 
 const loadGamesStart = () => ({
@@ -128,6 +130,19 @@ const gameDemolitionFailed = error => ({
   type: GAME_DEMOLITION_FAILED,
   error
 });
+
+// Admin game over
+
+const adminGameOverNoticeMake = (game, status) => ({
+  type: ADMIN_GAME_OVER_NOTICE,
+  game,
+  status
+});
+
+export const adminGameOverNotice = game => (dispatch, getState) => {
+  console.log('adminGameOverNotice is here');
+  return dispatch(adminGameOverNoticeMake(game, 'closed'));
+};
 
 export const gameReactorSwitch = (humanId, reactorSwitch) => (
   dispatch,
@@ -378,6 +393,16 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameDemolitionInProgress: false,
         gameDemolitionError: action.error
+      });
+    case ADMIN_GAME_OVER_NOTICE:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return { ...game, status: action.status };
+          } else {
+            return game;
+          }
+        })
       });
     default:
       return state;

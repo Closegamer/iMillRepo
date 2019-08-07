@@ -59,6 +59,7 @@ class Single extends Component {
       const socket = socketIOClient(this.state.endpoint);
       const shuttle = [singleGame, 'closed'];
       socket.emit('gameStatusChange', shuttle);
+      socket.emit('adminGameOverNotice', singleGame);
 
       return true;
     };
