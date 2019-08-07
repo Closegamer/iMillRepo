@@ -60,15 +60,10 @@ export class App extends Component {
         playgroundActions.gameStatusChange(shuttle[0], shuttle[1])
       );
     });
-    // socket.on('gameToPause', () => {
-    //   store.dispatch(loadGames());
-    // });
-    // socket.on('gameToStart', () => {
-    //   store.dispatch(loadGames());
-    // });
-    // socket.on('gameToStop', () => {
-    //   store.dispatch(loadGames());
-    // });
+    socket.on('gameCardUpdate', game => {
+      console.log('app socket');
+      store.dispatch(playgroundActions.gameCardUpdate(game));
+    });
   }
 
   render() {

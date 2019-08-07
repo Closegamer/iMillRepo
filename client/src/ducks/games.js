@@ -6,32 +6,26 @@ const prefix = 'games_for_admin';
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
 const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;
 const LOADING_GAMES_FAILED = `${prefix}/LOADING_GAMES_FAILED`;
-const LOADING_GAMES_CANCELED = `${prefix}/LOADING_GAMES_CANCELED`;
 
 const LOADING_GAME_START = `${prefix}/LOADING_GAME_START`;
 const LOADING_GAME_SUCCEED = `${prefix}/LOADING_GAME_SUCCEED`;
 const LOADING_GAME_FAILED = `${prefix}/LOADING_GAME_FAILED`;
-const LOADING_GAME_CANCELED = `${prefix}/LOADING_GAME_CANCELED`;
 
 const CREATING_GAME_START = `${prefix}/CREATING_GAME_START`;
 const CREATING_GAME_SUCCEED = `${prefix}/CREATING_GAME_SUCCEED`;
 const CREATING_GAME_FAILED = `${prefix}/CREATING_GAME_FAILED`;
-const CREATING_GAME_CANCELED = `${prefix}/CREATING_GAME_CANCELED`;
 
 const CHANGING_GAME_STATUS_START = `${prefix}/CHANGING_GAME_STATUS_START`;
 const CHANGING_GAME_STATUS_SUCCEED = `${prefix}/CHANGING_GAME_STATUS_SUCCEED`;
 const CHANGING_GAME_STATUS_FAILED = `${prefix}/CHANGING_GAME_STATUS_FAILED`;
-const CHANGING_GAME_STATUS_CANCELED = `${prefix}/CHANGING_GAME_STATUS_CANCELED`;
 
 const GAME_REACTOR_SWITCH_START = `${prefix}/GAME_REACTOR_SWITCH_START`;
 const GAME_REACTOR_SWITCH_SUCCEED = `${prefix}/GAME_REACTOR_SWITCH_SUCCEED`;
 const GAME_REACTOR_SWITCH_FAILED = `${prefix}/GAME_REACTOR_SWITCH_FAILED`;
-const GAME_REACTOR_SWITCH_CANCELED = `${prefix}/GAME_REACTOR_SWITCH_CANCELED`;
 
 const GAME_DEMOLITION_START = `${prefix}/GAME_DEMOLITION_START`;
 const GAME_DEMOLITION_SUCCEED = `${prefix}/GAME_DEMOLITION_SUCCEED`;
 const GAME_DEMOLITION_FAILED = `${prefix}/GAME_DEMOLITION_FAILED`;
-// const GAME_DEMOLITION_CANCELED = `${prefix}/GAME_DEMOLITION_CANCELED`;
 
 // Loading
 
@@ -50,10 +44,6 @@ const loadGamesFailed = error => ({
   error
 });
 
-// const loadGamesCanceled = () => ({
-//   type: LOADING_GAMES_CANCELED
-// });
-
 // Creation
 
 const createGameStart = () => ({
@@ -70,10 +60,6 @@ const createGameFailed = error => ({
   type: CREATING_GAME_FAILED,
   error
 });
-
-// const createGameCanceled = () => ({
-//   type: CREATING_GAME_CANCELED
-// });
 
 // Loading SINGLE
 
@@ -92,10 +78,6 @@ const loadGameFailed = error => ({
   error
 });
 
-// const loadGameCanceled = () => ({
-//   type: LOADING_GAME_CANCELED
-// });
-
 // Changing Status
 
 const gameStatusChangeStart = () => ({
@@ -112,10 +94,6 @@ const gameStatusChangeFailed = error => ({
   type: CHANGING_GAME_STATUS_FAILED,
   error
 });
-
-// const gameStatusChangeCanceled = () => ({
-//   type: CHANGING_GAME_STATUS_CANCELED
-// });
 
 // Reactor controls
 
@@ -134,10 +112,6 @@ const gameReactorSwitchFailed = error => ({
   error
 });
 
-// const gameReactorSwitchCanceled = () => ({
-//   type: GAME_REACTOR_SWITCH_CANCELED
-// });
-
 // Game Demolition
 
 const gameDemolitionStart = () => ({
@@ -154,10 +128,6 @@ const gameDemolitionFailed = error => ({
   type: GAME_DEMOLITION_FAILED,
   error
 });
-
-// const gameDemolitionCanceled = () => ({
-//   type: GAME_DEMOLITION_CANCELED
-// });
 
 export const gameReactorSwitch = (humanId, reactorSwitch) => (
   dispatch,
@@ -300,12 +270,6 @@ export default function reducer(state = initialState, action = {}) {
         gamesLoadingError: action.error
       });
 
-    case LOADING_GAMES_CANCELED:
-      return Immutable.merge(state, {
-        gamesLoadingInProgress: false,
-        gamesLoadingError: action.error
-      });
-
     case CREATING_GAME_START:
       return Immutable.merge(state, {
         gameCreationInProgress: true,
@@ -320,12 +284,6 @@ export default function reducer(state = initialState, action = {}) {
       });
 
     case CREATING_GAME_FAILED:
-      return Immutable.merge(state, {
-        gameCreationInProgress: false,
-        gameCreationError: action.error
-      });
-
-    case CREATING_GAME_CANCELED:
       return Immutable.merge(state, {
         gameCreationInProgress: false,
         gameCreationError: action.error
@@ -346,12 +304,6 @@ export default function reducer(state = initialState, action = {}) {
       });
 
     case LOADING_GAME_FAILED:
-      return Immutable.merge(state, {
-        gameLoadingInProgress: false,
-        gameLoadingError: action.error
-      });
-
-    case LOADING_GAME_CANCELED:
       return Immutable.merge(state, {
         gameLoadingInProgress: false,
         gameLoadingError: action.error
@@ -385,12 +337,6 @@ export default function reducer(state = initialState, action = {}) {
         gameStatusChangingError: action.error
       });
 
-    case CHANGING_GAME_STATUS_CANCELED:
-      return Immutable.merge(state, {
-        gameStatusChangingInProgress: false,
-        gameStatusChangingError: action.error
-      });
-
     case GAME_REACTOR_SWITCH_START:
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: true,
@@ -415,11 +361,6 @@ export default function reducer(state = initialState, action = {}) {
         gameReactorSwitchError: action.error
       });
 
-    case GAME_REACTOR_SWITCH_CANCELED:
-      return Immutable.merge(state, {
-        gameReactorSwitchInProgress: false,
-        gameReactorSwitchError: action.error
-      });
     case GAME_DEMOLITION_START:
       return Immutable.merge(state, {
         gameDemolitionInProgress: true,

@@ -31,6 +31,9 @@ class Single extends Component {
     const { actions } = this.props;
     actions.gameContribution(singleGame._id);
 
+    const socket = socketIOClient(this.state.endpoint);
+    socket.emit('gameCardUpdate', singleGame);
+
     this.setState({ timer: singleGame.duration });
   };
 
@@ -53,7 +56,7 @@ class Single extends Component {
     const WhenTimerIsOver = () => {
       const { actions } = this.props;
       const socket = socketIOClient(this.state.endpoint);
-      actions.gameStatusChange(singleGame.humanId, 'closed');
+      actions.gameStatusChange(singleGame, 'closed');
       socket.emit('gameToStop', null);
       socket.emit('adminListChanged', null);
       return true;

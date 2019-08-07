@@ -7,18 +7,20 @@ const prefix = 'playground';
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
 const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;
 const LOADING_GAMES_FAILED = `${prefix}/LOADING_GAMES_FAILED`;
-const LOADING_GAMES_CANCELED = `${prefix}/LOADING_GAMES_CANCELED`;
 
 const GAME_CONTRIBUTE_START = `${prefix}/GAME_CONTRIBUTE_START`;
 const GAME_CONTRIBUTE_SUCCEED = `${prefix}/GAME_CONTRIBUTE_SUCCEED`;
 const GAME_CONTRIBUTE_FAILED = `${prefix}/GAME_CONTRIBUTE_FAILED`;
-const GAME_CONTRIBUTE_CANCELED = `${prefix}/GAME_CONTRIBUTE_CANCELED`;
 
 const GAME_DEMOLITION_EXECUTION = `${prefix}/GAME_DEMOLITION_EXECUTION`;
 
 const GAME_APPEAR_EXECUTION = `${prefix}/GAME_APPEAR_EXECUTION`;
 
 const GAME_STATUS_CHANGE_EXECUTION = `${prefix}/GAME_STATUS_CHANGE_EXECUTION`;
+
+const GAME_WINNER_CHANGE_EXECUTION = `${prefix}/GAME_WINNER_CHANGE_EXECUTION`;
+
+const GAME_CARD_UPDATE_EXECUTION = `${prefix}/GAME_CARD_UPDATE_EXECUTION`;
 
 // Game contribute
 
@@ -36,10 +38,6 @@ const gameContributeFailed = error => ({
   error
 });
 
-// const gameContributeCanceled = () => ({
-//   type: GAME_CONTRIBUTE_CANCELED
-// });
-
 const loadGamesStart = () => ({
   type: LOADING_GAMES_START
 });
@@ -54,10 +52,6 @@ const loadGamesFailed = error => ({
   type: LOADING_GAMES_FAILED,
   error
 });
-
-// const loadGamesCanceled = () => ({
-//   type: LOADING_GAMES_CANCELED
-// });
 
 // Game demolition
 
@@ -81,6 +75,31 @@ const gameStatusChangeExecution = (game, newStatus) => ({
   newStatus
 });
 
+// Game winner change
+
+const gameWinnerChangeExecution = (game, newWinner) => ({
+  type: GAME_WINNER_CHANGE_EXECUTION,
+  game,
+  newWinner
+});
+
+// Game card update
+
+const gameCardUpdateExecution = game => ({
+  type: GAME_CARD_UPDATE_EXECUTION,
+  game
+});
+
+export const gameCardUpdate = game => (dispatch, getState) => {
+  console.log('gameCardUpdate is here');
+  return dispatch(gameCardUpdateExecution(game));
+};
+
+export const gameWinnerChange = (game, newWinner) => (dispatch, getState) => {
+  console.log('gameWinnerChange is here');
+  return dispatch(gameWinnerChangeExecution(game, newWinner));
+};
+
 export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
   console.log('gameStatusChange is here');
   return dispatch(gameStatusChangeExecution(game, newStatus));
@@ -102,7 +121,7 @@ export const gameContribution = singleGame => (dispatch, getState) => {
   return axios
     .post('/api/playground/contribute', {
       singleGame,
-      user: getState().auth.user._id
+      user: getState().auth.user
     })
     .then(response => {
       dispatch(gameContributeSucceed(response.data.updatedGame));
@@ -163,11 +182,6 @@ export default function reducer(state = initialState, action = {}) {
         gamesLoadingError: action.error
       });
 
-    case LOADING_GAMES_CANCELED:
-      return Immutable.merge(state, {
-        gamesLoadingInProgress: false,
-        gamesLoadingError: action.error
-      });
     case GAME_CONTRIBUTE_START:
       return Immutable.merge(state, {
         gameContributionInProgress: true,
@@ -181,7 +195,8 @@ export default function reducer(state = initialState, action = {}) {
           if (singleGame.humanId === action.game.humanId) {
             return {
               ...singleGame,
-              currentPrice: action.game.currentPrice
+              currentPrice: action.game.currentPrice,
+              winner: action.game.winner
             };
           } else {
             return singleGame;
@@ -190,12 +205,6 @@ export default function reducer(state = initialState, action = {}) {
       });
 
     case GAME_CONTRIBUTE_FAILED:
-      return Immutable.merge(state, {
-        gameContributionInProgress: false,
-        gameContributionError: action.error
-      });
-
-    case GAME_CONTRIBUTE_CANCELED:
       return Immutable.merge(state, {
         gameContributionInProgress: false,
         gameContributionError: action.error
@@ -212,13 +221,39 @@ export default function reducer(state = initialState, action = {}) {
         list: Immutable(gamesList)
       });
     case GAME_STATUS_CHANGE_EXECUTION:
-      console.log(action);
       return Immutable.merge(state, {
         list: Immutable.flatMap(state.list, game => {
           if (game.humanId === action.game.humanId) {
             return {
               ...game,
               status: action.newStatus
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case GAME_WINNER_CHANGE_EXECUTION:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              winner: action.newWinner
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case GAME_CARD_UPDATE_EXECUTION:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              winner: action.game.winner,
+              currentPrice: action.game.currentPrice
             };
           } else {
             return game;

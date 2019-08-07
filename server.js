@@ -67,18 +67,10 @@ io.on('connection', socket => {
     console.log('server: A status changed');
     io.sockets.emit('gameStatusChange', shuttle);
   });
-  // socket.on('gameToPause', () => {
-  //   console.log('A game is paused');
-  //   io.sockets.emit('gameToPause', null);
-  // });
-  // socket.on('gameToStart', () => {
-  //   console.log('A game is started');
-  //   io.sockets.emit('gameToStart', null);
-  // });
-  // socket.on('gameToStop', () => {
-  //   console.log('A game is stopped');
-  //   io.sockets.emit('gameToStop', null);
-  // });
+  socket.on('gameCardUpdate', game => {
+    console.log('server: A game card updated');
+    io.sockets.emit('gameCardUpdate', game);
+  });
 });
 
 server.listen(socketPort, () =>
