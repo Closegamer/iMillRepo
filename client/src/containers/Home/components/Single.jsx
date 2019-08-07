@@ -28,8 +28,8 @@ class Single extends Component {
   };
 
   contribute = singleGame => {
-    const { actions } = this.props;
-    actions.gameContribution(singleGame._id);
+    const { playgroundActions } = this.props;
+    playgroundActions.gameContribution(singleGame._id);
 
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
@@ -54,11 +54,13 @@ class Single extends Component {
     };
 
     const WhenTimerIsOver = () => {
-      const { actions } = this.props;
+      const { gameActions, playgroundActions } = this.props;
+      gameActions.gameStatusChange(singleGame, 'closed');
+
       const socket = socketIOClient(this.state.endpoint);
-      actions.gameStatusChange(singleGame, 'closed');
-      socket.emit('gameToStop', null);
-      socket.emit('adminListChanged', null);
+      const shuttle = [singleGame, 'closed'];
+      socket.emit('gameStatusChange', shuttle);
+
       return true;
     };
 
@@ -192,10 +194,13 @@ const mapStateToProps = ({ singleGame }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators(
-    { ...playgroundActions, ...balanceActions, ...gamesActions },
-    dispatch
-  )
+  // actions: bindActionCreators(
+  //   { ...playgroundActions, ...balanceActions, ...gamesActions },
+  //   dispatch
+  // )
+  gameActions: bindActionCreators({ ...gamesActions }, dispatch),
+  playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch),
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
 });
 
 export default connect(
