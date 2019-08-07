@@ -203,6 +203,7 @@ router.post('/games/create', async (req, res) => {
         betSize,
         singleStep,
         winner,
+        lastClick,
         reactor
       });
 
@@ -257,6 +258,7 @@ router.get('/games/create/:humanId', async (req, res) => {
   try {
     let humId = req.params.humanId;
     let game = await Games.findOne({ humanId: humId });
+
     if (!game) {
       return res.status(400).json({
         success: false,

@@ -33,6 +33,8 @@ router.post('/contribute', async (req, res) => {
   console.log('api playground contribute ');
   const targetGame = req.body;
   const { singleGame, user } = req.body;
+  const lastClick = Date.now();
+
   try {
     const chosenGame = await Games.findById(singleGame);
 
@@ -46,7 +48,8 @@ router.post('/contribute', async (req, res) => {
           {
             totalIncome: chosenGame.totalIncome + chosenGame.betSize,
             currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
-            winner: user.nick
+            winner: user.nick,
+            lastClick: lastClick
           }
         );
 

@@ -46,8 +46,8 @@ const GamesSchema = new mongoose.Schema(
       required: false
     },
     lastClick: {
-      type: Date,
-      default: null
+      type: Number,
+      required: false
     },
     winner: {
       type: String,
