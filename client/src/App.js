@@ -61,7 +61,6 @@ export class App extends Component {
       );
     });
     socket.on('gameCardUpdate', game => {
-      console.log('app socket');
       store.dispatch(playgroundActions.gameCardUpdate(game));
     });
   }
