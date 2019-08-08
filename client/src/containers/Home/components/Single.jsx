@@ -3,6 +3,8 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import Countdown, { zeroPad } from 'react-countdown-now';
 import socketIOClient from 'socket.io-client';
+// import { Field, reduxForm, formValueSelector } from 'redux-form';
+// import { CheckBoxField } from '../../../fields';
 import {
   MDBCard,
   MDBCardUp,
@@ -13,7 +15,9 @@ import {
   MDBAlert,
   MDBRow,
   MDBCol,
-  MDBContainer
+  MDBContainer,
+  MDBInput,
+  MDBSwitch
 } from 'mdbreact';
 import * as playgroundActions from '../../../ducks/playground';
 import * as balanceActions from '../../../ducks/balance';
@@ -44,11 +48,36 @@ class Single extends Component {
     // this.setState({ timer: singleGame.duration });
 
     socket.emit('timerSync', singleGame);
-    console.log(this.state);
   };
 
   toCart = values => {
     console.log('item is in cart: ', values);
+  };
+
+  handleSwitchChange = (singleGame, nr) => () => {
+    this.contribute(singleGame);
+    let switchNumber = `switch${nr}`;
+    this.setState({
+      [switchNumber]: !this.state[switchNumber]
+    });
+
+    this.handleChange(singleGame, this.state[switchNumber]);
+  };
+
+  handleChange = (singleGame, position) => {
+    let switchPositionOn = false;
+
+    if (position) {
+      switchPositionOn = true;
+    }
+
+    if (!switchPositionOn) {
+      this.setAutobetting(singleGame);
+    }
+  };
+
+  setAutobetting = singleGame => {
+    console.log(singleGame.humanId);
   };
 
   render() {
@@ -145,29 +174,36 @@ class Single extends Component {
                 Победил: {singleGame.winner}
               </p>
             )}
-            <a
+            {/* <a
               href='#!'
               className='rotate-btn'
               data-card={`card-${index}`}
               onClick={this.handleFlipping}
             >
               <MDBIcon icon='redo' /> Подробности...
-            </a>
+            </a> */}
           </MDBCardBody>
           {singleGame.status === 'opened' && (
             <React.Fragment>
-              <p>
-                <Countdown
-                  date={Date.now() + singleGame.timer * 1000}
-                  precision={3}
-                  intervalDelay={0}
-                  zeroPadTime={2}
-                  daysInHours={false}
-                  controlled={false}
-                  renderer={timerRenderer}
+              <Countdown
+                date={Date.now() + singleGame.timer * 1000}
+                precision={3}
+                intervalDelay={0}
+                zeroPadTime={2}
+                daysInHours={false}
+                controlled={false}
+                renderer={timerRenderer}
+              />
+              <div className='text-right'>
+                <MDBSwitch
+                  checked={this.state.switch1}
+                  onChange={this.handleSwitchChange(singleGame, 1)}
+                  getValue={this.handleChange}
+                  labelLeft={'Автомат'}
+                  labelRight={''}
+                  className='switchAutobetting'
                 />
-              </p>
-
+              </div>
               <MDBBtn
                 color='success'
                 onClick={e => this.contribute(singleGame)}

@@ -46,3 +46,12 @@
   padding-bottom: 3px;
   border-radius: 4px;
 }
+
+.switch label input[type='checkbox']:checked + .lever:after {
+  background-color: #00c851 !important;
+  left: 1.5rem;
+}
+.switchAutobetting {
+  color: black;
+  margin-top: 10px;
+}

@@ -70,9 +70,6 @@ export class App extends Component {
     socket.on('timerSync', game => {
       store.dispatch(playgroundActions.timerSync(game));
     });
-    // socket.on('tick', shuttle => {
-    //   store.dispatch(playgroundActions.tick(shuttle[0], shuttle[1]));
-    // });
   }
 
   render() {

@@ -79,10 +79,6 @@ io.on('connection', socket => {
     console.log('server: timer for ' + game.humanId + ' was synced');
     io.sockets.emit('timerSync', game);
   });
-  socket.on('tick', shuttle => {
-    console.log('server: tick-tack');
-    io.sockets.emit('tick', shuttle);
-  });
 });
 
 server.listen(socketPort, () =>
