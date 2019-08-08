@@ -8,3 +8,8 @@
 .bordered {
   border: 1px solid red;
 }
+
+.timerFigures {
+  font-size: 25px;
+  color: black;
+}

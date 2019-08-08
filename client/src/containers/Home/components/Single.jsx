@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import Countdown from 'react-countdown-now';
+import Countdown, { zeroPad } from 'react-countdown-now';
 import socketIOClient from 'socket.io-client';
 import {
   MDBCard,
@@ -21,6 +21,7 @@ class Single extends Component {
   static defaultProps = {
     timer: 0
   };
+
   state = {
     flipped: false,
     endpoint: 'localhost:4001'
@@ -57,6 +58,18 @@ class Single extends Component {
     const colStyle = {
       height: 530,
       fontSize: 12
+    };
+
+    const timerRenderer = ({ hours, minutes, seconds, completed }) => {
+      if (completed) {
+        return <WhenTimerIsOver />;
+      } else {
+        return (
+          <span className='timerFigures'>
+            {hours}:{minutes}:{seconds}
+          </span>
+        );
+      }
     };
 
     const WhenTimerIsOver = () => {
@@ -135,10 +148,12 @@ class Single extends Component {
                 <Countdown
                   date={Date.now() + singleGame.timer * 1000}
                   precision={3}
+                  intervalDelay={0}
                   zeroPadTime={2}
-                >
-                  <WhenTimerIsOver />
-                </Countdown>
+                  daysInHours={false}
+                  controlled={false}
+                  renderer={timerRenderer}
+                />
               </p>
 
               <MDBBtn
