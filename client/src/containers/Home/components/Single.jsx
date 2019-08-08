@@ -10,7 +10,10 @@ import {
   MDBRotatingCard,
   MDBIcon,
   MDBBtn,
-  MDBAlert
+  MDBAlert,
+  MDBRow,
+  MDBCol,
+  MDBContainer
 } from 'mdbreact';
 import * as playgroundActions from '../../../ducks/playground';
 import * as balanceActions from '../../../ducks/balance';
@@ -65,9 +68,18 @@ class Single extends Component {
         return <WhenTimerIsOver />;
       } else {
         return (
-          <span className='timerFigures'>
-            {hours}:{minutes}:{seconds}
-          </span>
+          <MDBContainer className='timerFiguresCont'>
+            <MDBRow className='timerLabel'>
+              <MDBCol>часы</MDBCol>
+              <MDBCol>минуты</MDBCol>
+              <MDBCol>секунды</MDBCol>
+            </MDBRow>
+            <MDBRow>
+              <MDBCol className='countdownHrs'>{hours}</MDBCol>
+              <MDBCol className='countdownMin'>{minutes}</MDBCol>
+              <MDBCol className='countdownSec'>{seconds}</MDBCol>
+            </MDBRow>
+          </MDBContainer>
         );
       }
     };
