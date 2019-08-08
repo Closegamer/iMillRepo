@@ -29,6 +29,9 @@ const GAME_DEMOLITION_FAILED = `${prefix}/GAME_DEMOLITION_FAILED`;
 
 const ADMIN_GAME_OVER_NOTICE = `${prefix}/ADMIN_GAME_OVER_NOTICE`;
 
+const GAME_SET_AUTOBETTING_SUCCEED = `${prefix}/GAME_SET_AUTOBETTING_SUCCEED`;
+const GAME_SET_AUTOBETTING_FAILED = `${prefix}/GAME_SET_AUTOBETTING_FAILED`;
+
 // Loading
 
 const loadGamesStart = () => ({
@@ -138,6 +141,38 @@ const adminGameOverNoticeMake = (game, status) => ({
   game,
   status
 });
+
+// Game set autobetting
+
+const setAutobettingSucceed = (game, position) => ({
+  type: GAME_SET_AUTOBETTING_SUCCEED,
+  game,
+  position
+});
+
+const setAutobettingFailed = (game, position) => ({
+  type: GAME_SET_AUTOBETTING_FAILED,
+  game,
+  position
+});
+
+export const setAutobetting = (game, position) => (dispatch, getState) => {
+  console.log('setAutobetting is here');
+  return axios
+    .post('/api/admin/games/setAutobetting', {
+      game,
+      user: getState().auth.user,
+      position
+    })
+    .then(response => {
+      dispatch(setAutobettingSucceed(response.data));
+
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(setAutobettingFailed(error.message));
+    });
+};
 
 export const adminGameOverNotice = game => (dispatch, getState) => {
   console.log('adminGameOverNotice is here');
@@ -259,6 +294,8 @@ const initialState = Immutable({
   gameDemolitionError: '',
   gameDemolitedAt: 0,
   loadedGame: false,
+  gameSetAutobettingSucceed: false,
+  gameSetAutobettingError: '',
   list: []
 });
 
@@ -407,6 +444,25 @@ export default function reducer(state = initialState, action = {}) {
             return game;
           }
         })
+      });
+    case GAME_SET_AUTOBETTING_SUCCEED:
+      return Immutable.merge(state, {
+        gameSetAutobettingSucceed: true,
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              autoBetting: action.position
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case GAME_SET_AUTOBETTING_FAILED:
+      return Immutable.merge(state, {
+        gameSetAutobettingSucceed: false,
+        gameSetAutobettingError: action.error
       });
     default:
       return state;

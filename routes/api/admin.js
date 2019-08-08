@@ -7,6 +7,62 @@ const uuid = require('uuid/v4');
 const Games = require('../../models/Games');
 const GameHistory = require('../../models/GameHistory');
 const Users = require('../../models/User');
+const AutoBetting = require('../../models/AutoBetting');
+
+// @route    POST api/admin/games/status-change
+// @desc     Changing game status
+// @access   Public
+
+router.post('/games/setAutobetting', async (req, res) => {
+  console.log('api admin games setAutobetting ');
+
+  const humanId = req.body.game.humanId;
+  const game = req.body.game;
+  const user = req.body.user._id;
+  const position = req.body.position;
+
+  console.log(humanId, user, position);
+  try {
+    let newRecord = null;
+
+    if (!humanId) {
+      return res.status(400).json({
+        success: false,
+        error: 'No game to update'
+      });
+    } else {
+      const isRecord = await AutoBetting.findOne({
+        user,
+        game
+      });
+
+      if (isRecord) {
+        await AutoBetting.findOneAndDelete({
+          user,
+          game
+        });
+      }
+
+      if (position) {
+        newRecord = new AutoBetting({
+          user,
+          game
+        });
+
+        await newRecord.save();
+      }
+    }
+
+    res.json({
+      success: true,
+      humanId,
+      position
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
 
 // @route    POST api/admin/games/status-change
 // @desc     Changing game status

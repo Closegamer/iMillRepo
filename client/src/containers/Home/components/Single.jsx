@@ -31,7 +31,8 @@ class Single extends Component {
 
   state = {
     flipped: false,
-    endpoint: 'localhost:4001'
+    endpoint: 'localhost:4001',
+    switchOn: false
   };
 
   handleFlipping = () => {
@@ -39,6 +40,7 @@ class Single extends Component {
   };
 
   contribute = singleGame => {
+    console.log('contribute');
     const { playgroundActions } = this.props;
     playgroundActions.gameContribution(singleGame._id);
 
@@ -54,14 +56,17 @@ class Single extends Component {
     console.log('item is in cart: ', values);
   };
 
-  handleSwitchChange = (singleGame, nr) => () => {
+  handleSwitchChange = () => {
+    const singleGame = this.props.game;
+    const { switchOn } = this.state;
     this.contribute(singleGame);
-    let switchNumber = `switch${nr}`;
-    this.setState({
-      [switchNumber]: !this.state[switchNumber]
-    });
 
-    this.handleChange(singleGame, this.state[switchNumber]);
+    this.setState(
+      {
+        switchOn: !switchOn
+      },
+      () => this.handleChange(singleGame, switchOn)
+    );
   };
 
   handleChange = (singleGame, position) => {
@@ -73,15 +78,26 @@ class Single extends Component {
 
     if (!switchPositionOn) {
       this.setAutobetting(singleGame);
+    } else {
+      this.unsetAutobetting(singleGame);
     }
   };
 
   setAutobetting = singleGame => {
-    console.log(singleGame.humanId);
+    const { gameActions } = this.props;
+    console.log('single setAutobetting');
+    gameActions.setAutobetting(singleGame, true);
+  };
+
+  unsetAutobetting = singleGame => {
+    const { gameActions } = this.props;
+    console.log('single unsetAutobetting');
+    gameActions.setAutobetting(singleGame, false);
   };
 
   render() {
     const singleGame = this.props.game;
+    const { switchOn } = this.state;
 
     const index = this.props.index;
 
@@ -196,9 +212,8 @@ class Single extends Component {
               />
               <div className='text-right'>
                 <MDBSwitch
-                  checked={this.state.switch1}
-                  onChange={this.handleSwitchChange(singleGame, 1)}
-                  getValue={this.handleChange}
+                  checked={switchOn}
+                  getValue={this.handleSwitchChange}
                   labelLeft={'Автомат'}
                   labelRight={''}
                   className='switchAutobetting'
@@ -265,9 +280,7 @@ class Single extends Component {
   }
 }
 
-const mapStateToProps = ({ singleGame }) => ({
-  singleGame
-});
+const mapStateToProps = () => ({});
 
 const mapDispatchToProps = dispatch => ({
   gameActions: bindActionCreators({ ...gamesActions }, dispatch),
