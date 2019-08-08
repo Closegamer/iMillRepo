@@ -18,6 +18,9 @@ import * as gamesActions from '../../../ducks/games';
 import '../styles.css';
 
 class Single extends Component {
+  static defaultProps = {
+    timer: 0
+  };
   state = {
     flipped: false,
     endpoint: 'localhost:4001'
@@ -33,24 +36,15 @@ class Single extends Component {
 
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
-    const shuttle = [singleGame, singleGame.duration];
-    socket.emit('tick', shuttle);
+
     // this.setState({ timer: singleGame.duration });
+
+    socket.emit('timerSync', singleGame);
+    console.log(this.state);
   };
 
   toCart = values => {
     console.log('item is in cart: ', values);
-  };
-
-  tickEvent = (singleGame, time) => {
-    let reverse = (time - singleGame.lastClick) / 1000;
-    reverse = parseInt(reverse);
-    let preResultTime = reverse - singleGame.duration;
-    let resultTime = singleGame.duration - preResultTime - 1;
-
-    const socket = socketIOClient(this.state.endpoint);
-    const shuttle = [singleGame, resultTime];
-    socket.emit('tick', shuttle);
   };
 
   render() {
@@ -138,17 +132,8 @@ class Single extends Component {
           {singleGame.status === 'opened' && (
             <React.Fragment>
               <p>
-                Баймер:&nbsp;{singleGame.timer}
-                <br />
-                Таймер:&nbsp;
                 <Countdown
-                  date={Date.now() + singleGame.duration * 1000}
-                  onTick={e =>
-                    this.tickEvent(
-                      singleGame,
-                      Date.now() + singleGame.duration * 1000
-                    )
-                  }
+                  date={Date.now() + singleGame.timer * 1000}
                   precision={3}
                   zeroPadTime={2}
                 >
@@ -222,10 +207,6 @@ const mapStateToProps = ({ singleGame }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  // actions: bindActionCreators(
-  //   { ...playgroundActions, ...balanceActions, ...gamesActions },
-  //   dispatch
-  // )
   gameActions: bindActionCreators({ ...gamesActions }, dispatch),
   playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch),
   balanceActions: bindActionCreators({ ...balanceActions }, dispatch)

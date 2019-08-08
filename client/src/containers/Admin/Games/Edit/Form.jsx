@@ -55,6 +55,10 @@ let Form = props => {
           {
             text: '45',
             value: 45
+          },
+          {
+            text: '88888',
+            value: 88888
           }
         ]}
         search={false}

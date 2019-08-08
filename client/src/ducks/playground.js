@@ -22,7 +22,9 @@ const GAME_WINNER_CHANGE_EXECUTION = `${prefix}/GAME_WINNER_CHANGE_EXECUTION`;
 
 const GAME_CARD_UPDATE_EXECUTION = `${prefix}/GAME_CARD_UPDATE_EXECUTION`;
 
-const GAME_TICK_TACK_EXECUTION = `${prefix}/GAME_TICK_TACK_EXECUTION`;
+const GAME_TIMER_SYNC_EXECUTION = `${prefix}/GAME_TIMER_SYNC_EXECUTION`;
+
+// const GAME_TICK_TACK_EXECUTION = `${prefix}/GAME_TICK_TACK_EXECUTION`;
 
 // Game contribute
 
@@ -92,18 +94,31 @@ const gameCardUpdateExecution = game => ({
   game
 });
 
-// Game timer update
+// Game timer sync
 
-const tickExecution = (game, time) => ({
-  type: GAME_TICK_TACK_EXECUTION,
+const timerSyncExecution = game => ({
+  type: GAME_TIMER_SYNC_EXECUTION,
   game,
-  time
+  lastContribute: Date.now()
 });
 
-export const tick = (game, time) => (dispatch, getState) => {
-  console.log('tick is here');
-  return dispatch(tickExecution(game, time));
+// // Game timer update
+
+// const tickExecution = (game, time) => ({
+//   type: GAME_TICK_TACK_EXECUTION,
+//   game,
+//   time
+// });
+
+export const timerSync = game => (dispatch, getState) => {
+  console.log('timerSync is here');
+  return dispatch(timerSyncExecution(game));
 };
+
+// export const tick = (game, time) => (dispatch, getState) => {
+//   console.log('tick is here');
+//   return dispatch(tickExecution(game, time));
+// };
 
 export const gameCardUpdate = game => (dispatch, getState) => {
   console.log('gameCardUpdate is here');
@@ -171,6 +186,7 @@ const initialState = Immutable({
   gameContributionInProgress: false,
   gameContributionError: '',
   gameContributedAt: 0,
+  lastContribute: 0,
   list: []
 });
 
@@ -276,13 +292,26 @@ export default function reducer(state = initialState, action = {}) {
           }
         })
       });
-    case GAME_TICK_TACK_EXECUTION:
+    // case GAME_TICK_TACK_EXECUTION:
+    //   return Immutable.merge(state, {
+    //     list: Immutable.flatMap(state.list, game => {
+    //       if (game.humanId === action.game.humanId) {
+    //         return {
+    //           ...game,
+    //           timer: action.time
+    //         };
+    //       } else {
+    //         return game;
+    //       }
+    //     })
+    //   });
+    case GAME_TIMER_SYNC_EXECUTION:
       return Immutable.merge(state, {
         list: Immutable.flatMap(state.list, game => {
           if (game.humanId === action.game.humanId) {
             return {
               ...game,
-              timer: action.time
+              timer: game.duration
             };
           } else {
             return game;

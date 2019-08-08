@@ -75,6 +75,10 @@ io.on('connection', socket => {
     console.log('server: The game is over (to admin)');
     io.sockets.emit('adminGameOverNotice', game);
   });
+  socket.on('timerSync', game => {
+    console.log('server: timer for ' + game.humanId + ' was synced');
+    io.sockets.emit('timerSync', game);
+  });
   socket.on('tick', shuttle => {
     console.log('server: tick-tack');
     io.sockets.emit('tick', shuttle);

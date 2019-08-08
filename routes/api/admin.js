@@ -247,6 +247,8 @@ router.post('/games/create', async (req, res) => {
       });
     }
 
+    game.timer = game.duration;
+
     await game.save();
     await gamehistory.save();
 
