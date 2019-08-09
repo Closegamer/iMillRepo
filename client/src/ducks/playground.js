@@ -24,6 +24,10 @@ const GAME_CARD_UPDATE_EXECUTION = `${prefix}/GAME_CARD_UPDATE_EXECUTION`;
 
 const GAME_TIMER_SYNC_EXECUTION = `${prefix}/GAME_TIMER_SYNC_EXECUTION`;
 
+const CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED = `${prefix}/CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED`;
+
+const CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED = `${prefix}/CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -100,6 +104,34 @@ const timerSyncExecution = game => ({
   lastContribute: Date.now()
 });
 
+// Check AutoBetting
+
+const checkAutobettingSwitchExecutionSucceed = game => ({
+  type: CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED,
+  game
+});
+
+const checkAutobettingSwitchExecutionFailed = game => ({
+  type: CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED,
+  game
+});
+
+export const checkAutobettingSwitch = () => (dispatch, getState) => {
+  console.log('checkAutobettingSwitch is here');
+  return axios
+    .post('/api/autobettings/', {
+      user: getState().auth.user
+    })
+    .then(response => {
+      dispatch(checkAutobettingSwitchExecutionSucceed(response.data.games));
+
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(checkAutobettingSwitchExecutionFailed(error.message));
+    });
+};
+
 export const timerSync = game => (dispatch, getState) => {
   console.log('timerSync is here');
   return dispatch(timerSyncExecution(game));
@@ -172,7 +204,9 @@ const initialState = Immutable({
   gameContributionError: '',
   gameContributedAt: 0,
   lastContribute: 0,
-  list: []
+  list: [],
+  gameAutobettingSwitchCheckError: '',
+  autobettingList: []
 });
 
 // Reducer
@@ -289,6 +323,16 @@ export default function reducer(state = initialState, action = {}) {
             return game;
           }
         })
+      });
+    case CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED:
+      const autobettingGames = [...state.autobettingList.asMutable()];
+      autobettingGames.push(action.game);
+      return Immutable.merge(state, {
+        autobettingList: Immutable(autobettingGames)
+      });
+    case CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED:
+      return Immutable.merge(state, {
+        gameAutobettingSwitchCheckError: action.error
       });
     default:
       return state;

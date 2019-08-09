@@ -11,7 +11,6 @@ export class Playground extends Component {
 
   componentDidMount() {
     const { gamesLoadedAt, actions } = this.props;
-    // console.log('props of playground: ', this.props);
     if (!gamesLoadedAt) {
       actions.loadGames();
     }

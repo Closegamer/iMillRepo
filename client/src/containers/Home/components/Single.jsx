@@ -23,6 +23,7 @@ import * as playgroundActions from '../../../ducks/playground';
 import * as balanceActions from '../../../ducks/balance';
 import * as gamesActions from '../../../ducks/games';
 import '../styles.css';
+import store from '../../../store';
 
 class Single extends Component {
   static defaultProps = {
@@ -33,6 +34,36 @@ class Single extends Component {
     flipped: false,
     endpoint: 'localhost:4001',
     switchOn: false
+  };
+
+  componentDidMount() {
+    this.dispatchAutobetting();
+
+    const autobettingFlag = false;
+
+    setTimeout(() => {
+      const autobettingList = this.props;
+
+      const singleGame = this.props.game;
+      // console.log(singleGame.humanId);
+      for (var i = 0; i < autobettingList.length; i++) {
+        if (autobettingList[i][0]['game'] === singleGame.humanId) {
+          console.log(autobettingList[i]);
+          // console.log(singleGame.humanId);
+          this.setState({
+            flipped: true,
+            switchOn: true
+          });
+        }
+      }
+    }, 3000);
+  }
+
+  dispatchAutobetting = () => {
+    const { playgroundActions } = this.props;
+    const singleGame = this.props.game;
+    console.log('checking for autobettings...');
+    playgroundActions.checkAutobettingSwitch(singleGame);
   };
 
   handleFlipping = () => {
@@ -96,6 +127,7 @@ class Single extends Component {
   };
 
   render() {
+    console.log('render Single');
     const singleGame = this.props.game;
     const { switchOn } = this.state;
 

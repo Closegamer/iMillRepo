@@ -9,6 +9,9 @@ const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
 
+// Initial autobetting grab
+const autobettings = require('./routes/api/autobettings');
+
 // Connect Database
 connectDB();
 
@@ -20,6 +23,7 @@ app.use(
     tempFileDir: './tmp/'
   })
 );
+
 app.use(express.json({ extended: false }));
 
 // Define Routes
@@ -28,6 +32,7 @@ app.use('/api/auth', require('./routes/api/auth'));
 app.use('/api/refresh', require('./routes/api/refresh'));
 app.use('/api/admin', require('./routes/api/admin'));
 app.use('/api/playground', require('./routes/api/playground'));
+app.use('/api/autobettings', require('./routes/api/autobettings'));
 
 // Serve static assets in production
 
