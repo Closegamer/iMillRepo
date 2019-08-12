@@ -14,16 +14,25 @@ export class Playground extends Component {
     if (!gamesLoadedAt) {
       setTimeout(() => {
         this.dispatchAutobetting();
-      }, 500);
+      }, 100);
       setTimeout(
         actions => {
           actions.loadGames();
         },
-        500,
+        200,
         actions
       );
+      setTimeout(() => {
+        this.dispatchTimers();
+      }, 300);
     }
   }
+
+  dispatchTimers = () => {
+    const { actions } = this.props;
+    console.log('checking for timers... from playground');
+    actions.getTimers();
+  };
 
   dispatchAutobetting = () => {
     const { actions } = this.props;

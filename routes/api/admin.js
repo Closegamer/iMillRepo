@@ -201,7 +201,7 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!lastClick) {
-    lastClick = null;
+    lastClick = Date.now();
   }
 
   if (!reactor) {
@@ -302,8 +302,6 @@ router.post('/games/create', async (req, res) => {
         if (err) throw new Error(err);
       });
     }
-
-    game.timer = game.duration;
 
     await game.save();
     await gamehistory.save();

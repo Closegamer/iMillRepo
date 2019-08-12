@@ -55,13 +55,12 @@ class Single extends Component {
     console.log('contribute');
     const { playgroundActions } = this.props;
     playgroundActions.gameContribution(singleGame._id);
-
+    // playgroundActions.getTimers();
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
-
-    // this.setState({ timer: singleGame.duration });
-
     socket.emit('timerSync', singleGame);
+
+    this.setState({ timer: 0 });
   };
 
   toCart = values => {
@@ -226,7 +225,9 @@ class Single extends Component {
           {singleGame.status === 'opened' && (
             <React.Fragment>
               <Countdown
-                date={Date.now() + singleGame.timer * 1000}
+                date={
+                  Date.now() + (singleGame.duration - singleGame.timer) * 1000
+                }
                 precision={3}
                 intervalDelay={0}
                 zeroPadTime={2}

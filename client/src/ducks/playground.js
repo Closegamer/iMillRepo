@@ -28,6 +28,10 @@ const CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED = `${prefix}/CHECK_AUTOBETTING_
 
 const CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED = `${prefix}/CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED`;
 
+const GET_TIMERS_SUCCEED = `${prefix}/GET_TIMERS_SUCCEED`;
+
+const GET_TIMERS_FAILED = `${prefix}/GET_TIMERS_FAILED`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -115,6 +119,40 @@ const checkAutobettingSwitchExecutionFailed = games => ({
   type: CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED,
   games
 });
+
+// Get timers
+
+const getTimersExecutionSucceed = (game, timer) => ({
+  type: GET_TIMERS_SUCCEED,
+  game,
+  timer
+});
+
+const getTimersExecutionFailed = () => ({
+  type: GET_TIMERS_FAILED
+});
+
+export const getTimers = () => (dispatch, getState) => {
+  console.log('getTimers is here');
+  return axios
+    .post('/api/autobettings/get-timers', {
+      status: 'opened'
+    })
+    .then(response => {
+      const timers = response.data.timers;
+      timers.forEach(element => {
+        const game = element.game;
+        const timer = element.timer;
+        dispatch(getTimersExecutionSucceed(game, timer));
+      });
+      for (var i = 0; i < timers.length; i++) {}
+
+      return response.data;
+    })
+    .catch(error => {
+      dispatch(getTimersExecutionFailed(error.message));
+    });
+};
 
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
   console.log('checkAutobettingSwitch is here');
@@ -206,7 +244,8 @@ const initialState = Immutable({
   lastContribute: 0,
   list: [],
   gameAutobettingSwitchCheckError: '',
-  autobettingList: []
+  autobettingList: [],
+  timers: []
 });
 
 // Reducer
@@ -311,19 +350,6 @@ export default function reducer(state = initialState, action = {}) {
           }
         })
       });
-    case GAME_TIMER_SYNC_EXECUTION:
-      return Immutable.merge(state, {
-        list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
-            return {
-              ...game,
-              timer: game.duration
-            };
-          } else {
-            return game;
-          }
-        })
-      });
     case CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED:
       const autobettingGames = [...state.autobettingList.asMutable()];
       autobettingGames.push(action.games);
@@ -333,6 +359,36 @@ export default function reducer(state = initialState, action = {}) {
     case CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED:
       return Immutable.merge(state, {
         gameAutobettingSwitchCheckError: action.error
+      });
+    case GET_TIMERS_SUCCEED:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game._id === action.game) {
+            return {
+              ...game,
+              timer: action.timer
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case GET_TIMERS_FAILED:
+      return Immutable.merge(state, {
+        getTimersExecutionFailed: action.error
+      });
+    case GAME_TIMER_SYNC_EXECUTION:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              timer: 0
+            };
+          } else {
+            return game;
+          }
+        })
       });
     default:
       return state;
