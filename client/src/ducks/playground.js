@@ -1,6 +1,7 @@
 import axios from 'axios';
 import Immutable from 'seamless-immutable';
 import { setBalanceSuccess } from './balance';
+import socketIOClient from 'socket.io-client';
 
 const prefix = 'playground';
 
@@ -17,8 +18,6 @@ const GAME_DEMOLITION_EXECUTION = `${prefix}/GAME_DEMOLITION_EXECUTION`;
 const GAME_APPEAR_EXECUTION = `${prefix}/GAME_APPEAR_EXECUTION`;
 
 const GAME_STATUS_CHANGE_EXECUTION = `${prefix}/GAME_STATUS_CHANGE_EXECUTION`;
-
-const GAME_WINNER_CHANGE_EXECUTION = `${prefix}/GAME_WINNER_CHANGE_EXECUTION`;
 
 const GAME_CARD_UPDATE_EXECUTION = `${prefix}/GAME_CARD_UPDATE_EXECUTION`;
 
@@ -83,14 +82,6 @@ const gameStatusChangeExecution = (game, newStatus) => ({
   type: GAME_STATUS_CHANGE_EXECUTION,
   game,
   newStatus
-});
-
-// Game winner change
-
-const gameWinnerChangeExecution = (game, newWinner) => ({
-  type: GAME_WINNER_CHANGE_EXECUTION,
-  game,
-  newWinner
 });
 
 // Game card update
@@ -180,11 +171,6 @@ export const gameCardUpdate = game => (dispatch, getState) => {
   return dispatch(gameCardUpdateExecution(game));
 };
 
-export const gameWinnerChange = (game, newWinner) => (dispatch, getState) => {
-  console.log('gameWinnerChange is here');
-  return dispatch(gameWinnerChangeExecution(game, newWinner));
-};
-
 export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
   console.log('gameStatusChange is here');
   return dispatch(gameStatusChangeExecution(game, newStatus));
@@ -210,13 +196,25 @@ export const gameContribution = singleGame => (dispatch, getState) => {
     })
     .then(response => {
       dispatch(gameContributeSucceed(response.data.updatedGame));
+
+      return response;
+    })
+    .then(response => {
       dispatch(
         setBalanceSuccess({
           balance: { value: response.data.balance }
         })
       );
+      return response;
+    })
+    .then(response => {
+      dispatch(gameCardUpdateExecution(response.data.updatedGame));
+      const socket = socketIOClient('localhost:4001');
+      socket.emit('gameCardUpdate', response.data.updatedGame);
+      socket.emit('timerSync', response.data.updatedGame);
       return response.data;
     })
+
     .catch(error => {
       dispatch(gameContributeFailed(error.message));
     });
@@ -244,8 +242,7 @@ const initialState = Immutable({
   lastContribute: 0,
   list: [],
   gameAutobettingSwitchCheckError: '',
-  autobettingList: [],
-  timers: []
+  autobettingList: []
 });
 
 // Reducer
@@ -323,19 +320,7 @@ export default function reducer(state = initialState, action = {}) {
           }
         })
       });
-    case GAME_WINNER_CHANGE_EXECUTION:
-      return Immutable.merge(state, {
-        list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
-            return {
-              ...game,
-              winner: action.newWinner
-            };
-          } else {
-            return game;
-          }
-        })
-      });
+
     case GAME_CARD_UPDATE_EXECUTION:
       return Immutable.merge(state, {
         list: Immutable.flatMap(state.list, game => {

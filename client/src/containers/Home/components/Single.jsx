@@ -55,12 +55,23 @@ class Single extends Component {
     console.log('contribute');
     const { playgroundActions } = this.props;
     playgroundActions.gameContribution(singleGame._id);
-    // playgroundActions.getTimers();
+
+    this.setState({ timer: 0 });
+    // this.cardUpdateSocket(singleGame);
+    // setTimeout(
+    //   singleGame => {
+    //   },
+    //   1000,
+    //   singleGame
+    // );
+  };
+
+  cardUpdateSocket = singleGame => {
+    // const { playgroundActions } = this.props;
+    // playgroundActions.gameCardUpdate(singleGame._id);
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
     socket.emit('timerSync', singleGame);
-
-    this.setState({ timer: 0 });
   };
 
   toCart = values => {

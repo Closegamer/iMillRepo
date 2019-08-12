@@ -43,7 +43,7 @@ router.post('/contribute', async (req, res) => {
       const value = balance.value;
       const newValue = value - chosenGame.betSize;
       if (newValue > 0) {
-        const result = await Games.updateOne(
+        await Games.updateOne(
           { _id: singleGame },
           {
             totalIncome: chosenGame.totalIncome + chosenGame.betSize,
