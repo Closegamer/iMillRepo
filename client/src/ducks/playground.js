@@ -106,14 +106,14 @@ const timerSyncExecution = game => ({
 
 // Check AutoBetting
 
-const checkAutobettingSwitchExecutionSucceed = game => ({
+const checkAutobettingSwitchExecutionSucceed = games => ({
   type: CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED,
-  game
+  games
 });
 
-const checkAutobettingSwitchExecutionFailed = game => ({
+const checkAutobettingSwitchExecutionFailed = games => ({
   type: CHECK_AUTOBETTING_SWITCH_EXECUTION_FAILED,
-  game
+  games
 });
 
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
@@ -326,7 +326,7 @@ export default function reducer(state = initialState, action = {}) {
       });
     case CHECK_AUTOBETTING_SWITCH_EXECUTION_SUCCEED:
       const autobettingGames = [...state.autobettingList.asMutable()];
-      autobettingGames.push(action.game);
+      autobettingGames.push(action.games);
       return Immutable.merge(state, {
         autobettingList: Immutable(autobettingGames)
       });

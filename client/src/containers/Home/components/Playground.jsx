@@ -12,14 +12,31 @@ export class Playground extends Component {
   componentDidMount() {
     const { gamesLoadedAt, actions } = this.props;
     if (!gamesLoadedAt) {
-      actions.loadGames();
+      setTimeout(() => {
+        this.dispatchAutobetting();
+      }, 500);
+      setTimeout(
+        actions => {
+          actions.loadGames();
+        },
+        500,
+        actions
+      );
     }
   }
+
+  dispatchAutobetting = () => {
+    const { actions } = this.props;
+    console.log('checking for autobettings... from playground');
+    actions.checkAutobettingSwitch();
+  };
 
   render() {
     const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
     const allGames = this.props.playground;
+
+    const autobettingList = this.props.autobettingList[0];
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
@@ -44,7 +61,11 @@ export class Playground extends Component {
                 key={index}
                 style={colStyle}
               >
-                <Single game={game} index={index} />
+                <Single
+                  game={game}
+                  index={index}
+                  autobettingList={autobettingList}
+                />
               </MDBCol>
             );
           })}
@@ -58,7 +79,8 @@ const mapStateToProps = ({ playground }) => ({
   playground: playground.list,
   gamesLoadingInProgress: playground.gamesLoadingInProgress,
   gamesLoadingError: playground.gamesLoadingError,
-  gamesLoadedAt: playground.gamesLoadedAt
+  gamesLoadedAt: playground.gamesLoadedAt,
+  autobettingList: playground.autobettingList
 });
 
 const mapDispatchToProps = dispatch => ({

@@ -37,34 +37,15 @@ class Single extends Component {
   };
 
   componentDidMount() {
-    this.dispatchAutobetting();
-
-    const autobettingFlag = false;
-
-    setTimeout(() => {
-      const autobettingList = this.props;
-
-      const singleGame = this.props.game;
-      // console.log(singleGame.humanId);
+    const { autobettingList, game } = this.props;
+    if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i][0]['game'] === singleGame.humanId) {
-          console.log(autobettingList[i]);
-          // console.log(singleGame.humanId);
-          this.setState({
-            flipped: true,
-            switchOn: true
-          });
+        if (autobettingList[i].game === game._id) {
+          this.setState({ switchOn: true });
         }
       }
-    }, 3000);
+    }
   }
-
-  dispatchAutobetting = () => {
-    const { playgroundActions } = this.props;
-    const singleGame = this.props.game;
-    console.log('checking for autobettings...');
-    playgroundActions.checkAutobettingSwitch(singleGame);
-  };
 
   handleFlipping = () => {
     this.setState({ flipped: !this.state.flipped });
@@ -129,7 +110,18 @@ class Single extends Component {
   render() {
     console.log('render Single');
     const singleGame = this.props.game;
-    const { switchOn } = this.state;
+    let { switchOn } = this.state;
+
+    const { autobettingList, game } = this.props;
+    if (!autobettingList) {
+      console.log('shit happened with switchOn');
+    } else {
+      for (var i = 0; i < autobettingList.length; i++) {
+        if (autobettingList[i].game === game._id) {
+          switchOn = true;
+        }
+      }
+    }
 
     const index = this.props.index;
 
