@@ -8,7 +8,24 @@ console.log('AutoBetting control is here');
 
 // Initial autobetting grab
 
-initialAutobettings = async () => {
+autobettingExec = result => {
+  let size = 4;
+  const autobetsOrdered = [];
+
+  for (let i = 0; i < Math.ceil(result.length / size); i++) {
+    autobetsOrdered[i] = result.slice(i * size, i * size + size);
+  }
+
+  console.log('autobetsOrdered: ', autobetsOrdered);
+
+  autobetsOrdered.forEach(element => {
+    let shuttle = [element[0], element[1]];
+
+    // вызов сокета
+  });
+};
+
+updateAutobettings = async () => {
   try {
     let autobettings = await AutoBetting.find();
     if (autobettings.length < 1) {
@@ -40,6 +57,7 @@ initialAutobettings = async () => {
       setTimeout(
         result => {
           console.log('result: ', result);
+          autobettingExec(result);
         },
         3000,
         result
@@ -52,7 +70,7 @@ initialAutobettings = async () => {
   }
 };
 
-initialAutobettings();
+updateAutobettings();
 
 // Routes
 router.post('/', async (req, res) => {
@@ -65,6 +83,9 @@ router.post('/', async (req, res) => {
     for (var i = 0; i < userAutobettingGames.length; i++) {
       gamePool.push(userAutobettingGames[i]);
     }
+
+    updateAutobettings();
+
     res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
