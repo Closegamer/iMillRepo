@@ -148,7 +148,7 @@ export const getTimers = () => (dispatch, getState) => {
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
   console.log('checkAutobettingSwitch is here');
   return axios
-    .post('/api/autobettings/', {
+    .post('/api/autobettings', {
       user: getState().auth.user
     })
     .then(response => {

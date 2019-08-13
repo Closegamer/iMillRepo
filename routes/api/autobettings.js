@@ -9,7 +9,7 @@ console.log('AutoBetting control is here');
 // Initial autobetting grab
 
 autobettingExec = result => {
-  let size = 4;
+  let size = 2;
   const autobetsOrdered = [];
 
   for (let i = 0; i < Math.ceil(result.length / size); i++) {
@@ -21,11 +21,12 @@ autobettingExec = result => {
   autobetsOrdered.forEach(element => {
     let shuttle = [element[0], element[1]];
 
-    // вызов сокета
+    // contribute
   });
 };
 
 updateAutobettings = async () => {
+  console.log('get updateAutobettings function');
   try {
     let autobettings = await AutoBetting.find();
     if (autobettings.length < 1) {
@@ -41,22 +42,16 @@ updateAutobettings = async () => {
         let userOfAutobettingGame = await Games.findOne({ _id: record.game });
         // console.log('userOfAutobettingGame: ', userOfAutobettingGame);
         if (!!userOfAutobettingGame) {
-          let gameHumanId = userOfAutobettingGame.humanId;
-          let gameDuration = userOfAutobettingGame.duration;
-          let gameTimer = userOfAutobettingGame.timer;
-          result.push(
-            userOfAutobetting.nick,
-            gameHumanId,
-            gameDuration,
-            gameTimer
-          );
+          let game = userOfAutobettingGame;
+
+          result.push(userOfAutobetting, game);
         } else {
-          console.log('Wrong game');
+          console.log('tick-tack');
         }
       });
       setTimeout(
         result => {
-          console.log('result: ', result);
+          // console.log('result: ', result);
           autobettingExec(result);
         },
         3000,

@@ -84,6 +84,10 @@ io.on('connection', socket => {
     console.log('server: timer for ' + game.humanId + ' was synced');
     io.sockets.emit('timerSync', game);
   });
+  socket.on('autobetExe', shuttle => {
+    console.log('server: autobetExe');
+    io.sockets.emit('autobetExe', shuttle);
+  });
 });
 
 server.listen(socketPort, () =>

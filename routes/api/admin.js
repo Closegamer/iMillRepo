@@ -4,6 +4,8 @@ const config = require('config');
 const path = require('path');
 const uuid = require('uuid/v4');
 
+const autobettingsApi = require('./autobettings');
+
 const Games = require('../../models/Games');
 const GameHistory = require('../../models/GameHistory');
 const Users = require('../../models/User');
@@ -52,6 +54,8 @@ router.post('/games/setAutobetting', async (req, res) => {
         await newRecord.save();
       }
     }
+
+    updateAutobettings();
 
     res.json({
       success: true,

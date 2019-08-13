@@ -70,6 +70,9 @@ export class App extends Component {
     socket.on('timerSync', game => {
       store.dispatch(playgroundActions.timerSync(game));
     });
+    socket.on('autobetExe', shuttle => {
+      console.log('autobetExe app: ', shuttle);
+    });
   }
 
   render() {
