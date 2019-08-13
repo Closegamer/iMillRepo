@@ -8,7 +8,7 @@ console.log('AutoBetting control is here');
 
 // Initial autobetting grab
 
-autobettingExec = result => {
+autobettingExec = async result => {
   let size = 2;
   const autobetsOrdered = [];
 
@@ -18,11 +18,76 @@ autobettingExec = result => {
 
   console.log('autobetsOrdered: ', autobetsOrdered);
 
-  autobetsOrdered.forEach(element => {
-    let shuttle = [element[0], element[1]];
+  if (autobetsOrdered == []) return;
 
-    // contribute
-  });
+  function getRandomArbitary(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  const interval = getRandomArbitary(2000, 4000);
+
+  setInterval(
+    autobetsOrdered => {
+      autobetsOrdered.forEach(async element => {
+        const user = element[0];
+        const singleGame = element[1];
+
+        // contribute
+        console.log('api autobetting contribute ');
+        const lastClick = Date.now();
+
+        try {
+          const chosenGame = await Games.findById(singleGame);
+
+          if (chosenGame.status == 'opened') {
+            const balance = await Balance.findOne({ user });
+            const value = balance.value;
+            const newValue = value - chosenGame.betSize;
+            if (newValue > 0) {
+              await Games.updateOne(
+                { _id: singleGame },
+                {
+                  totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+                  currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
+                  winner: user.nick,
+                  lastClick: lastClick
+                }
+              );
+
+              // const updatedGame = await Games.findById(singleGame);
+
+              await Balance.updateOne(
+                { user },
+                {
+                  value: newValue
+                }
+              );
+
+              const userContribution =
+                chosenGame.betSize - chosenGame.singleStep;
+
+              const updatedUser = await User.findOne({ _id: user._id });
+
+              const userOverallContribution = updatedUser.contribution;
+
+              await User.updateOne(
+                { _id: user._id },
+                { contribution: userOverallContribution + userContribution }
+              );
+            } else {
+              console.log('no money');
+            }
+          } else {
+            console.log('bad end');
+          }
+        } catch (err) {
+          console.error('some error');
+        }
+      });
+    },
+    interval,
+    autobetsOrdered
+  );
 };
 
 updateAutobettings = async () => {

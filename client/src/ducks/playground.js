@@ -31,6 +31,8 @@ const GET_TIMERS_SUCCEED = `${prefix}/GET_TIMERS_SUCCEED`;
 
 const GET_TIMERS_FAILED = `${prefix}/GET_TIMERS_FAILED`;
 
+const PLAYGROUND_REFRESH = `${prefix}/PLAYGROUND_REFRESH`;
+
 // Game contribute
 
 const gameContributeStart = () => ({
@@ -123,6 +125,12 @@ const getTimersExecutionFailed = () => ({
   type: GET_TIMERS_FAILED
 });
 
+// autobetting refresh
+const playgroundRefreshExecute = game => ({
+  type: PLAYGROUND_REFRESH,
+  game
+});
+
 export const getTimers = () => (dispatch, getState) => {
   console.log('getTimers is here');
   return axios
@@ -143,6 +151,22 @@ export const getTimers = () => (dispatch, getState) => {
     .catch(error => {
       dispatch(getTimersExecutionFailed(error.message));
     });
+};
+
+export const refresh = param => (dispatch, getState) => {
+  console.log('playground refresh is here');
+
+  const autobettingList = getState().playground.autobettingList[0];
+  console.log('aaaaaaaaaaaaaaaaaaaaaaaaaaa: ', autobettingList);
+  const gameList = getState().playground.list;
+
+  autobettingList.forEach(element => {
+    for (var i = 0; i < gameList.length; i++) {
+      if (element.game === gameList[i]._id) {
+        dispatch(playgroundRefreshExecute(gameList[i]));
+      }
+    }
+  });
 };
 
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
@@ -369,6 +393,20 @@ export default function reducer(state = initialState, action = {}) {
             return {
               ...game,
               timer: 0
+            };
+          } else {
+            return game;
+          }
+        })
+      });
+    case PLAYGROUND_REFRESH:
+      return Immutable.merge(state, {
+        list: Immutable.flatMap(state.list, game => {
+          if (game.humanId === action.game.humanId) {
+            return {
+              ...game,
+              currentPrice: action.game.currentPrice,
+              winner: action.game.winner
             };
           } else {
             return game;

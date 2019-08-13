@@ -88,6 +88,10 @@ io.on('connection', socket => {
     console.log('server: autobetExe');
     io.sockets.emit('autobetExe', shuttle);
   });
+  socket.on('playgroundRefresh', game => {
+    console.log('playground refreshed');
+    io.sockets.emit('playgroundRefresh', game);
+  });
 });
 
 server.listen(socketPort, () =>

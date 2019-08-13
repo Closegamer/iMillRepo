@@ -73,6 +73,9 @@ export class App extends Component {
     socket.on('autobetExe', shuttle => {
       console.log('autobetExe app: ', shuttle);
     });
+    socket.on('playgroundRefresh', game => {
+      store.dispatch(playgroundActions.refresh(game));
+    });
   }
 
   render() {

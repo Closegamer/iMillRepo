@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as playgroundActions from '../../../ducks/playground';
+import socketIOClient from 'socket.io-client';
 import Single from './Single';
 import '../styles.css';
 
@@ -55,6 +56,11 @@ export class Playground extends Component {
       minHeight: 550,
       marginBottom: 25
     };
+
+    setInterval(() => {
+      const socket = socketIOClient('localhost:4001');
+      socket.emit('playgroundRefresh', null);
+    }, 15000);
 
     return (
       <MDBContainer className='playground-cont' fluid>
