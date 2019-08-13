@@ -126,9 +126,9 @@ const getTimersExecutionFailed = () => ({
 });
 
 // autobetting refresh
-const playgroundRefreshExecute = game => ({
+const playgroundRefreshExecute = games => ({
   type: PLAYGROUND_REFRESH,
-  game
+  games
 });
 
 export const getTimers = () => (dispatch, getState) => {
@@ -153,20 +153,25 @@ export const getTimers = () => (dispatch, getState) => {
     });
 };
 
-export const refresh = param => (dispatch, getState) => {
+export const refresh = game => (dispatch, getState) => {
   console.log('playground refresh is here');
 
   const autobettingList = getState().playground.autobettingList[0];
   console.log('aaaaaaaaaaaaaaaaaaaaaaaaaaa: ', autobettingList);
-  const gameList = getState().playground.list;
+  if (autobettingList.length > 0) {
+    return axios
+      .post('/api/autobettings/refresh-game', {
+        autobettingList
+      })
+      .then(response => {
+        dispatch(playgroundRefreshExecute(response.data.games));
 
-  autobettingList.forEach(element => {
-    for (var i = 0; i < gameList.length; i++) {
-      if (element.game === gameList[i]._id) {
-        dispatch(playgroundRefreshExecute(gameList[i]));
-      }
-    }
-  });
+        return response.data;
+      })
+      .catch(error => {
+        console.log('error: ', error);
+      });
+  }
 };
 
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
@@ -400,18 +405,20 @@ export default function reducer(state = initialState, action = {}) {
         })
       });
     case PLAYGROUND_REFRESH:
-      return Immutable.merge(state, {
-        list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
-            return {
-              ...game,
-              currentPrice: action.game.currentPrice,
-              winner: action.game.winner
-            };
-          } else {
-            return game;
-          }
-        })
+      action.games.forEach(actgame => {
+        return Immutable.merge(state, {
+          list: Immutable.flatMap(state.list, game => {
+            if (game.humanId === actgame.humanId) {
+              return {
+                ...game,
+                currentPrice: actgame.currentPrice,
+                winner: actgame.winner
+              };
+            } else {
+              return game;
+            }
+          })
+        });
       });
     default:
       return state;

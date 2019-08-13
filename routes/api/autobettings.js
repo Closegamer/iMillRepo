@@ -23,71 +23,61 @@ autobettingExec = async result => {
   function getRandomArbitary(min, max) {
     return Math.random() * (max - min) + min;
   }
+  autobetsOrdered => {
+    autobetsOrdered.forEach(async element => {
+      const user = element[0];
+      const singleGame = element[1];
 
-  const interval = getRandomArbitary(2000, 4000);
+      // contribute
+      console.log('api autobetting contribute ');
+      const lastClick = Date.now();
 
-  setInterval(
-    autobetsOrdered => {
-      autobetsOrdered.forEach(async element => {
-        const user = element[0];
-        const singleGame = element[1];
+      try {
+        const chosenGame = await Games.findById(singleGame);
 
-        // contribute
-        console.log('api autobetting contribute ');
-        const lastClick = Date.now();
+        if (chosenGame.status == 'opened') {
+          const balance = await Balance.findOne({ user });
+          const value = balance.value;
+          const newValue = value - chosenGame.betSize;
+          if (newValue > 0) {
+            await Games.updateOne(
+              { _id: singleGame },
+              {
+                totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+                currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
+                winner: user.nick,
+                lastClick: lastClick
+              }
+            );
 
-        try {
-          const chosenGame = await Games.findById(singleGame);
+            // const updatedGame = await Games.findById(singleGame);
 
-          if (chosenGame.status == 'opened') {
-            const balance = await Balance.findOne({ user });
-            const value = balance.value;
-            const newValue = value - chosenGame.betSize;
-            if (newValue > 0) {
-              await Games.updateOne(
-                { _id: singleGame },
-                {
-                  totalIncome: chosenGame.totalIncome + chosenGame.betSize,
-                  currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
-                  winner: user.nick,
-                  lastClick: lastClick
-                }
-              );
+            await Balance.updateOne(
+              { user },
+              {
+                value: newValue
+              }
+            );
 
-              // const updatedGame = await Games.findById(singleGame);
+            const userContribution = chosenGame.betSize - chosenGame.singleStep;
+            const updatedUser = await User.findOne({ _id: user._id });
+            const userOverallContribution = updatedUser.contribution;
 
-              await Balance.updateOne(
-                { user },
-                {
-                  value: newValue
-                }
-              );
-
-              const userContribution =
-                chosenGame.betSize - chosenGame.singleStep;
-
-              const updatedUser = await User.findOne({ _id: user._id });
-
-              const userOverallContribution = updatedUser.contribution;
-
-              await User.updateOne(
-                { _id: user._id },
-                { contribution: userOverallContribution + userContribution }
-              );
-            } else {
-              console.log('no money');
-            }
+            await User.updateOne(
+              { _id: user._id },
+              { contribution: userOverallContribution + userContribution }
+            );
           } else {
-            console.log('bad end');
+            console.log('no money');
           }
-        } catch (err) {
-          console.error('some error');
+        } else {
+          console.log('bad end');
         }
-      });
-    },
-    interval,
-    autobetsOrdered
-  );
+      } catch (err) {
+        console.error('some error');
+      }
+    });
+  };
 };
 
 updateAutobettings = async () => {
@@ -114,14 +104,20 @@ updateAutobettings = async () => {
           console.log('tick-tack');
         }
       });
-      setTimeout(
-        result => {
-          // console.log('result: ', result);
-          autobettingExec(result);
-        },
-        3000,
-        result
-      );
+      if (result.length > 0) {
+        clearInterval(intervalAutobet);
+        const intervalAutobet = setTInterval(
+          result => {
+            // console.log('result: ', result);
+            autobettingExec(result);
+          },
+          10000,
+          result
+        );
+      } else {
+        clearInterval(intervalAutobet);
+        console.log('no autobetting games');
+      }
     }
 
     // console.log('initialAutobettings: ' + autobettings);
@@ -168,6 +164,31 @@ router.post('/get-timers', async (req, res) => {
     }
     // console.log('timers', timers);
     res.json({ success: true, timers: timers });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+router.post('/refresh-game', async (req, res) => {
+  try {
+    const autobettingList = req.body.autobettingList;
+    const gameList = await Games.find({ status: 'opened' });
+    let gamePool = [];
+
+    autobettingList.forEach(element => {
+      for (var i = 0; i < gameList.length; i++) {
+        if (element.game === gameList[i].id) {
+          gamePool.push(gameList[i]);
+        }
+      }
+    });
+
+    console.log('autobettingListttttttttttttttttt: ', autobettingList);
+    console.log('gameeeeListttt: ', gameList);
+    console.log('gameeeePooooool: ', gamePool);
+
+    res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');
