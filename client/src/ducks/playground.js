@@ -131,18 +131,18 @@ const playgroundRefreshExecute = game => ({
   game
 });
 
-export const refresh = game => (dispatch, getState) => {
+export const refresh = games => (dispatch, getState) => {
   console.log('playground refresh is here');
 
   // const autobettingList = getState().playground.autobettingList[0];
-  if (game) {
+  if (games) {
     return axios
       .post('/api/autobettings/refresh-game/', {
-        game
+        games
       })
       .then(response => {
-        dispatch(playgroundRefreshExecute(response.data.game));
-        console.log('refreshed games: ', response.data.game);
+        dispatch(playgroundRefreshExecute(response.data.games));
+        console.log('refreshed games: ', response.data.games);
         return response.data;
       })
       .catch(error => {
@@ -404,18 +404,20 @@ export default function reducer(state = initialState, action = {}) {
         })
       });
     case PLAYGROUND_REFRESH:
-      return Immutable.merge(state, {
-        list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
-            return {
-              ...game,
-              currentPrice: action.game.currentPrice,
-              winner: action.game.winner
-            };
-          } else {
-            return game;
-          }
-        })
+      action.games.forEach(actgame => {
+        return Immutable.merge(state, {
+          list: Immutable.flatMap(state.list, game => {
+            if (game.humanId === actgame.humanId) {
+              return {
+                ...game,
+                currentPrice: actgame.currentPrice,
+                winner: actgame.winner
+              };
+            } else {
+              return game;
+            }
+          })
+        });
       });
     default:
       return state;

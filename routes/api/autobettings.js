@@ -94,6 +94,8 @@ autobettingExec = async () => {
             }
           });
 
+          // дернуть сокет отсюда
+
           return autobetsOrdered;
         }
       } else {

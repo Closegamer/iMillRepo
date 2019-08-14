@@ -15,7 +15,7 @@ const cron = require('node-cron');
 const autobettings = require('./routes/api/autobettings');
 
 // Cron
-cron.schedule('15 * * * * *', async () => {
+cron.schedule('* * * * *', async () => {
   console.log('cron gets autobettingExec');
 
   autobettingExec();
@@ -93,9 +93,9 @@ io.on('connection', socket => {
     console.log('server: timer for ' + game.humanId + ' was synced');
     io.sockets.emit('timerSync', game);
   });
-  socket.on('playgroundRefresh', game => {
-    console.log('server: ' + game.humanId + ' was refreshed');
-    io.sockets.emit('playgroundRefresh', game);
+  socket.on('playgroundRefresh', games => {
+    console.log('server: games ' + games + ' to be refreshed');
+    io.sockets.emit('playgroundRefresh', games);
   });
 });
 
