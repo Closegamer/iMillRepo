@@ -81,7 +81,8 @@ class Single extends Component {
   handleSwitchChange = () => {
     const singleGame = this.props.game;
     const { switchOn } = this.state;
-    this.contribute(singleGame);
+
+    // this.contribute(singleGame);
 
     this.setState(
       {
