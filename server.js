@@ -9,16 +9,25 @@ const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
 
+const socketIOClient = require('socket.io-client');
+
 const cron = require('node-cron');
 
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
 
 // Cron
-cron.schedule('* * * * *', async () => {
+cron.schedule('*/10 * * * * *', () => {
   console.log('cron gets autobettingExec');
 
   autobettingExec();
+
+  // if (result.length > 0) {
+  //   result.forEach(element => {
+  //     games.push(element[1]);
+  //   });
+  //   io.sockets.emit('playgroundRefresh', games);
+  // }
 });
 
 // Connect Database
@@ -94,7 +103,7 @@ io.on('connection', socket => {
     io.sockets.emit('timerSync', game);
   });
   socket.on('playgroundRefresh', games => {
-    console.log('server: games ' + games + ' to be refreshed');
+    console.log('server: ' + games.length + ' games to be refreshed');
     io.sockets.emit('playgroundRefresh', games);
   });
 });

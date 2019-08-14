@@ -126,9 +126,9 @@ const getTimersExecutionFailed = () => ({
 });
 
 // autobetting refresh
-const playgroundRefreshExecute = game => ({
+const playgroundRefreshExecute = games => ({
   type: PLAYGROUND_REFRESH,
-  game
+  games
 });
 
 export const refresh = games => (dispatch, getState) => {
@@ -142,7 +142,6 @@ export const refresh = games => (dispatch, getState) => {
       })
       .then(response => {
         dispatch(playgroundRefreshExecute(response.data.games));
-        console.log('refreshed games: ', response.data.games);
         return response.data;
       })
       .catch(error => {
@@ -404,22 +403,32 @@ export default function reducer(state = initialState, action = {}) {
         })
       });
     case PLAYGROUND_REFRESH:
-      action.games.forEach(actgame => {
-        return Immutable.merge(state, {
-          list: Immutable.flatMap(state.list, game => {
-            if (game.humanId === actgame.humanId) {
-              return {
-                ...game,
-                currentPrice: actgame.currentPrice,
-                winner: actgame.winner
-              };
-            } else {
-              return game;
-            }
-          })
-        });
+      const allGames = [...state.list.asMutable()];
+      allGames.push(action.games);
+      return Immutable.merge(state, {
+        list: Immutable(allGames)
       });
+
     default:
       return state;
   }
 }
+
+// case PLAYGROUND_REFRESH:
+//       const allGames = [...state.list.asMutable()];
+//       action.games.forEach(actgame => {
+//         for (var i = 0; i < allGames; i++) {
+//           if (allGames[i].humanId === actgame.humanId) {
+//             // refreshedGames.push(actgame);
+//             return Immutable.merge(state, {
+//               list: Immutable.flatMap(state.list, game => {
+//                 return {
+//                   ...game,
+//                   currentPrice: actgame.currentPrice,
+//                   winner: actgame.winner
+//                 };
+//               })
+//             });
+//           }
+//         }
+//       });
