@@ -157,7 +157,6 @@ export const refresh = game => (dispatch, getState) => {
   console.log('playground refresh is here');
 
   const autobettingList = getState().playground.autobettingList[0];
-  console.log('aaaaaaaaaaaaaaaaaaaaaaaaaaa: ', autobettingList);
   if (autobettingList.length > 0) {
     return axios
       .post('/api/autobettings/refresh-game', {
@@ -165,7 +164,7 @@ export const refresh = game => (dispatch, getState) => {
       })
       .then(response => {
         dispatch(playgroundRefreshExecute(response.data.games));
-
+        console.log('refreshed games: ', response.data.games);
         return response.data;
       })
       .catch(error => {

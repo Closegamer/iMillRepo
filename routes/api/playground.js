@@ -63,13 +63,10 @@ router.post('/contribute', async (req, res) => {
         );
 
         const userContribution = chosenGame.betSize - chosenGame.singleStep;
-        console.log('userContribution: ', userContribution);
 
         const updatedUser = await User.findOne({ _id: user._id });
-        console.log('userOverallContribution: ', updatedUser);
 
         const userOverallContribution = updatedUser.contribution;
-        console.log('userOverallContribution: ', userOverallContribution);
 
         await User.updateOne(
           { _id: user._id },

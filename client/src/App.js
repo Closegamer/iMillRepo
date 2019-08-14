@@ -26,15 +26,6 @@ export class App extends Component {
     };
   }
 
-  // send = () => {
-  //   const socket = socketIOClient(this.state.endpoint);
-  //   socket.emit('change color', this.state.color);
-  // };
-
-  // setColor = color => {
-  //   this.setState({ color });
-  // };
-
   setAlert = msg => {
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('alert', msg);

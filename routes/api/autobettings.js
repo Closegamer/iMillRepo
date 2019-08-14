@@ -16,13 +16,14 @@ autobettingExec = async result => {
     autobetsOrdered[i] = result.slice(i * size, i * size + size);
   }
 
-  console.log('autobetsOrdered: ', autobetsOrdered);
+  // console.log('autobetsOrdered: ', autobetsOrdered);
 
   if (autobetsOrdered == []) return;
 
   function getRandomArbitary(min, max) {
     return Math.random() * (max - min) + min;
   }
+
   autobetsOrdered => {
     autobetsOrdered.forEach(async element => {
       const user = element[0];
@@ -50,7 +51,7 @@ autobettingExec = async result => {
               }
             );
 
-            // const updatedGame = await Games.findById(singleGame);
+            const updatedGame = await Games.findById(singleGame);
 
             await Balance.updateOne(
               { user },
@@ -84,12 +85,7 @@ updateAutobettings = async () => {
   console.log('get updateAutobettings function');
   try {
     let autobettings = await AutoBetting.find();
-    if (autobettings.length < 1) {
-      return res.status(400).json({
-        success: false,
-        error: 'No autobettings in collection'
-      });
-    } else {
+    if (autobettings.length > 0) {
       let result = [];
 
       autobettings.forEach(async record => {
@@ -104,9 +100,11 @@ updateAutobettings = async () => {
           console.log('tick-tack');
         }
       });
+
+      const intervalAutobet = null;
+
       if (result.length > 0) {
-        clearInterval(intervalAutobet);
-        const intervalAutobet = setTInterval(
+        intervalAutobet = setTInterval(
           result => {
             // console.log('result: ', result);
             autobettingExec(result);
@@ -183,10 +181,6 @@ router.post('/refresh-game', async (req, res) => {
         }
       }
     });
-
-    console.log('autobettingListttttttttttttttttt: ', autobettingList);
-    console.log('gameeeeListttt: ', gameList);
-    console.log('gameeeePooooool: ', gamePool);
 
     res.json({ success: true, games: gamePool });
   } catch (err) {
