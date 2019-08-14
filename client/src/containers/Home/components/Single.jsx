@@ -112,17 +112,7 @@ class Single extends Component {
     const singleGame = this.props.game;
     let { switchOn } = this.state;
 
-    const { autobettingList, game } = this.props;
-    // if (!autobettingList) {
-    //   console.log('shit happened with switchOn');
-    // } else {
-    //   for (var i = 0; i < autobettingList.length; i++) {
-    //     if (autobettingList[i].game === game._id) {
-    //       console.log('fhujvhweiuuwen');
-    //       switchOn = true;
-    //     }
-    //   }
-    // }
+    // const { autobettingList, game } = this.props;
 
     const index = this.props.index;
 

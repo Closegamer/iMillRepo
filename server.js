@@ -9,8 +9,17 @@ const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
 
+var cron = require('node-cron');
+
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
+
+// Cron
+
+cron.schedule('* * * * *', () => {
+  autobettingExec();
+  console.log('cron works');
+});
 
 // Connect Database
 connectDB();
