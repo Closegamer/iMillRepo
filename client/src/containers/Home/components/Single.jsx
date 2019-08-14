@@ -57,18 +57,9 @@ class Single extends Component {
     playgroundActions.gameContribution(singleGame._id);
 
     this.setState({ timer: 0 });
-    // this.cardUpdateSocket(singleGame);
-    // setTimeout(
-    //   singleGame => {
-    //   },
-    //   1000,
-    //   singleGame
-    // );
   };
 
   cardUpdateSocket = singleGame => {
-    // const { playgroundActions } = this.props;
-    // playgroundActions.gameCardUpdate(singleGame._id);
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
     socket.emit('timerSync', singleGame);
@@ -81,9 +72,7 @@ class Single extends Component {
   handleSwitchChange = () => {
     const singleGame = this.props.game;
     const { switchOn } = this.state;
-
-    // this.contribute(singleGame);
-
+    console.log('current position: ', switchOn);
     this.setState(
       {
         switchOn: !switchOn
@@ -94,7 +83,7 @@ class Single extends Component {
 
   handleChange = (singleGame, position) => {
     let switchPositionOn = false;
-
+    console.log('position: ', position);
     if (position) {
       switchPositionOn = true;
     }
@@ -124,15 +113,16 @@ class Single extends Component {
     let { switchOn } = this.state;
 
     const { autobettingList, game } = this.props;
-    if (!autobettingList) {
-      console.log('shit happened with switchOn');
-    } else {
-      for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i].game === game._id) {
-          switchOn = true;
-        }
-      }
-    }
+    // if (!autobettingList) {
+    //   console.log('shit happened with switchOn');
+    // } else {
+    //   for (var i = 0; i < autobettingList.length; i++) {
+    //     if (autobettingList[i].game === game._id) {
+    //       console.log('fhujvhweiuuwen');
+    //       switchOn = true;
+    //     }
+    //   }
+    // }
 
     const index = this.props.index;
 
@@ -248,13 +238,25 @@ class Single extends Component {
                 renderer={timerRenderer}
               />
               <div className='text-right'>
-                <MDBSwitch
-                  checked={switchOn}
-                  getValue={this.handleSwitchChange}
-                  labelLeft={'Автомат'}
-                  labelRight={''}
-                  className='switchAutobetting'
-                />
+                {singleGame.autoBetting === 'Да' && (
+                  <MDBSwitch
+                    checked={switchOn}
+                    getValue={this.handleSwitchChange}
+                    // onClick={() => this.setState({ switchOn: !switchOn })}
+                    labelLeft={'Автомат'}
+                    labelRight={''}
+                    className='switchAutobetting'
+                  />
+                )}
+                {singleGame.autoBetting === 'Нет' && (
+                  <MDBSwitch
+                    disabled
+                    checked={false}
+                    labelLeft={'Автомат недоступен'}
+                    labelRight={''}
+                    className='switchAutobetting'
+                  />
+                )}
               </div>
               <MDBBtn
                 color='success'
