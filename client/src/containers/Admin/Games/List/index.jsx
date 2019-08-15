@@ -41,9 +41,9 @@ export class List extends Component {
     socket.emit('gameDemolition', humanId);
   };
 
-  reactorSwitch = (humanId, reactorSwitch) => {
+  reactorSwitch = (game, reactorSwitch) => {
     const { actions } = this.props;
-    actions.gameReactorSwitch(humanId, reactorSwitch);
+    actions.gameReactorSwitch(game, reactorSwitch);
   };
 
   render() {
@@ -109,30 +109,30 @@ export class List extends Component {
                       <td>hserh</td>
                       <td>{game.winner}</td>
                       <td>
-                        {game.reactor === 'on' && game.status !== 'closed' && (
-                          <MDBBtn
-                            color='success'
-                            rounded
-                            size='sm'
-                            onClick={e =>
-                              this.reactorSwitch(game.humanId, 'off')
-                            }
-                          >
-                            стоп
-                          </MDBBtn>
-                        )}
-                        {game.reactor === 'off' && game.status !== 'closed' && (
-                          <MDBBtn
-                            color='danger'
-                            rounded
-                            size='sm'
-                            onClick={e =>
-                              this.reactorSwitch(game.humanId, 'on')
-                            }
-                          >
-                            пуск
-                          </MDBBtn>
-                        )}
+                        {game.reactor === 'on' &&
+                          game.status !== 'closed' &&
+                          game.autoBetting === 'Да' && (
+                            <MDBBtn
+                              color='success'
+                              rounded
+                              size='sm'
+                              onClick={e => this.reactorSwitch(game, 'off')}
+                            >
+                              стоп
+                            </MDBBtn>
+                          )}
+                        {game.reactor === 'off' &&
+                          game.status !== 'closed' &&
+                          game.autoBetting === 'Да' && (
+                            <MDBBtn
+                              color='danger'
+                              rounded
+                              size='sm'
+                              onClick={e => this.reactorSwitch(game, 'on')}
+                            >
+                              пуск
+                            </MDBBtn>
+                          )}
                         {!game.reactor && (
                           <MDBAlert color='warning'>Problems!</MDBAlert>
                         )}

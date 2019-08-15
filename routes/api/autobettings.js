@@ -48,6 +48,14 @@ autobettingExec = async () => {
 
             gamesToRefresh.push(singleGame);
 
+            if (user == singleGame.winnerId) {
+              console.log(
+                'same winnerrrrrrrrrrrrrrrrrr: ',
+                singleGame.winnerId
+              );
+              // return;
+            }
+
             // contribute
             console.log('api autobetting contribute by autoexec ');
             const lastClick = Date.now();
@@ -71,8 +79,6 @@ autobettingExec = async () => {
                     }
                   );
 
-                  // const updatedGame = await Games.findById(singleGame);
-
                   await Balance.updateOne(
                     { user },
                     {
@@ -93,7 +99,7 @@ autobettingExec = async () => {
                   console.log('no money');
                 }
               } else {
-                console.log('bad end');
+                console.log('autobetting contribute by autoexec tick-tack');
               }
             } catch (err) {
               console.error('some error');
@@ -103,7 +109,6 @@ autobettingExec = async () => {
           // дернуть сокет отсюда
           const socket = socketIOClient('http://localhost:4001');
           socket.emit('playgroundRefresh', gamesToRefresh);
-          console.log(gamesToRefresh);
           return;
         }
       } else {
@@ -194,7 +199,6 @@ router.post('/refresh-game', async (req, res) => {
         }
       }
     });
-    console.log('gamesToChange: ', gamesToChange);
     res.json({ success: true, games: gamesToChange });
   } catch (err) {
     console.error(err.message);

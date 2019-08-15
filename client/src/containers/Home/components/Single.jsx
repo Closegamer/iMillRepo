@@ -36,7 +36,7 @@ class Single extends Component {
     switchOn: false
   };
 
-  componentDidMount() {
+  componentDidMount(getState) {
     const { autobettingList, game } = this.props;
     if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
@@ -112,7 +112,7 @@ class Single extends Component {
     const singleGame = this.props.game;
     let { switchOn } = this.state;
 
-    // const { autobettingList, game } = this.props;
+    const currentUser = 'SuperAdmin';
 
     const index = this.props.index;
 
@@ -248,12 +248,15 @@ class Single extends Component {
                   />
                 )}
               </div>
-              <MDBBtn
-                color='success'
-                onClick={e => this.contribute(singleGame)}
-              >
-                Поднять цену
-              </MDBBtn>
+
+              {singleGame.status !== 'closed' && (
+                <MDBBtn
+                  color='success'
+                  onClick={e => this.contribute(singleGame)}
+                >
+                  Поднять цену
+                </MDBBtn>
+              )}
             </React.Fragment>
           )}
           {singleGame.status === 'holded' && (
@@ -263,7 +266,15 @@ class Single extends Component {
             <MDBAlert color='dark'>ОСТАНОВЛЕНО</MDBAlert>
           )}
           {singleGame.status === 'closed' && (
-            <MDBAlert color='danger'>ПРОДАНО!</MDBAlert>
+            <MDBAlert color='danger'>АУКЦИОН ОКОНЧЕН</MDBAlert>
+          )}
+          {singleGame.status === 'closed' && singleGame.winner === currentUser && (
+            <MDBBtn
+              color='success'
+              // onClick={e => this.contribute(singleGame)}
+            >
+              Купить за {singleGame.currentPrice} руб.
+            </MDBBtn>
           )}
         </MDBCard>
         <MDBCard className='face back'>

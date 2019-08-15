@@ -48,12 +48,14 @@ router.post(
       }
 
       let role = 'gamer';
+      let stuff = 'no';
 
       user = new User({
         nick,
         email,
         password,
-        role
+        role,
+        stuff
       });
 
       const balance = new Balance({
