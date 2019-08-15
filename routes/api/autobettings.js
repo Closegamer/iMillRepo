@@ -20,7 +20,16 @@ autobettingExec = async () => {
       let userOfAutobetting = await User.findOne({ _id: record.user });
       let userOfAutobettingGame = await Games.findOne({ _id: record.game });
       if (!!userOfAutobettingGame) {
-        result.push(userOfAutobetting, userOfAutobettingGame);
+        if (userOfAutobetting.id !== userOfAutobettingGame.winnerId) {
+          result.push(userOfAutobetting, userOfAutobettingGame);
+        } else {
+          console.log(
+            'same winner ==================================> ' +
+              userOfAutobetting.nick +
+              ' - ' +
+              userOfAutobettingGame.winnerId
+          );
+        }
       }
     });
   }
@@ -28,7 +37,7 @@ autobettingExec = async () => {
   setTimeout(
     result => {
       if (result.length > 0) {
-        console.log('autoexec has result');
+        console.log('autoexec has result: ', result);
 
         // Переформирование массива с результатами
 
@@ -45,14 +54,8 @@ autobettingExec = async () => {
           autobetsOrdered.forEach(async element => {
             const user = element[0];
             const singleGame = element[1];
-            console.log('user._id : ', user._id);
-            console.log('singleGame.winnerId: ', singleGame.winnerId);
 
-            if (user._id !== singleGame.winnerId) {
-              gamesToRefresh.push(singleGame);
-            }
-
-            console.log('gamesToRefresh: ', gamesToRefresh);
+            gamesToRefresh.push(singleGame);
             // contribute
             console.log('api autobetting contribute by autoexec ');
             const lastClick = Date.now();
@@ -91,7 +94,9 @@ autobettingExec = async () => {
 
                   await User.updateOne(
                     { _id: user._id },
-                    { contribution: userOverallContribution + userContribution }
+                    {
+                      contribution: userOverallContribution + userContribution
+                    }
                   );
                 } else {
                   console.log('no money');

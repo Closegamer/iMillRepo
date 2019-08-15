@@ -65,6 +65,7 @@ export class App extends Component {
       store.dispatch(playgroundActions.gameCardUpdate(game));
     });
     socket.on('adminGameOverNotice', game => {
+      store.dispatch(gameActions.gameOver(game));
       store.dispatch(gameActions.adminGameOverNotice(game));
     });
     socket.on('timerSync', game => {

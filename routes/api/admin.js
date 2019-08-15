@@ -417,6 +417,38 @@ router.get('/games/list', async (req, res) => {
   }
 });
 
+// @route    GET api/admin/games/gamover
+// @desc     autobetting collection clear for ended game
+// @access   Public
+router.get('/games/gamover', async (req, res) => {
+  console.log('api admin gameover');
+  const gameOvered = req.body.game;
+
+  try {
+    let autobettings = await AutoBetting.find({
+      game: game.id
+    });
+
+    if (autobettings.length < 1) {
+      return res.status(400).json({
+        success: false,
+        error: 'No games in autobetting collection'
+      });
+    }
+
+    autobettings.forEach(async singleGame => {
+      await AutoBetting.findOneAndDelete({
+        game: singleGame.id
+      });
+    });
+
+    res.json({ success: true, games: games });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
 // @route    GET api/admin/users/list
 // @desc     Users list
 // @access   Public

@@ -19,15 +19,7 @@ const autobettings = require('./routes/api/autobettings');
 // Cron
 cron.schedule('*/10 * * * * *', () => {
   console.log('cron gets autobettingExec');
-
   autobettingExec();
-
-  // if (result.length > 0) {
-  //   result.forEach(element => {
-  //     games.push(element[1]);
-  //   });
-  //   io.sockets.emit('playgroundRefresh', games);
-  // }
 });
 
 // Connect Database

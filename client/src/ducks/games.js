@@ -156,6 +156,20 @@ const setAutobettingFailed = (game, position) => ({
   position
 });
 
+export const gameOver = game => () => {
+  return axios
+    .post('/api/admin/games/gameover', {
+      game
+    })
+    .then(response => {
+      console.log('gameover secceeded');
+      return response.data;
+    })
+    .catch(error => {
+      console.log('gameover failed: ', error);
+    });
+};
+
 export const setAutobetting = (game, position) => (dispatch, getState) => {
   console.log('setAutobetting is here');
   return axios
