@@ -404,7 +404,19 @@ export default function reducer(state = initialState, action = {}) {
       });
     case PLAYGROUND_REFRESH:
       const allGames = [...state.list.asMutable()];
-      allGames.push(action.games);
+      const actGames = action.games;
+
+      const actGamesIds = actGames.map(g => g.humanId);
+
+      allGames.forEach((game, index) => {
+        if (actGamesIds.includes(game.humanId)) {
+          const refreshedGameIndex = actGames.findIndex(
+            g => g.humanId === game.humanId
+          );
+          const refreshedGame = actGames[refreshedGameIndex];
+          allGames[index] = refreshedGame;
+        }
+      });
       return Immutable.merge(state, {
         list: Immutable(allGames)
       });
@@ -413,22 +425,3 @@ export default function reducer(state = initialState, action = {}) {
       return state;
   }
 }
-
-// case PLAYGROUND_REFRESH:
-//       const allGames = [...state.list.asMutable()];
-//       action.games.forEach(actgame => {
-//         for (var i = 0; i < allGames; i++) {
-//           if (allGames[i].humanId === actgame.humanId) {
-//             // refreshedGames.push(actgame);
-//             return Immutable.merge(state, {
-//               list: Immutable.flatMap(state.list, game => {
-//                 return {
-//                   ...game,
-//                   currentPrice: actgame.currentPrice,
-//                   winner: actgame.winner
-//                 };
-//               })
-//             });
-//           }
-//         }
-//       });

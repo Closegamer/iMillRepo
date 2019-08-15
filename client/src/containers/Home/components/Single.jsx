@@ -69,11 +69,6 @@ class Single extends Component {
     console.log('item is in cart: ', values);
   };
 
-  refreshByHand = game => {
-    const socket = socketIOClient(this.state.endpoint);
-    socket.emit('playgroundRefresh', game);
-  };
-
   handleSwitchChange = () => {
     const singleGame = this.props.game;
     const { switchOn } = this.state;
@@ -178,9 +173,6 @@ class Single extends Component {
             />
           </MDBCardUp>
           <MDBCardBody>
-            <MDBBtn onClick={e => this.refreshByHand(singleGame)}>
-              Обновить
-            </MDBBtn>
             <h4 className='font-weight-bold mb-3'>{singleGame.caption}</h4>
             <p className='font-weight-bold blue-text'>
               №: {singleGame.humanId}

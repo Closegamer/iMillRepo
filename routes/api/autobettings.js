@@ -190,7 +190,7 @@ router.post('/refresh-game', async (req, res) => {
     gameList.forEach(element => {
       for (var i = 0; i < games.length; i++) {
         if (element.humanId === games[i].humanId) {
-          gamesToChange = element;
+          gamesToChange.push(element);
         }
       }
     });
