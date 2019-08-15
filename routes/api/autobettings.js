@@ -45,17 +45,14 @@ autobettingExec = async () => {
           autobetsOrdered.forEach(async element => {
             const user = element[0];
             const singleGame = element[1];
+            console.log('user._id : ', user._id);
+            console.log('singleGame.winnerId: ', singleGame.winnerId);
 
-            gamesToRefresh.push(singleGame);
-
-            if (user == singleGame.winnerId) {
-              console.log(
-                'same winnerrrrrrrrrrrrrrrrrr: ',
-                singleGame.winnerId
-              );
-              // return;
+            if (user._id !== singleGame.winnerId) {
+              gamesToRefresh.push(singleGame);
             }
 
+            console.log('gamesToRefresh: ', gamesToRefresh);
             // contribute
             console.log('api autobetting contribute by autoexec ');
             const lastClick = Date.now();
@@ -75,6 +72,7 @@ autobettingExec = async () => {
                       currentPrice:
                         chosenGame.currentPrice + chosenGame.singleStep,
                       winner: user.nick,
+                      winnerId: user.id,
                       lastClick: lastClick
                     }
                   );
