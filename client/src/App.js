@@ -22,7 +22,7 @@ export class App extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: 'localhost:4001'
+      endpoint: '5.253.61.226:4001'
     };
   }
 

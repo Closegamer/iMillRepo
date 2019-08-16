@@ -103,7 +103,7 @@ autobettingExec = async () => {
           });
 
           // дернуть сокет отсюда
-          const socket = socketIOClient('http://localhost:4001');
+          const socket = socketIOClient('http://5.253.61.226:4001');
           socket.emit('playgroundRefresh', gamesToRefresh);
           return;
         }

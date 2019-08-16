@@ -8,13 +8,13 @@ import socketIOClient from 'socket.io-client';
 import '../../styles.css';
 import store from '../../../../store';
 
-const uploadDir = 'http://localhost:5000/upload/';
+const uploadDir = 'http://5.253.61.226/upload/';
 
 export class List extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: 'localhost:4001'
+      endpoint: '5.253.61.226:4001'
     };
   }
   static propTypes = {};

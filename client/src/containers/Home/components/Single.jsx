@@ -32,7 +32,7 @@ class Single extends Component {
 
   state = {
     flipped: false,
-    endpoint: 'localhost:4001',
+    endpoint: '5.253.61.226:4001',
     switchOn: false
   };
 
@@ -116,7 +116,7 @@ class Single extends Component {
 
     const index = this.props.index;
 
-    const uploadDir = 'http://localhost:5000/upload/';
+    const uploadDir = 'http://5.253.61.226:5000/upload/';
 
     const colStyle = {
       height: 530,
