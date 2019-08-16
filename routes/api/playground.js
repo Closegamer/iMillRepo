@@ -31,7 +31,6 @@ router.get('/', async (req, res) => {
 
 router.post('/contribute', async (req, res) => {
   console.log('api playground contribute ');
-  const targetGame = req.body;
   const { singleGame, user } = req.body;
   const lastClick = Date.now();
 

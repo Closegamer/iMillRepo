@@ -22,13 +22,6 @@ autobettingExec = async () => {
       if (!!userOfAutobettingGame) {
         if (userOfAutobetting.id !== userOfAutobettingGame.winnerId) {
           result.push(userOfAutobetting, userOfAutobettingGame);
-        } else {
-          console.log(
-            'same winner ==================================> ' +
-              userOfAutobetting.nick +
-              ' - ' +
-              userOfAutobettingGame.winnerId
-          );
         }
       }
     });
@@ -37,7 +30,7 @@ autobettingExec = async () => {
   setTimeout(
     result => {
       if (result.length > 0) {
-        console.log('autoexec has result: ', result);
+        console.log('autoexec has result');
 
         // Переформирование массива с результатами
 
