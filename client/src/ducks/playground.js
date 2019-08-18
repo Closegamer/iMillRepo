@@ -2,6 +2,7 @@ import axios from 'axios';
 import Immutable from 'seamless-immutable';
 import { setBalanceSuccess } from './balance';
 import socketIOClient from 'socket.io-client';
+import config from '../config.json';
 
 const prefix = 'playground';
 
@@ -236,7 +237,7 @@ export const gameContribution = singleGame => (dispatch, getState) => {
     })
     .then(response => {
       dispatch(gameCardUpdateExecution(response.data.updatedGame));
-      const socket = socketIOClient('localhost:4001');
+      const socket = socketIOClient(config.socketEndpoint);
       socket.emit('gameCardUpdate', response.data.updatedGame);
       socket.emit('timerSync', response.data.updatedGame);
       return response.data;
