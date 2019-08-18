@@ -15,6 +15,7 @@ import './App.css';
 // Redux
 import { Provider } from 'react-redux';
 import store from './store';
+import config from './config.json';
 
 setInterceptors();
 
@@ -22,7 +23,7 @@ export class App extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: 'localhost:4001'
+      endpoint: config.socketEndpoint
     };
   }
 
@@ -80,7 +81,7 @@ export class App extends Component {
     return (
       <Provider store={store}>
         <Router>
-          <div className='app'>
+          <div className="app">
             <Navigator />
             <Routes />
             <LoginForm />

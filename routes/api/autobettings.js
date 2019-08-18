@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 const config = require('config');
 const AutoBetting = require('../../models/AutoBetting');
-
 const socketIOClient = require('socket.io-client');
+const configClient = require('../../client/src/config.json');
 
 console.log('AutoBetting control is here');
 
@@ -103,7 +103,9 @@ autobettingExec = async () => {
           });
 
           // дернуть сокет отсюда
-          const socket = socketIOClient('http://localhost:4001');
+          const socket = socketIOClient(
+            'http://' + configClient.socketEndpoint
+          );
           socket.emit('playgroundRefresh', gamesToRefresh);
           return;
         }
