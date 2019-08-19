@@ -9,6 +9,10 @@ const AutoBettingSchema = new mongoose.Schema(
     game: {
       type: mongoose.Types.ObjectId,
       ref: 'games'
+    },
+    time: {
+      type: Number,
+      required: true
     }
   },
   { versionKey: false }

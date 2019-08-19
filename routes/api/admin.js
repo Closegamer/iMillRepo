@@ -43,10 +43,16 @@ router.post('/games/setAutobetting', async (req, res) => {
         });
       }
 
+      function getRandomArbitary(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      let time = Math.round(getRandomArbitary(2, 9));
       if (position) {
         newRecord = new AutoBetting({
           user,
-          game
+          game,
+          time
         });
 
         await newRecord.save();
