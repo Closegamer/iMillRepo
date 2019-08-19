@@ -81,7 +81,7 @@ export class App extends Component {
     return (
       <Provider store={store}>
         <Router>
-          <div className="app">
+          <div className='app'>
             <Navigator />
             <Routes />
             <LoginForm />
