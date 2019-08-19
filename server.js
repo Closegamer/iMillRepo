@@ -14,13 +14,13 @@ const socketIOClient = require('socket.io-client');
 const cron = require('node-cron');
 
 // Initial autobetting grab
-const autobettings = require('./routes/api/autobettings');
+// const autobettings = require('./routes/api/autobettings');
 
 // Cron
-cron.schedule('*/10 * * * * *', () => {
-  console.log('cron gets autobettingExec');
-  autobettingExec();
-});
+// cron.schedule('*/10 * * * * *', () => {
+//   console.log('cron gets autobettingExec');
+//   autobettingExec();
+// });
 
 // Connect Database
 connectDB();
@@ -45,8 +45,10 @@ app.use('/api/playground', require('./routes/api/playground'));
 app.use('/api/autobettings', require('./routes/api/autobettings'));
 
 // Serve static assets in production
+console.log(__dirname);
+// app.use('/api/upload', express.static(__dirname + '/upload'));
+app.use('/api/upload', express.static(__dirname + '/upload'));
 
-app.use('/upload', express.static(__dirname + '/upload'));
 if (process.env.NODE_ENV === 'production') {
   // Set static folder
   app.use(express.static('client/build'));
