@@ -9,18 +9,8 @@ const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
 
-const socketIOClient = require('socket.io-client');
-
-const cron = require('node-cron');
-
 // Initial autobetting grab
-// const autobettings = require('./routes/api/autobettings');
-
-// Cron
-// cron.schedule('*/10 * * * * *', () => {
-//   console.log('cron gets autobettingExec');
-//   autobettingExec();
-// });
+const autobettings = require('./routes/api/autobettings');
 
 // Connect Database
 connectDB();
