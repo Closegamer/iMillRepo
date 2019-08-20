@@ -12,6 +12,8 @@ const io = socketIO(server);
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
 
+autoexec(null, null, null);
+
 // Connect Database
 connectDB();
 

@@ -13,6 +13,8 @@
   "author": "1",
   "license": "MIT",
   "dependencies": {
+    "async-await-foreach": "^1.0.4",
+    "await-foreach": "^0.0.2",
     "bcryptjs": "^2.4.3",
     "config": "^3.1.0",
     "cron": "^1.7.1",
