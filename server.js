@@ -8,11 +8,14 @@ const app = express();
 const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
+const cron = require('node-cron');
 
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
 
-autoexec(null, null, null);
+cron.schedule('*/2 * * * * *', async () => {
+  await autoexec(null, null, null);
+});
 
 // Connect Database
 connectDB();

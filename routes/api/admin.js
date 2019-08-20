@@ -4,6 +4,8 @@ const config = require('config');
 const path = require('path');
 const uuid = require('uuid/v4');
 
+const server = require('../../server.js');
+
 const Games = require('../../models/Games');
 const GameHistory = require('../../models/GameHistory');
 const Users = require('../../models/User');
@@ -58,6 +60,8 @@ router.post('/games/setAutobetting', async (req, res) => {
         await newRecord.save();
       }
     }
+
+    autoexec(null, null, null);
 
     res.json({
       success: true,
@@ -441,7 +445,7 @@ router.get('/games/gamover', async (req, res) => {
         error: 'No games in autobetting collection'
       });
     }
-
+    console.log('deleting game from autobettings: (gamover) ', game.id);
     autobettings.forEach(async singleGame => {
       await AutoBetting.findOneAndDelete({
         game: singleGame.id
