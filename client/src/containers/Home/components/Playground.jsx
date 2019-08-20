@@ -41,18 +41,12 @@ export class Playground extends Component {
     actions.checkAutobettingSwitch();
   };
 
-  checkBalance = argument => {
-    const balanceInterval = null;
-    if (argument) {
-      balanceInterval = setInterval(() => {
-        console.log('checking balance');
-      }, 1000);
-    } else {
-      clearInterval(balanceInterval);
-    }
+  checkBalance = async () => {
+    const { balanceActions } = this.props;
+    const bal = await balanceActions.getBalance();
+    balanceActions.setBalanceSuccess(bal);
   };
 
-  setBalance;
   render() {
     const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
@@ -60,11 +54,7 @@ export class Playground extends Component {
 
     const autobettingList = this.props.autobettingList[0];
 
-    if (autobettingList.length > 0) {
-      this.checkBalance(true);
-    } else {
-      this.checkBalance(false);
-    }
+    this.checkBalance();
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 

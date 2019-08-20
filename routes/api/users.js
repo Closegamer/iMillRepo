@@ -142,6 +142,7 @@ router.post(
     }
 
     const { balance } = req.body;
+
     const user = req.user;
     try {
       const currentBalance = await Balance.findOne({ user: user.id });
