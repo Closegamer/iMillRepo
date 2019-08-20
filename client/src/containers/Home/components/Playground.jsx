@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as playgroundActions from '../../../ducks/playground';
+import * as balanceActions from '../../../ducks/balance';
 import Single from './Single';
 import '../styles.css';
 
@@ -40,12 +41,30 @@ export class Playground extends Component {
     actions.checkAutobettingSwitch();
   };
 
+  checkBalance = argument => {
+    const balanceInterval = null;
+    if (argument) {
+      balanceInterval = setInterval(() => {
+        console.log('checking balance');
+      }, 1000);
+    } else {
+      clearInterval(balanceInterval);
+    }
+  };
+
+  setBalance;
   render() {
     const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
     const allGames = this.props.playground;
 
     const autobettingList = this.props.autobettingList[0];
+
+    if (autobettingList.length > 0) {
+      this.checkBalance(true);
+    } else {
+      this.checkBalance(false);
+    }
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
@@ -93,7 +112,8 @@ const mapStateToProps = ({ playground }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+  actions: bindActionCreators({ ...playgroundActions }, dispatch),
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
 });
 
 export default connect(
