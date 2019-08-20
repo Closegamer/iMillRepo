@@ -143,6 +143,7 @@ export const refresh = games => (dispatch, getState) => {
       })
       .then(response => {
         dispatch(playgroundRefreshExecute(response.data.games));
+
         return response.data;
       })
       .catch(error => {
@@ -152,7 +153,7 @@ export const refresh = games => (dispatch, getState) => {
 };
 
 export const getTimers = () => (dispatch, getState) => {
-  console.log('getTimers is here');
+  console.log('=====================================> getTimers is here');
   return axios
     .post('/api/autobettings/get-timers', {
       status: 'opened'
@@ -190,7 +191,7 @@ export const checkAutobettingSwitch = () => (dispatch, getState) => {
 };
 
 export const timerSync = game => (dispatch, getState) => {
-  console.log('timerSync is here');
+  console.log('================================== > timerSync is here ');
   return dispatch(timerSyncExecution(game));
 };
 
