@@ -4,7 +4,6 @@ const config = require('config');
 const AutoBetting = require('../../models/AutoBetting');
 const socketIOClient = require('socket.io-client');
 const configClient = require('../../client/src/config.json');
-const cron = require('node-cron');
 
 console.log('AutoBetting control is here');
 
@@ -37,24 +36,19 @@ autoexec = async (user, game, clickTime) => {
     console.log('autoexec has ' + result.length + ' games to click');
 
     if (result.length > 0) {
-      cron.schedule('*/2 * * * * *', async () => {
-        console.log('cron is running on server');
-        const gamesToRefresh = [];
+      console.log('cron is running on server');
+      const gamesToRefresh = [];
 
-        for (var q = 0; q < result.length; q++) {
-          const currentUser = result[q][0];
-          const singleGame = result[q][1];
-          const clickTime = result[q][2];
-          const lastClick = singleGame.lastClick;
-          const timeToClick = lastClick + clickTime * 1000;
-          const currentDate = Date.now();
+      for (var q = 0; q < result.length; q++) {
+        const currentUser = result[q][0];
+        const singleGame = result[q][1];
+        const clickTime = result[q][2];
+        const lastClick = singleGame.lastClick;
+        const timeToClick = lastClick + clickTime * 1000;
+        const currentDate = Date.now();
 
-          console.log('singleGame.winner: ', singleGame.winner);
-          console.log('currentUser.nick: ', currentUser.nick);
-          if (
-            currentDate >= timeToClick &&
-            singleGame.winner != currentUser.nick
-          ) {
+        if (singleGame.winner != currentUser.nick) {
+          if (currentDate >= timeToClick) {
             gamesToRefresh.push(singleGame);
 
             // contribute
@@ -110,14 +104,16 @@ autoexec = async (user, game, clickTime) => {
               console.error('some error with autoexe contrinute');
             }
           }
+        } else {
+          console.log('same user - hold turn');
         }
+      }
 
-        // дернуть сокет отсюда
-        const socket = socketIOClient('http://localhost:4001');
-        socket.emit('playgroundRefresh', gamesToRefresh);
-        // console.log(gamesToRefresh);
-        return;
-      });
+      // дернуть сокет отсюда
+      const socket = socketIOClient('http://localhost:4001');
+      socket.emit('playgroundRefresh', gamesToRefresh);
+      // console.log(gamesToRefresh);
+      return;
     } else {
       console.log('autoexec has no result');
     }
