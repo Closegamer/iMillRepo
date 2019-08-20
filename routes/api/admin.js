@@ -152,7 +152,12 @@ router.post('/games/reactor-switch', async (req, res) => {
       });
 
       if (reactorSwitch == 'on' && stuff.length > 0) {
+        function getRandomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
         let newRecord = null;
+
         stuff.forEach(async person => {
           const isRecord = await AutoBetting.findOne({
             user: person.id,
@@ -166,9 +171,11 @@ router.post('/games/reactor-switch', async (req, res) => {
             });
           }
 
+          let clickTime = getRandomInt(2, 13);
           newRecord = new AutoBetting({
             user: person.id,
-            game: gameToReactorOn
+            game: gameToReactorOn,
+            time: clickTime
           });
 
           await newRecord.save();
