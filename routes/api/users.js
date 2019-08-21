@@ -47,28 +47,24 @@ router.post(
           .json({ success: false, error: 'User already exists' });
       }
 
-      let role = 'gamer';
+      let role = 'customer';
       let stuff = 'no';
+      let balance = 0;
+      let discount = 0;
 
       user = new User({
         nick,
         email,
         password,
         role,
-        stuff
+        stuff,
+        discount,
+        balance
       });
-
-      const balance = new Balance({
-        user: user.id,
-        value: 0
-      });
-
-      await balance.save();
 
       const salt = await bcrypt.genSalt(10);
 
       user.password = await bcrypt.hash(password, salt);
-      user.balance = balance.id;
 
       if (!user.contribution) {
         user.contribution = 0;
@@ -105,13 +101,17 @@ router.post(
 // @access   Public
 router.get('/balance', auth, async (req, res) => {
   try {
-    const balance = await Balance.findOne({ user: req.user.id });
-    if (!balance) {
+    const currentUserId = req.user.id;
+    const foundUser = await User.findById({ _id: currentUserId });
+    const balance = foundUser.balance;
+
+    if (!foundUser) {
       res.json({
         success: false,
-        error: 'Balance not found'
+        error: 'User not found'
       });
     }
+
     res.json({
       success: true,
       balance
@@ -142,19 +142,24 @@ router.post(
     }
 
     const { balance } = req.body;
+    console.log(balance);
+    const currentUserId = req.user.id;
 
-    const user = req.user;
+    console.log(currentUserId);
     try {
-      const currentBalance = await Balance.findOne({ user: user.id });
+      const foundUserId = await User.findById({ _id: currentUserId });
+      console.log(foundUserId);
 
-      await Balance.updateOne(
-        { user: user.id },
-        { value: currentBalance.value + balance }
+      const currentBalance = foundUserId.balance;
+
+      await User.updateOne(
+        { _id: foundUserId.id },
+        { balance: currentBalance + balance }
       );
 
-      const updated = await Balance.findOne({ user: user.id });
+      const updated = await User.findById({ _id: currentUserId });
 
-      res.json({ success: true, balance: updated });
+      res.json({ success: true, balance: updated.balance });
     } catch (err) {
       console.error(err.message);
       res.status(500).send('Server error');
