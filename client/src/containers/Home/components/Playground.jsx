@@ -44,7 +44,9 @@ export class Playground extends Component {
   checkBalance = async () => {
     const { balanceActions } = this.props;
     const bal = await balanceActions.getBalance();
-    balanceActions.setBalanceSuccess(bal);
+    if (bal) {
+      balanceActions.setBalanceSuccess(bal);
+    }
   };
 
   render() {
