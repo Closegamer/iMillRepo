@@ -37,7 +37,8 @@ router.post('/games/setAutobetting', async (req, res) => {
         game
       });
 
-      if (isRecord && !position) {
+      if (isRecord && position == false) {
+        console.log('here');
         await AutoBetting.findOneAndDelete({
           user,
           game

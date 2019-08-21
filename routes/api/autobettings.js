@@ -21,8 +21,8 @@ autoexec = async (user, game, clickTime) => {
     const gamesToRefresh = [];
 
     for (var q = 0; q < allGames.length; q++) {
-      const currentUser = allGames[q].user;
-      const singleGame = allGames[q].game;
+      const currentUser = allGames[q].user[0];
+      const singleGame = allGames[q].game[0];
       const clickTime = allGames[q].clickTime;
 
       const lastClick = singleGame.lastClick;
@@ -35,7 +35,6 @@ autoexec = async (user, game, clickTime) => {
 
           // contribute
           console.log('api autobetting contribute by autoexec ');
-
           try {
             const chosenGame = await Games.findOne({ _id: singleGame._id });
 
@@ -56,8 +55,10 @@ autoexec = async (user, game, clickTime) => {
                   }
                 );
 
-                const userContribution =
-                  chosenGame.betSize - chosenGame.singleStep;
+                const userContribution = chosenGame.betSize;
+
+                const userDiscount =
+                  (userContribution - chosenGame.singleStep) / 4;
 
                 const updatedUser = await User.findOne({
                   _id: currentUser._id
@@ -65,9 +66,18 @@ autoexec = async (user, game, clickTime) => {
 
                 const userOverallContribution = updatedUser.contribution;
 
+                const userOverallDiscount = updatedUser.discount;
+
+                const userOverallBalance = updatedUser.balance;
+
+                console.log('userContribution', userContribution);
                 await User.updateOne(
                   { _id: currentUser._id },
-                  { contribution: userOverallContribution + userContribution }
+                  {
+                    contribution: userOverallContribution + userContribution,
+                    discount: userOverallDiscount + userDiscount,
+                    balance: userOverallBalance - userContribution
+                  }
                 );
               } else {
                 console.log('user ' + currentUser.nick + ' is out of money');
