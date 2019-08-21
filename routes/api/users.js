@@ -9,7 +9,6 @@ const auth = require('../../middleware/auth');
 const sendMail = require('../../utils/sendMail');
 
 const User = require('../../models/User');
-const Balance = require('../../models/Balance');
 
 // @route    POST api/users
 // @desc     Register user
@@ -102,7 +101,7 @@ router.post(
 router.get('/balance', auth, async (req, res) => {
   try {
     const currentUserId = req.user.id;
-    const foundUser = await User.findById({ _id: currentUserId });
+    const foundUser = await User.findById(currentUserId);
     const balance = foundUser.balance;
 
     if (!foundUser) {
@@ -142,12 +141,12 @@ router.post(
     }
 
     const { balance } = req.body;
-    console.log(balance);
+    console.log('api user balance post balance: ', balance);
     const currentUserId = req.user.id;
 
     console.log(currentUserId);
     try {
-      const foundUserId = await User.findById({ _id: currentUserId });
+      const foundUserId = await User.findById(currentUserId);
       console.log(foundUserId);
 
       const currentBalance = foundUserId.balance;
@@ -157,7 +156,7 @@ router.post(
         { balance: currentBalance + balance }
       );
 
-      const updated = await User.findById({ _id: currentUserId });
+      const updated = await User.findById(currentUserId);
 
       res.json({ success: true, balance: updated.balance });
     } catch (err) {

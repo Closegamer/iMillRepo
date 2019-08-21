@@ -54,7 +54,7 @@ export class Playground extends Component {
 
     const autobettingList = this.props.autobettingList[0];
 
-    // this.checkBalance();
+    this.checkBalance();
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 

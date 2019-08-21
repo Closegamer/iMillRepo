@@ -22,11 +22,6 @@ export class Balance extends Component {
   };
 
   onBalanceSubmit = async values => {
-    console.log(
-      'onSubmitBalance: ',
-      await this.props.actions.setBalance(values)
-    );
-
     return this.props.actions.setBalance(values).then(res => {
       if (res.success) {
         this.props.actions.toggleBalanceForm();
