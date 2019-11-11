@@ -103,11 +103,12 @@ autoexec = async (user, game, clickTime) => {
 };
 // Routes
 router.post('/', async (req, res) => {
-  const user = req.body.user;
+  const user = req.body.userId;
+  console.log('autobettings api');
   console.log('autobettings api');
   try {
     let userAutobettingGames = await AutoBetting.find({ user });
-
+    console.log('userAutobettingGames found: ', userAutobettingGames);
     res.json({ success: true, games: userAutobettingGames });
   } catch (err) {
     console.error(err.message);

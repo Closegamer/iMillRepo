@@ -144,9 +144,9 @@ const adminGameOverNoticeMake = (game, status) => ({
 
 // Game set autobetting
 
-const setAutobettingSucceed = (game, position) => ({
+const setAutobettingSucceed = (gameId, position) => ({
   type: GAME_SET_AUTOBETTING_SUCCEED,
-  game,
+  gameId,
   position
 });
 
@@ -172,10 +172,11 @@ export const gameOver = game => () => {
 
 export const setAutobetting = (game, position) => (dispatch, getState) => {
   console.log('setAutobetting is here');
+  console.log('game: ' + game);
   return axios
     .post('/api/admin/games/setAutobetting', {
-      game,
-      user: getState().auth.user,
+      game: game._id,
+      user: getState().auth.user._id,
       position
     })
     .then(response => {
@@ -463,7 +464,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameSetAutobettingSucceed: true,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
+          if (game._id === action.gameId) {
             return {
               ...game,
               autoBetting: action.position

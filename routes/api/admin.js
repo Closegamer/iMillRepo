@@ -17,31 +17,31 @@ const AutoBetting = require('../../models/AutoBetting');
 
 router.post('/games/setAutobetting', async (req, res) => {
   console.log('api admin games setAutobetting ');
-
-  const game = req.body.game;
-  const user = req.body.user;
+  console.log('req body:', req.body);
+  const gameId = req.body.game;
+  const userId = req.body.user;
   const position = req.body.position;
 
-  console.log('autobetting switched on: ', game.humanId, user.nick, position);
+  console.log('autobetting switched on: ', gameId, userId, position);
   try {
     let newRecord = null;
 
-    if (!game) {
+    if (!gameId) {
       return res.status(400).json({
         success: false,
         error: 'No game to update'
       });
     } else {
       const isRecord = await AutoBetting.findOne({
-        user,
-        game
+        user: userId,
+        game: gameId
       });
-
+      console.log('isRecord: ', isRecord);
       if (isRecord && position == false) {
-        console.log('here');
+        console.log('deleting game from autobettings');
         await AutoBetting.findOneAndDelete({
-          user,
-          game
+          user: userId,
+          game: gameId
         });
       }
 
@@ -52,9 +52,10 @@ router.post('/games/setAutobetting', async (req, res) => {
       let clickTime = Math.round(getRandomArbitary(2, 9));
 
       if (position) {
+        console.log('making record');
         newRecord = new AutoBetting({
-          user,
-          game,
+          user: userId,
+          game: gameId,
           clickTime
         });
 
@@ -66,7 +67,7 @@ router.post('/games/setAutobetting', async (req, res) => {
 
     res.json({
       success: true,
-      humanId: game.humanId,
+      gameId,
       position
     });
   } catch (err) {

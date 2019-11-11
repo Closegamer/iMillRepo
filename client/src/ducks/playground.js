@@ -178,7 +178,7 @@ export const checkAutobettingSwitch = () => (dispatch, getState) => {
   console.log('checkAutobettingSwitch is here');
   return axios
     .post('/api/autobettings/', {
-      user: getState().auth.user
+      userId: getState().auth.user._id
     })
     .then(response => {
       dispatch(checkAutobettingSwitchExecutionSucceed(response.data.games));

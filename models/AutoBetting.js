@@ -3,11 +3,11 @@ const mongoose = require('mongoose');
 const AutoBettingSchema = new mongoose.Schema(
   {
     user: {
-      type: Array,
+      type: String,
       required: true
     },
     game: {
-      type: Array,
+      type: String,
       required: true
     },
     clickTime: {

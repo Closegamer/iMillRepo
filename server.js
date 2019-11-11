@@ -13,9 +13,9 @@ const cron = require('node-cron');
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
 
-cron.schedule('*/5 * * * * *', () => {
-  autoexec(null, null, null);
-});
+// cron.schedule('*/5 * * * * *', () => {
+//   autoexec(null, null, null);
+// });
 
 // Connect Database
 connectDB();

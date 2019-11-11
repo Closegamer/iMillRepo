@@ -41,7 +41,7 @@ class Single extends Component {
     const { autobettingList, game } = this.props;
     if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i].game[0]._id === game._id) {
+        if (autobettingList[i].game === game._id) {
           this.setState({ switchOn: true });
         }
       }
@@ -171,9 +171,7 @@ class Single extends Component {
           <MDBCardBody>
             <img
               className='card-img-top'
-              src={`${uploadDir}${singleGame.bigPic.guid}${
-                singleGame.bigPic.ext
-              }`}
+              src={`${uploadDir}${singleGame.bigPic.guid}${singleGame.bigPic.ext}`}
               alt={singleGame.caption}
             />
             <h4 className='font-weight-bold mb-3'>{singleGame.caption}</h4>
@@ -284,9 +282,7 @@ class Single extends Component {
           <MDBCardUp>
             <img
               className='card-img-top'
-              src={`${uploadDir}${singleGame.bigPic.guid}${
-                singleGame.bigPic.ext
-              }`}
+              src={`${uploadDir}${singleGame.bigPic.guid}${singleGame.bigPic.ext}`}
               alt={singleGame.caption}
             />
           </MDBCardUp>
