@@ -41,19 +41,18 @@ const initialAutoBettings = async () => {
       shuttle.push(initialAutoBettingsData[i]["hash"]);
       shuttle.push(initialAutoBettingsData[i]["clickTime"]);
       shuttle.push(intervalsGoingOn);
-      console.log("shuttle before: ", shuttle);
 
       var stringName = "worker_process" + i;
-      console.log("stringName: ", stringName);
+      shuttle.push(stringName);
+
+      console.log("shuttle before: ", shuttle);
       var stringName = cp.fork("./routes/api/child_autobettings", [
         initialAutoBettingsData[i]["hash"],
         shuttle
       ]);
 
       stringName.on("close", function(code) {
-        console.log(
-          "child process " + stringName + " exited with code " + code
-        );
+        console.log("child process exited with code " + code);
       });
     }
     console.log("intervalsGoingOn at server: ", intervalsGoingOn);

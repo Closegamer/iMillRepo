@@ -22,21 +22,23 @@ const hash = shuttle3[2];
 console.log("hash at child: ", hash);
 const clickTime = shuttle3[3];
 console.log("clickTime at child: ", clickTime);
+const stringName = shuttle3[5];
+console.log("stringName at child: ", stringName);
 let intervalsGoingOn = Array(shuttle3);
 
 // let intervalHash = user + game;
 intervalsGoingOn.push(hash);
 let someInterval = hash;
 
-someInterval = setInterval(
-  hash => {
-    console.log("hash in process: ", hash);
-  },
-  3000,
-  hash
-);
-
-// console.log("intervalsGoingOn: ", intervalsGoingOn);
+if (stringName != undefined) {
+  someInterval = setInterval(
+    stringName => {
+      console.log("process works: ", stringName);
+    },
+    1000,
+    stringName
+  );
+}
 
 setTimeout(() => {
   clearInterval(someInterval);

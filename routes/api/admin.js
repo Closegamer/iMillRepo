@@ -20,7 +20,7 @@ router.post("/games/setAutobetting", async (req, res) => {
   console.log("req body:", req.body);
   const gameId = req.body.game;
   const userId = req.body.user;
-  const hash = userId + userId;
+  const hash = userId + gameId;
   const position = req.body.position;
 
   console.log("autobetting switched on: ", gameId, userId, position, hash);
