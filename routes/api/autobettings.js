@@ -1,22 +1,22 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const config = require('config');
-const AutoBetting = require('../../models/AutoBetting');
-const socketIOClient = require('socket.io-client');
-const configClient = require('../../client/src/config.json');
+const config = require("config");
+const AutoBetting = require("../../models/AutoBetting");
+const socketIOClient = require("socket.io-client");
+const configClient = require("../../client/src/config.json");
 
-console.log('AutoBetting control is here');
+console.log("AutoBetting control is here");
 
 // autoexec
 autoexec = async (user, game, clickTime) => {
   if (user == null && game == null && clickTime == null) {
-    console.log('autoexec null params');
+    console.log("autoexec null params");
 
     // запуск автобеттинга без параметра
 
     let allGames = await AutoBetting.find();
 
-    console.log('cron is running on server');
+    console.log("cron is running on server");
 
     const gamesToRefresh = [];
 
@@ -34,11 +34,11 @@ autoexec = async (user, game, clickTime) => {
           gamesToRefresh.push(singleGame);
 
           // contribute
-          console.log('api autobetting contribute by autoexec ');
+          console.log("api autobetting contribute by autoexec ");
           try {
             const chosenGame = await Games.findOne({ _id: singleGame._id });
 
-            if (chosenGame.status == 'opened') {
+            if (chosenGame.status == "opened") {
               const balance = currentUser.balance;
 
               const newValue = balance - chosenGame.betSize;
@@ -70,7 +70,7 @@ autoexec = async (user, game, clickTime) => {
 
                 const userOverallBalance = updatedUser.balance;
 
-                console.log('userContribution', userContribution);
+                console.log("userContribution", userContribution);
                 await User.updateOne(
                   { _id: currentUser._id },
                   {
@@ -80,50 +80,49 @@ autoexec = async (user, game, clickTime) => {
                   }
                 );
               } else {
-                console.log('user ' + currentUser.nick + ' is out of money');
+                console.log("user " + currentUser.nick + " is out of money");
               }
             } else {
-              console.log('wrong game status to autoexec');
+              console.log("wrong game status to autoexec");
             }
           } catch (err) {
-            console.error('some error with autoexe contrinute');
+            console.error("some error with autoexe contrinute");
           }
         }
       } else {
-        console.log('same user - hold turn');
+        console.log("same user - hold turn");
       }
     }
 
     // дернуть сокет отсюда
-    const socket = socketIOClient('http://localhost:4001');
-    socket.emit('playgroundRefresh', gamesToRefresh);
+    const socket = socketIOClient("http://localhost:4001");
+    socket.emit("playgroundRefresh", gamesToRefresh);
     // console.log(gamesToRefresh);
     return;
   }
 };
 
 checkAutoBettings = async () => {
-  console.log('checkAutoBettings');
+  console.log("checkAutoBettings");
   let allGames = await AutoBetting.find();
   return allGames;
 };
 
 // Routes
-router.post('/', async (req, res) => {
+router.post("/", async (req, res) => {
   const user = req.body.userId;
-  console.log('autobettings api');
-  console.log('autobettings api');
+  console.log("autobettings api");
   try {
     let userAutobettingGames = await AutoBetting.find({ user });
-    console.log('userAutobettingGames found: ', userAutobettingGames);
+    console.log("userAutobettingGames found: ", userAutobettingGames);
     res.json({ success: true, games: userAutobettingGames });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
-router.post('/get-timers', async (req, res) => {
+router.post("/get-timers", async (req, res) => {
   try {
     let status = req.body.status;
     let allGames = await Games.find({ status });
@@ -140,15 +139,15 @@ router.post('/get-timers', async (req, res) => {
     res.json({ success: true, timers: timers });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
-router.post('/refresh-game', async (req, res) => {
+router.post("/refresh-game", async (req, res) => {
   try {
-    console.log('route refresh');
+    console.log("route refresh");
     const games = req.body.games;
-    const gameList = await Games.find({ status: 'opened' });
+    const gameList = await Games.find({ status: "opened" });
     let gamesToChange = [];
 
     gameList.forEach(element => {
@@ -161,7 +160,7 @@ router.post('/refresh-game', async (req, res) => {
     res.json({ success: true, games: gamesToChange });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 

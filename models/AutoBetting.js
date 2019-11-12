@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const AutoBettingSchema = new mongoose.Schema(
   {
@@ -10,6 +10,10 @@ const AutoBettingSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    hash: {
+      type: String,
+      required: true
+    },
     clickTime: {
       type: Number,
       required: true
@@ -18,4 +22,4 @@ const AutoBettingSchema = new mongoose.Schema(
   { versionKey: false }
 );
 
-module.exports = AutoBetting = mongoose.model('autobetting', AutoBettingSchema);
+module.exports = AutoBetting = mongoose.model("autobetting", AutoBettingSchema);

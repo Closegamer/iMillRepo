@@ -1,47 +1,46 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const config = require('config');
-const path = require('path');
-const uuid = require('uuid/v4');
+const config = require("config");
+const path = require("path");
+const uuid = require("uuid/v4");
 
-const server = require('../../server.js');
+const server = require("../../server.js");
 
-const Games = require('../../models/Games');
-const GameHistory = require('../../models/GameHistory');
-const Users = require('../../models/User');
-const AutoBetting = require('../../models/AutoBetting');
+const Games = require("../../models/Games");
+const GameHistory = require("../../models/GameHistory");
+const Users = require("../../models/User");
+const AutoBetting = require("../../models/AutoBetting");
 
 // @route    POST api/admin/games/status-change
 // @desc     Changing game status
 // @access   Public
 
-router.post('/games/setAutobetting', async (req, res) => {
-  console.log('api admin games setAutobetting ');
-  console.log('req body:', req.body);
+router.post("/games/setAutobetting", async (req, res) => {
+  console.log("api admin games setAutobetting ");
+  console.log("req body:", req.body);
   const gameId = req.body.game;
   const userId = req.body.user;
+  const hash = userId + userId;
   const position = req.body.position;
 
-  console.log('autobetting switched on: ', gameId, userId, position);
+  console.log("autobetting switched on: ", gameId, userId, position, hash);
   try {
     let newRecord = null;
 
     if (!gameId) {
       return res.status(400).json({
         success: false,
-        error: 'No game to update'
+        error: "No game to update"
       });
     } else {
       const isRecord = await AutoBetting.findOne({
-        user: userId,
-        game: gameId
+        hash
       });
-      console.log('isRecord: ', isRecord);
+      console.log("isRecord: ", isRecord);
       if (isRecord && position == false) {
-        console.log('deleting game from autobettings');
+        console.log("deleting game from autobettings");
         await AutoBetting.findOneAndDelete({
-          user: userId,
-          game: gameId
+          hash
         });
       }
 
@@ -52,10 +51,11 @@ router.post('/games/setAutobetting', async (req, res) => {
       let clickTime = Math.round(getRandomArbitary(2, 9));
 
       if (position) {
-        console.log('making record');
+        console.log("making record");
         newRecord = new AutoBetting({
           user: userId,
           game: gameId,
+          hash,
           clickTime
         });
 
@@ -72,7 +72,7 @@ router.post('/games/setAutobetting', async (req, res) => {
     });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
@@ -80,8 +80,8 @@ router.post('/games/setAutobetting', async (req, res) => {
 // @desc     Changing game status
 // @access   Public
 
-router.post('/games/status-change', async (req, res) => {
-  console.log('api admin games status-change ');
+router.post("/games/status-change", async (req, res) => {
+  console.log("api admin games status-change ");
 
   const humanId = req.body.game.humanId;
   const newStatus = req.body.newStatus;
@@ -92,7 +92,7 @@ router.post('/games/status-change', async (req, res) => {
     if (!humanId) {
       return res.status(400).json({
         success: false,
-        error: 'No game to update'
+        error: "No game to update"
       });
     } else {
       game = await Games.findOneAndUpdate(
@@ -111,7 +111,7 @@ router.post('/games/status-change', async (req, res) => {
     });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
@@ -119,15 +119,15 @@ router.post('/games/status-change', async (req, res) => {
 // @desc     Changing game reactor state
 // @access   Public
 
-router.post('/games/reactor-switch', async (req, res) => {
-  console.log('api admin games reactor-switch ');
+router.post("/games/reactor-switch", async (req, res) => {
+  console.log("api admin games reactor-switch ");
 
   const game = req.body.game;
   // const humanId = req.body.humanId;
   const reactorSwitch = req.body.reactorSwitch;
-  console.log('reactor position: ', reactorSwitch);
-  console.log('reactor game: ', game);
-  console.log('reactor position: ', reactorSwitch);
+  console.log("reactor position: ", reactorSwitch);
+  console.log("reactor game: ", game);
+  console.log("reactor position: ", reactorSwitch);
   // const status = req.body.status;
 
   try {
@@ -136,7 +136,7 @@ router.post('/games/reactor-switch', async (req, res) => {
     if (!game) {
       return res.status(400).json({
         success: false,
-        error: 'No game to update'
+        error: "No game to update"
       });
     } else {
       gameToReactor = await Games.findOneAndUpdate(
@@ -150,10 +150,10 @@ router.post('/games/reactor-switch', async (req, res) => {
 
       const gameToReactorOn = game._id;
       const stuff = await Users.find({
-        stuff: 'yes'
+        stuff: "yes"
       });
 
-      if (reactorSwitch == 'on' && stuff.length > 0) {
+      if (reactorSwitch == "on" && stuff.length > 0) {
         function getRandomInt(min, max) {
           return Math.floor(Math.random() * (max - min + 1)) + min;
         }
@@ -184,7 +184,7 @@ router.post('/games/reactor-switch', async (req, res) => {
         });
       }
 
-      if (reactorSwitch == 'off') {
+      if (reactorSwitch == "off") {
         stuff.forEach(async person => {
           const isRecord = await AutoBetting.findOne({
             user: person.id,
@@ -210,15 +210,15 @@ router.post('/games/reactor-switch', async (req, res) => {
     }
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    POST api/admin/games/create
 // @desc     Create new game
 // @access   Public
-router.post('/games/create', async (req, res) => {
-  console.log('api admin games create');
+router.post("/games/create", async (req, res) => {
+  console.log("api admin games create");
 
   let updateFlag = false;
 
@@ -266,15 +266,15 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!status) {
-    status = 'holded';
+    status = "holded";
   }
 
   if (!winner) {
-    winner = '-';
+    winner = "-";
   }
 
   if (!winnerId) {
-    winnerId = '000';
+    winnerId = "000";
   }
 
   if (!lastClick) {
@@ -282,7 +282,7 @@ router.post('/games/create', async (req, res) => {
   }
 
   if (!reactor) {
-    reactor = 'off';
+    reactor = "off";
   }
 
   if (!timer) {
@@ -315,7 +315,7 @@ router.post('/games/create', async (req, res) => {
     if (updateFlag && !game) {
       return res.status(400).json({
         success: false,
-        error: 'No game to update'
+        error: "No game to update"
       });
     }
 
@@ -323,7 +323,7 @@ router.post('/games/create', async (req, res) => {
       if (game) {
         return res.status(400).json({
           success: false,
-          error: 'Game with this HumanId already exists'
+          error: "Game with this HumanId already exists"
         });
       }
     }
@@ -388,15 +388,15 @@ router.post('/games/create', async (req, res) => {
     res.json({ success: true, game: game });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    GET api/admin/games/create/:humanId
 // @desc     Load game
 // @access   Public
-router.get('/games/create/:humanId', async (req, res) => {
-  console.log('api admin games create :humanId GET');
+router.get("/games/create/:humanId", async (req, res) => {
+  console.log("api admin games create :humanId GET");
   try {
     let humId = req.params.humanId;
     let game = await Games.findOne({ humanId: humId });
@@ -404,43 +404,43 @@ router.get('/games/create/:humanId', async (req, res) => {
     if (!game) {
       return res.status(400).json({
         success: false,
-        error: 'No game found'
+        error: "No game found"
       });
     }
 
     res.json({ success: true, loadedGame: game });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    GET api/admin/games/list
 // @desc     Game list
 // @access   Public
-router.get('/games/list', async (req, res) => {
-  console.log('api admin games list');
+router.get("/games/list", async (req, res) => {
+  console.log("api admin games list");
   try {
     let games = await Games.find();
     if (games.length < 1) {
       return res.status(400).json({
         success: false,
-        error: 'No games in collection'
+        error: "No games in collection"
       });
     }
 
     res.json({ success: true, games: games });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    GET api/admin/games/gamover
 // @desc     autobetting collection clear for ended game
 // @access   Public
-router.get('/games/gamover', async (req, res) => {
-  console.log('api admin gameover');
+router.get("/games/gamover", async (req, res) => {
+  console.log("api admin gameover");
   const gameOvered = req.body.game;
 
   try {
@@ -451,10 +451,10 @@ router.get('/games/gamover', async (req, res) => {
     if (autobettings.length < 1) {
       return res.status(400).json({
         success: false,
-        error: 'No games in autobetting collection'
+        error: "No games in autobetting collection"
       });
     }
-    console.log('deleting game from autobettings: (gamover) ', game.id);
+    console.log("deleting game from autobettings: (gamover) ", game.id);
     autobettings.forEach(async singleGame => {
       await AutoBetting.findOneAndDelete({
         game: singleGame.id
@@ -464,36 +464,36 @@ router.get('/games/gamover', async (req, res) => {
     res.json({ success: true, games: games });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    GET api/admin/users/list
 // @desc     Users list
 // @access   Public
-router.get('/users/list', async (req, res) => {
-  console.log('api admin users list');
+router.get("/users/list", async (req, res) => {
+  console.log("api admin users list");
   try {
     let users = await Users.find();
     if (users.length < 1) {
       return res.status(400).json({
         success: false,
-        error: 'No users in collection'
+        error: "No users in collection"
       });
     }
 
     res.json({ success: true, users: users });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
 // @route    POST api/admin/games/delete/:humanId
 // @desc     Delete current game
 // @access   Public
-router.post('/games/delete/:humanId', async (req, res) => {
-  console.log('api admin games delete');
+router.post("/games/delete/:humanId", async (req, res) => {
+  console.log("api admin games delete");
   let humId = req.params.humanId;
   try {
     const gameInGames = await Games.findOneAndDelete({ humanId: humId });
@@ -504,7 +504,7 @@ router.post('/games/delete/:humanId', async (req, res) => {
 
     const gameInGameHistory = await GameHistory.findOneAndUpdate(
       { humanId: humId },
-      { status: 'inHistory' },
+      { status: "inHistory" },
       { upsert: false },
       null
     );
@@ -518,7 +518,7 @@ router.post('/games/delete/:humanId', async (req, res) => {
     res.json({ success: true, deleted: humId });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
