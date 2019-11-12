@@ -101,6 +101,13 @@ autoexec = async (user, game, clickTime) => {
     return;
   }
 };
+
+checkAutoBettings = async () => {
+  console.log('checkAutoBettings');
+  let allGames = await AutoBetting.find();
+  return allGames;
+};
+
 // Routes
 router.post('/', async (req, res) => {
   const user = req.body.userId;
