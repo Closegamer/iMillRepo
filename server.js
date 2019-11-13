@@ -8,16 +8,11 @@ const app = express();
 const http = require("http");
 const server = http.createServer(app);
 const io = socketIO(server);
-// const cron = require('node-cron');
 const cp = require("child_process");
 
 // Initial autobetting grab
 const autobettings = require("./routes/api/autobettings");
 const child_autobettings = require("./routes/api/child_autobettings");
-
-// cron.schedule('*/5 * * * * *', () => {
-//   autoexec(null, null, null);
-// });
 
 // Connect Database
 const dbConnect = async () => {
@@ -30,7 +25,7 @@ dbConnect();
 const initialAutoBettings = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
   const intervalsGoingOn = ["allIntervals: "];
-  console.log("initialAutoBettingsData at server: ", initialAutoBettingsData);
+  // console.log("initialAutoBettingsData at server: ", initialAutoBettingsData);
   if (initialAutoBettingsData.length > 0) {
     // console.log("initialAutoBettingsData: ", initialAutoBettingsData);
     for (var i = 0; i < initialAutoBettingsData.length; i++) {
@@ -44,7 +39,10 @@ const initialAutoBettings = async () => {
 
       var stringName = "worker_process" + i;
       shuttle.push(stringName);
-
+      // console.log(
+      //   "initialAutoBettingsData.length before: ",
+      //   initialAutoBettingsData.length
+      // );
       console.log("shuttle before: ", shuttle);
       var stringName = cp.fork("./routes/api/child_autobettings", [
         initialAutoBettingsData[i]["hash"],
