@@ -24,25 +24,25 @@ process.on("message", async message => {
 
   let foundGame = await Games.findById({ _id: game });
 
-  console.log("foundGame: ", foundGame);
+  // console.log("foundGame: ", foundGame);
   const gamesToRefresh = [];
 
   const currentUser = await User.findById({ _id: user });
-  console.log("currentUser: ", currentUser);
+  // console.log("currentUser: ", currentUser);
   const singleGame = foundGame;
-  console.log("singleGame: ", singleGame);
+  // console.log("singleGame: ", singleGame);
 
   const lastClick = singleGame.lastClick;
-  console.log("lastClick: ", lastClick);
+  // console.log("lastClick: ", lastClick);
   const timeToClick = lastClick + clickTime * 1000;
   const currentDate = Date.now();
 
   if (singleGame.winner != currentUser.nick) {
     if (currentDate >= timeToClick) {
       gamesToRefresh.push(singleGame);
-      console.log("gamesToRefresh: ", gamesToRefresh);
+      // console.log("gamesToRefresh: ", gamesToRefresh);
       // contribute
-      console.log("api autobetting contribute by autoexec ");
+      // console.log("api autobetting contribute by autoexec ");
 
       try {
         const chosenGame = await Games.findOne({ _id: singleGame._id });
@@ -100,17 +100,14 @@ process.on("message", async message => {
     console.log("same user - hold turn");
   }
 
-  // дернуть сокет отсюда
   const socket = socketIOClient("http://localhost:4001");
   socket.emit("playgroundRefresh", gamesToRefresh);
-  // console.log(gamesToRefresh);
-  return;
-
-  var backPackage = hash + " - calculated";
 
   process.send({
-    foo: "returned from child: " + backPackage,
+    foo: gamesToRefresh,
     arg: process.argv[2]
   });
+
   process.exit();
+  return;
 });

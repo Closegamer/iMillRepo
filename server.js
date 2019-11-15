@@ -39,8 +39,9 @@ const autoexec = async () => {
       ]);
 
       forkedChild.on("message", function(message) {
-        console.log("PARENT sent message to child: " + message.arg);
-        console.log("PARENT got message from child: " + message.foo);
+        // console.log("PARENT sent message to child: " + message.arg);
+        console.log("PARENT got message from child");
+        io.sockets.emit("playgroundRefresh", message.foo);
       });
 
       forkedChild.send({ package: shuttle });
@@ -53,7 +54,7 @@ const autoexec = async () => {
 
 setInterval(() => {
   autoexec();
-}, 1000);
+}, 5000);
 
 // Init Middleware
 app.use(
