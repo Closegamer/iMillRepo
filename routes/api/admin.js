@@ -177,7 +177,8 @@ router.post("/games/reactor-switch", async (req, res) => {
           newRecord = new AutoBetting({
             user: person.id,
             game: gameToReactorOn,
-            time: clickTime
+            hash: person.id + gameToReactorOn["_id"],
+            clickTime
           });
 
           await newRecord.save();
