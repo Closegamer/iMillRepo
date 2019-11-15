@@ -8,11 +8,8 @@ const app = express();
 const http = require("http");
 const server = http.createServer(app);
 const io = socketIO(server);
-const cp = require("child_process");
-
-// Initial autobetting grab
+const child_process = require("child_process");
 const autobettings = require("./routes/api/autobettings");
-const child_autobettings = require("./routes/api/child_autobettings");
 
 // Connect Database
 const dbConnect = async () => {
@@ -21,8 +18,7 @@ const dbConnect = async () => {
 
 dbConnect();
 
-// initial autobettings
-const initialAutoBettings = async () => {
+const autoexec = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
   const intervalsGoingOn = ["allIntervals: "];
   // console.log("initialAutoBettingsData at server: ", initialAutoBettingsData);
@@ -37,27 +33,27 @@ const initialAutoBettings = async () => {
       shuttle.push(initialAutoBettingsData[i]["clickTime"]);
       shuttle.push(intervalsGoingOn);
 
-      var stringName = "worker_process" + i;
-      shuttle.push(stringName);
-      // console.log(
-      //   "initialAutoBettingsData.length before: ",
-      //   initialAutoBettingsData.length
-      // );
-      console.log("shuttle before: ", shuttle);
-      var stringName = cp.fork("./routes/api/child_autobettings", [
-        initialAutoBettingsData[i]["hash"],
+      // console.log("shuttle before sending: ", shuttle);
+      const forkedChild = child_process.fork("./routes/api/child_test.js", [
         shuttle
       ]);
 
-      stringName.on("close", function(code) {
-        console.log("child process exited with code " + code);
+      forkedChild.on("message", function(message) {
+        console.log("PARENT sent message to child: " + message.arg);
+        console.log("PARENT got message from child: " + message.foo);
       });
+
+      forkedChild.send({ package: shuttle });
     }
-    console.log("intervalsGoingOn at server: ", intervalsGoingOn);
+    // console.log("intervalsGoingOn at server: ", intervalsGoingOn);
+  } else {
+    console.log("no autobettings found");
   }
 };
 
-initialAutoBettings();
+setInterval(() => {
+  autoexec();
+}, 1000);
 
 // Init Middleware
 app.use(

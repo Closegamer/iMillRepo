@@ -2,105 +2,118 @@ const express = require("express");
 const router = express.Router();
 const config = require("config");
 const AutoBetting = require("../../models/AutoBetting");
+const Games = require("../../models/Games");
 const socketIOClient = require("socket.io-client");
 const configClient = require("../../client/src/config.json");
 
 console.log("AutoBetting control is here");
 
-// autoexec
-autoexec = async (user, game, clickTime) => {
-  if (user == null && game == null && clickTime == null) {
-    console.log("autoexec null params");
+// autoexec = (user, game, hash, clickTime) => {
+//   console.log("autoexec");
+//   console.log("autoexec game: ", game);
 
-    // запуск автобеттинга без параметра
+//   let gameFound = Games.findById("5dce44c62da65a37f0313a6e");
 
-    let allGames = await AutoBetting.find();
+//   console.log("gameFound: ", gameFound);
 
-    console.log("cron is running on server");
+//   const gamesToRefresh = [];
 
-    const gamesToRefresh = [];
+//   const allGamesPrepared = [];
+//   // allGamesPrepared.push(gameFound);
+//   // allGames.forEach(autoBettingGame => {
+//   //   allGamesPrepared.push(autoBettingGame["humanId"]);
+//   // });
+//   console.log(
+//     "allGamesPrepared inside autoexec: ==============================> start"
+//   );
+//   console.log(allGamesPrepared);
+//   console.log(
+//     "allGamesPrepared inside autoexec: ==============================> end"
+//   );
+//   // for (var q = 0; q < allGames.length; q++) {
+//   //   const currentUser = allGames[q].user;
+//   //   console.log("allGames: ", allGames[q]);
+//   //   console.log("currentUser: ", currentUser);
+//   //   const singleGame = allGames[q].game;
+//   //   console.log("singleGame: ", singleGame);
+//   //   const clickTime = allGames[q].clickTime;
+//   //   console.log("clickTime: ", clickTime);
 
-    for (var q = 0; q < allGames.length; q++) {
-      const currentUser = allGames[q].user[0];
-      const singleGame = allGames[q].game[0];
-      const clickTime = allGames[q].clickTime;
+//   //   const lastClick = singleGame.lastClick;
+//   //   console.log("lastClick: ", lastClick);
+//   //   const timeToClick = lastClick + clickTime * 1000;
+//   //   const currentDate = Date.now();
 
-      const lastClick = singleGame.lastClick;
-      const timeToClick = lastClick + clickTime * 1000;
-      const currentDate = Date.now();
+//   //   if (singleGame.winner != currentUser.nick) {
+//   //     if (currentDate >= timeToClick) {
+//   //       gamesToRefresh.push(singleGame);
 
-      if (singleGame.winner != currentUser.nick) {
-        if (currentDate >= timeToClick) {
-          gamesToRefresh.push(singleGame);
+//   //       // contribute
+//   //       console.log("api autobetting contribute by autoexec ");
+//   //       try {
+//   //         const chosenGame = await Games.findOne({ _id: singleGame._id });
 
-          // contribute
-          console.log("api autobetting contribute by autoexec ");
-          try {
-            const chosenGame = await Games.findOne({ _id: singleGame._id });
+//   //         if (chosenGame.status == "opened") {
+//   //           const balance = currentUser.balance;
 
-            if (chosenGame.status == "opened") {
-              const balance = currentUser.balance;
+//   //           const newValue = balance - chosenGame.betSize;
 
-              const newValue = balance - chosenGame.betSize;
+//   //           if (newValue > 0) {
+//   //             await Games.updateOne(
+//   //               { _id: singleGame._id },
+//   //               {
+//   //                 totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+//   //                 currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
+//   //                 winner: currentUser.nick,
+//   //                 lastClick: currentDate
+//   //               }
+//   //             );
 
-              if (newValue > 0) {
-                await Games.updateOne(
-                  { _id: singleGame._id },
-                  {
-                    totalIncome: chosenGame.totalIncome + chosenGame.betSize,
-                    currentPrice:
-                      chosenGame.currentPrice + chosenGame.singleStep,
-                    winner: currentUser.nick,
-                    lastClick: currentDate
-                  }
-                );
+//   //             const userContribution = chosenGame.betSize;
 
-                const userContribution = chosenGame.betSize;
+//   //             const userDiscount =
+//   //               (userContribution - chosenGame.singleStep) / 4;
 
-                const userDiscount =
-                  (userContribution - chosenGame.singleStep) / 4;
+//   //             const updatedUser = await User.findOne({
+//   //               _id: currentUser._id
+//   //             });
 
-                const updatedUser = await User.findOne({
-                  _id: currentUser._id
-                });
+//   //             const userOverallContribution = updatedUser.contribution;
 
-                const userOverallContribution = updatedUser.contribution;
+//   //             const userOverallDiscount = updatedUser.discount;
 
-                const userOverallDiscount = updatedUser.discount;
+//   //             const userOverallBalance = updatedUser.balance;
 
-                const userOverallBalance = updatedUser.balance;
+//   //             console.log("userContribution", userContribution);
+//   //             await User.updateOne(
+//   //               { _id: currentUser._id },
+//   //               {
+//   //                 contribution: userOverallContribution + userContribution,
+//   //                 discount: userOverallDiscount + userDiscount,
+//   //                 balance: userOverallBalance - userContribution
+//   //               }
+//   //             );
+//   //           } else {
+//   //             console.log("user " + currentUser.nick + " is out of money");
+//   //           }
+//   //         } else {
+//   //           console.log("wrong game status to autoexec");
+//   //         }
+//   //       } catch (err) {
+//   //         console.error("some error with autoexe contrinute");
+//   //       }
+//   //     }
+//   //   } else {
+//   //     console.log("same user - hold turn");
+//   //   }
+//   // }
 
-                console.log("userContribution", userContribution);
-                await User.updateOne(
-                  { _id: currentUser._id },
-                  {
-                    contribution: userOverallContribution + userContribution,
-                    discount: userOverallDiscount + userDiscount,
-                    balance: userOverallBalance - userContribution
-                  }
-                );
-              } else {
-                console.log("user " + currentUser.nick + " is out of money");
-              }
-            } else {
-              console.log("wrong game status to autoexec");
-            }
-          } catch (err) {
-            console.error("some error with autoexe contrinute");
-          }
-        }
-      } else {
-        console.log("same user - hold turn");
-      }
-    }
-
-    // дернуть сокет отсюда
-    const socket = socketIOClient("http://localhost:4001");
-    socket.emit("playgroundRefresh", gamesToRefresh);
-    // console.log(gamesToRefresh);
-    return;
-  }
-};
+//   // // дернуть сокет отсюда
+//   // const socket = socketIOClient("http://localhost:4001");
+//   // socket.emit("playgroundRefresh", gamesToRefresh);
+//   // // console.log(gamesToRefresh);
+//   // return;
+// };
 
 checkAutoBettings = async () => {
   console.log("checkAutoBettings");
