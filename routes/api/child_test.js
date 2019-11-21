@@ -12,6 +12,8 @@ const dbConnect = async () => {
 
 dbConnect();
 
+console.log("child process started: ", process.pid);
+
 process.on("message", async message => {
   const shuttle = message.package;
   const shuttle2 = String(shuttle);
@@ -100,14 +102,14 @@ process.on("message", async message => {
     console.log("same user - hold turn");
   }
 
-  const socket = socketIOClient("http://localhost:4001");
-  socket.emit("playgroundRefresh", gamesToRefresh);
+  // const socket = socketIOClient("http://localhost:4001");
+  // socket.emit("playgroundRefresh", gamesToRefresh);
 
   process.send({
     foo: gamesToRefresh,
     arg: process.argv[2]
   });
 
-  process.exit();
+  process.exit(process.pid);
   return;
 });

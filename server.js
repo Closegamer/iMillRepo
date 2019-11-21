@@ -38,13 +38,17 @@ const autoexec = async () => {
         shuttle
       ]);
 
+      forkedChild.send({ package: shuttle });
+
       forkedChild.on("message", function(message) {
         // console.log("PARENT sent message to child: " + message.arg);
-        console.log("PARENT got message from child");
+        // console.log("PARENT got message from child");
         io.sockets.emit("playgroundRefresh", message.foo);
       });
 
-      forkedChild.send({ package: shuttle });
+      forkedChild.on("exit", function(pid) {
+        console.log("process exited: ", pid);
+      });
     }
     // console.log("intervalsGoingOn at server: ", intervalsGoingOn);
   } else {
