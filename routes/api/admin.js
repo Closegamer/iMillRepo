@@ -115,11 +115,11 @@ router.post("/games/status-change", async (req, res) => {
   }
 });
 
-// @route    POST api/admin/games/reactor-switch
+// @route    POST api/admin/games/reactor-switch Poli
 // @desc     Changing game reactor state
 // @access   Public
 
-router.post("/games/reactor-switch", async (req, res) => {
+router.post("/games/reactor-switch2", async (req, res) => {
   console.log("api admin games reactor-switch ");
 
   const game = req.body.game;
@@ -199,6 +199,103 @@ router.post("/games/reactor-switch", async (req, res) => {
             });
           }
         });
+      }
+
+      // конец реактора
+
+      res.json({
+        success: true,
+        humanId: game.humanId,
+        reactor: reactorSwitch
+      });
+    }
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
+// @route    POST api/admin/games/reactor-switch mono
+// @desc     Changing game reactor state
+// @access   Public
+
+router.post("/games/reactor-switch", async (req, res) => {
+  console.log("api admin games reactor-switch mono");
+
+  const game = req.body.game;
+  // const humanId = req.body.humanId;
+  const reactorSwitch = req.body.reactorSwitch;
+  console.log("reactor position: ", reactorSwitch);
+  console.log("reactor game: ", game);
+  console.log("reactor position: ", reactorSwitch);
+  // const status = req.body.status;
+
+  try {
+    let gameToReactor = null;
+
+    if (!game) {
+      return res.status(400).json({
+        success: false,
+        error: "No game to update"
+      });
+    } else {
+      gameToReactor = await Games.findOneAndUpdate(
+        { humanId: game.humanId },
+        { reactor: reactorSwitch },
+        { upsert: false },
+        null
+      );
+
+      // реактор здесь
+
+      const gameToReactorOn = game._id;
+      const reactor = await Users.findOne({
+        stuff: "yes"
+      });
+
+      if (reactorSwitch == "on" && reactor) {
+        function getRandomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        let newRecord = null;
+
+        const isRecord = await AutoBetting.findOne({
+          user: person.id,
+          game: gameToReactorOn
+        });
+
+        if (isRecord) {
+          await AutoBetting.findOneAndDelete({
+            user: person.id,
+            game: gameToReactorOn
+          });
+        }
+
+        let clickTime = getRandomInt(2, 13);
+
+        newRecord = new AutoBetting({
+          user: person.id,
+          game: gameToReactorOn,
+          hash: person.id + gameToReactorOn["_id"],
+          clickTime
+        });
+
+        await newRecord.save();
+      }
+
+      if (reactorSwitch == "off") {
+        const isRecord = await AutoBetting.findOne({
+          user: person.id,
+          game: gameToReactorOn
+        });
+
+        if (isRecord) {
+          await AutoBetting.findOneAndDelete({
+            user: person.id,
+            game: gameToReactorOn
+          });
+        }
       }
 
       // конец реактора

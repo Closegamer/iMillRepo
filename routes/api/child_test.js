@@ -22,7 +22,23 @@ process.on("message", async message => {
   const user = shuttle3[0];
   const game = shuttle3[1];
   const hash = shuttle3[2];
-  const clickTime = shuttle3[3];
+  let clickTime = shuttle3[3];
+
+  let reactorStuff = [
+    "Dyatlov",
+    "Andrew",
+    "MaminSibiryak",
+    "Paustovskiy",
+    "BredPitt",
+    "Semen",
+    "Arkadiy",
+    "Sveta",
+    "Persefona",
+    "Zara",
+    "Bershka",
+    "iPhonka",
+    "ManInBlack"
+  ];
 
   let foundGame = await Games.findById({ _id: game });
 
@@ -36,6 +52,17 @@ process.on("message", async message => {
 
   const lastClick = singleGame.lastClick;
   // console.log("lastClick: ", lastClick);
+
+  function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  if (currentUser.stuff == "yes") {
+    nickValue = Math.floor(Math.random() * reactorStuff.length);
+    currentUser.nick = reactorStuff[nickValue];
+    clickTime = getRandomInt(2, 13);
+  }
+
   const timeToClick = lastClick + clickTime * 1000;
   const currentDate = Date.now();
 
