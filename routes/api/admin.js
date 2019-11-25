@@ -101,6 +101,12 @@ router.post("/games/status-change", async (req, res) => {
         { upsert: false },
         null
       );
+
+      if (newStatus == "closed") {
+        await AutoBetting.findOneAndDelete({
+          game: game.id
+        });
+      }
     }
 
     res.json({
@@ -221,13 +227,12 @@ router.post("/games/reactor-switch2", async (req, res) => {
 
 router.post("/games/reactor-switch", async (req, res) => {
   console.log("api admin games reactor-switch mono");
-
+  console.log(req.body);
   const game = req.body.game;
   // const humanId = req.body.humanId;
   const reactorSwitch = req.body.reactorSwitch;
   console.log("reactor position: ", reactorSwitch);
   console.log("reactor game: ", game);
-  console.log("reactor position: ", reactorSwitch);
   // const status = req.body.status;
 
   try {
@@ -261,13 +266,13 @@ router.post("/games/reactor-switch", async (req, res) => {
         let newRecord = null;
 
         const isRecord = await AutoBetting.findOne({
-          user: person.id,
+          user: reactor.id,
           game: gameToReactorOn
         });
 
         if (isRecord) {
           await AutoBetting.findOneAndDelete({
-            user: person.id,
+            user: reactor.id,
             game: gameToReactorOn
           });
         }
@@ -275,9 +280,9 @@ router.post("/games/reactor-switch", async (req, res) => {
         let clickTime = getRandomInt(2, 13);
 
         newRecord = new AutoBetting({
-          user: person.id,
+          user: reactor.id,
           game: gameToReactorOn,
-          hash: person.id + gameToReactorOn["_id"],
+          hash: reactor.id + gameToReactorOn["_id"],
           clickTime
         });
 
@@ -286,13 +291,13 @@ router.post("/games/reactor-switch", async (req, res) => {
 
       if (reactorSwitch == "off") {
         const isRecord = await AutoBetting.findOne({
-          user: person.id,
+          user: reactor.id,
           game: gameToReactorOn
         });
 
         if (isRecord) {
           await AutoBetting.findOneAndDelete({
-            user: person.id,
+            user: reactor.id,
             game: gameToReactorOn
           });
         }
