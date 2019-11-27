@@ -290,17 +290,10 @@ router.post("/games/reactor-switch", async (req, res) => {
       }
 
       if (reactorSwitch == "off") {
-        const isRecord = await AutoBetting.findOne({
+        await AutoBetting.findOneAndDelete({
           user: reactor.id,
           game: gameToReactorOn
         });
-
-        if (isRecord) {
-          await AutoBetting.findOneAndDelete({
-            user: reactor.id,
-            game: gameToReactorOn
-          });
-        }
       }
 
       // конец реактора

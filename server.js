@@ -20,7 +20,6 @@ dbConnect();
 
 const autoexec = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
-  const intervalsGoingOn = ["allIntervals: "];
   // console.log("initialAutoBettingsData at server: ", initialAutoBettingsData);
   if (initialAutoBettingsData.length > 0) {
     // console.log("initialAutoBettingsData: ", initialAutoBettingsData);
@@ -31,7 +30,6 @@ const autoexec = async () => {
       shuttle.push(initialAutoBettingsData[i]["game"]);
       shuttle.push(initialAutoBettingsData[i]["hash"]);
       shuttle.push(initialAutoBettingsData[i]["clickTime"]);
-      shuttle.push(intervalsGoingOn);
 
       // console.log("shuttle before sending: ", shuttle);
       const forkedChild = child_process.fork("./routes/api/child_test.js", [

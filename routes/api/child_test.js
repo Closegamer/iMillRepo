@@ -40,18 +40,16 @@ process.on("message", async message => {
     "ManInBlack"
   ];
 
-  let foundGame = await Games.findById({ _id: game });
-
-  // console.log("foundGame: ", foundGame);
   const gamesToRefresh = [];
-
+  let lastClick = null;
+  const singleGame = await Games.findById({ _id: game });
   const currentUser = await User.findById({ _id: user });
-  // console.log("currentUser: ", currentUser);
-  const singleGame = foundGame;
-  // console.log("singleGame: ", singleGame);
 
-  const lastClick = singleGame.lastClick;
-  // console.log("lastClick: ", lastClick);
+  if (!singleGame.lastClick) {
+    lastClick = 1574877398854;
+  } else {
+    lastClick = singleGame.lastClick;
+  }
 
   function getRandomInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -68,45 +66,35 @@ process.on("message", async message => {
 
   if (singleGame.winner != currentUser.nick) {
     if (currentDate >= timeToClick) {
-      gamesToRefresh.push(singleGame);
-      // console.log("gamesToRefresh: ", gamesToRefresh);
       // contribute
-      // console.log("api autobetting contribute by autoexec ");
-
       try {
-        const chosenGame = await Games.findOne({ _id: singleGame._id });
-
-        if (chosenGame.status == "opened") {
+        if (singleGame.status == "opened") {
           const balance = currentUser.balance;
 
-          const newValue = balance - chosenGame.betSize;
+          const newValue = balance - singleGame.betSize;
 
           if (newValue > 0) {
             await Games.updateOne(
               { _id: singleGame._id },
               {
-                totalIncome: chosenGame.totalIncome + chosenGame.betSize,
-                currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
+                totalIncome: singleGame.totalIncome + singleGame.betSize,
+                currentPrice: singleGame.currentPrice + singleGame.singleStep,
                 winner: currentUser.nick,
                 lastClick: currentDate
               }
             );
 
-            const userContribution = chosenGame.betSize;
+            const userContribution = singleGame.betSize;
 
-            const userDiscount = (userContribution - chosenGame.singleStep) / 4;
+            const userDiscount = (userContribution - singleGame.singleStep) / 4;
 
-            const updatedUser = await User.findOne({
-              _id: currentUser._id
-            });
+            const userOverallContribution = currentUser.contribution;
 
-            const userOverallContribution = updatedUser.contribution;
+            const userOverallDiscount = currentUser.discount;
 
-            const userOverallDiscount = updatedUser.discount;
+            const userOverallBalance = currentUser.balance;
 
-            const userOverallBalance = updatedUser.balance;
-
-            console.log("userContribution", userContribution);
+            // console.log("userContribution", userContribution);
             await User.updateOne(
               { _id: currentUser._id },
               {
@@ -121,6 +109,8 @@ process.on("message", async message => {
         } else {
           console.log("wrong game status to autoexec");
         }
+
+        gamesToRefresh.push(singleGame);
       } catch (err) {
         console.error("some error with autoexe contrinute");
       }
