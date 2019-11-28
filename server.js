@@ -20,9 +20,7 @@ dbConnect();
 
 const autoexec = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
-  // console.log("initialAutoBettingsData at server: ", initialAutoBettingsData);
   if (initialAutoBettingsData.length > 0) {
-    // console.log("initialAutoBettingsData: ", initialAutoBettingsData);
     for (var i = 0; i < initialAutoBettingsData.length; i++) {
       const shuttle = [];
 
@@ -31,7 +29,6 @@ const autoexec = async () => {
       shuttle.push(initialAutoBettingsData[i]["hash"]);
       shuttle.push(initialAutoBettingsData[i]["clickTime"]);
 
-      // console.log("shuttle before sending: ", shuttle);
       const forkedChild = child_process.fork("./routes/api/child_test.js", [
         shuttle
       ]);
@@ -39,8 +36,6 @@ const autoexec = async () => {
       forkedChild.send({ package: shuttle });
 
       forkedChild.on("message", function(message) {
-        // console.log("PARENT sent message to child: " + message.arg);
-        // console.log("PARENT got message from child");
         io.sockets.emit("playgroundRefresh", message.foo);
       });
 
@@ -48,7 +43,6 @@ const autoexec = async () => {
         console.log("process exited: ", pid);
       });
     }
-    // console.log("intervalsGoingOn at server: ", intervalsGoingOn);
   } else {
     console.log("no autobettings found");
   }

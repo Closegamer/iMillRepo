@@ -70,7 +70,6 @@ process.on("message", async message => {
       try {
         if (singleGame.status == "opened") {
           const balance = currentUser.balance;
-
           const newValue = balance - singleGame.betSize;
 
           if (newValue > 0) {
@@ -85,16 +84,11 @@ process.on("message", async message => {
             );
 
             const userContribution = singleGame.betSize;
-
             const userDiscount = (userContribution - singleGame.singleStep) / 4;
-
             const userOverallContribution = currentUser.contribution;
-
             const userOverallDiscount = currentUser.discount;
-
             const userOverallBalance = currentUser.balance;
 
-            // console.log("userContribution", userContribution);
             await User.updateOne(
               { _id: currentUser._id },
               {
@@ -112,7 +106,7 @@ process.on("message", async message => {
 
         gamesToRefresh.push(singleGame);
       } catch (err) {
-        console.error("some error with autoexe contrinute");
+        console.error("some error with autoexec contrinute");
       }
     }
   } else {
