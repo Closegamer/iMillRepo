@@ -8,40 +8,97 @@ const app = express();
 const http = require("http");
 const server = http.createServer(app);
 const io = socketIO(server);
-const child_process = require("child_process");
 const autobettings = require("./routes/api/autobettings");
+
+const {
+  Worker,
+  isMainThread,
+  parentPort,
+  workerData
+} = require("worker_threads");
+
+const request = require("request");
 
 // Connect Database
 const dbConnect = async () => {
   await connectDB();
 };
 
-dbConnect();
+let db = dbConnect();
 
 const autoexec = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
   if (initialAutoBettingsData.length > 0) {
-    for (var i = 0; i < initialAutoBettingsData.length; i++) {
+    for (var q = 0; q < initialAutoBettingsData.length; q++) {
       const shuttle = [];
 
-      shuttle.push(initialAutoBettingsData[i]["user"]);
-      shuttle.push(initialAutoBettingsData[i]["game"]);
-      shuttle.push(initialAutoBettingsData[i]["hash"]);
-      shuttle.push(initialAutoBettingsData[i]["clickTime"]);
+      shuttle.push(initialAutoBettingsData[q]["user"]);
+      shuttle.push(initialAutoBettingsData[q]["game"]);
+      shuttle.push(initialAutoBettingsData[q]["clickTime"]);
 
-      const forkedChild = child_process.fork("./routes/api/child_test.js", [
-        shuttle
-      ]);
+      const min = 2;
+      let primes = [];
 
-      forkedChild.send({ package: shuttle });
+      function generatePrimes(start, range) {
+        let isPrime = true;
+        let end = start + range;
+        for (let i = start; i < end; i++) {
+          for (let j = min; j < Math.sqrt(end); j++) {
+            if (i !== j && i % j === 0) {
+              isPrime = false;
+              break;
+            }
+          }
+          if (isPrime) {
+            primes.push(i);
+          }
+          isPrime = true;
+        }
+      }
 
-      forkedChild.on("message", function(message) {
-        io.sockets.emit("playgroundRefresh", message.foo);
-      });
+      if (isMainThread) {
+        const max = 1e7;
+        const threadCount = initialAutoBettingsData.length;
+        const threads = new Set();
 
-      forkedChild.on("exit", function(pid) {
-        console.log("process exited: ", pid);
-      });
+        console.log(`Running with ${threadCount} threads...`);
+
+        const range = Math.ceil((max - min) / threadCount);
+
+        let start = min;
+
+        const myStart = start;
+
+        threads.add(
+          new Worker("./routes/api/worker.js", {
+            workerData: {
+              start: myStart,
+              range,
+              gameCount: q,
+              load: shuttle
+            }
+          })
+        );
+
+        for (let worker of threads) {
+          worker.on("error", err => {
+            throw err;
+          });
+          worker.on("exit", () => {
+            threads.delete(worker);
+            console.log(`Thread exiting, ${threads.size} running...`);
+          });
+          worker.on("message", msg => {
+            console.log(
+              "Message from Worker " + msg.pid + "for " + msg.gameCount + ": ",
+              msg.result
+            );
+          });
+        }
+      } else {
+        generatePrimes(workerData.start, workerData.range);
+        parentPort.postMessage(primes);
+      }
     }
   } else {
     console.log("no autobettings found");
