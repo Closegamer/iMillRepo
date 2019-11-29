@@ -61,7 +61,7 @@ const autoexec = async () => {
         const threadCount = initialAutoBettingsData.length;
         const threads = new Set();
 
-        console.log(`Running with ${threadCount} threads...`);
+        // console.log(`Running with ${threadCount} threads...`);
 
         const range = Math.ceil((max - min) / threadCount);
 
@@ -86,14 +86,11 @@ const autoexec = async () => {
           });
           worker.on("exit", () => {
             threads.delete(worker);
-            console.log(`Thread exiting, ${threads.size} running...`);
+            // console.log(`Thread exiting, ${threads.size} running...`);
           });
-          worker.on("message", msg => {
-            console.log(
-              "Message from Worker " + msg.pid + "for " + msg.gameCount + ": ",
-              msg.result
-            );
-          });
+          // worker.on("message", msg => {
+          // console.log("Message from Worker " + msg.pid + "for " + msg.gameCount + ": ", msg.result);
+          // });
         }
       } else {
         generatePrimes(workerData.start, workerData.range);
@@ -147,10 +144,10 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
 
 io.on("connection", socket => {
-  console.log("User connected");
+  // console.log("User connected");
 
   socket.on("disconnect", () => {
-    console.log("user disconnected");
+    // console.log("user disconnected");
   });
   socket.on("alert", msg => {
     console.log("Alert is given with message: ", msg);
@@ -181,7 +178,7 @@ io.on("connection", socket => {
     io.sockets.emit("timerSync", game);
   });
   socket.on("playgroundRefresh", games => {
-    console.log("server: " + games.length + " games to be refreshed");
+    // console.log("server: " + games.length + " games to be refreshed");
     io.sockets.emit("playgroundRefresh", games);
   });
 });
