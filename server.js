@@ -9,7 +9,7 @@ const http = require("http");
 const server = http.createServer(app);
 const io = socketIO(server);
 const autobettings = require("./routes/api/autobettings");
-
+const os = require("os");
 const {
   Worker,
   isMainThread,
@@ -18,93 +18,78 @@ const {
 } = require("worker_threads");
 
 const request = require("request");
+const threadCount = os.cpus().length;
 
 // Connect Database
 const dbConnect = async () => {
   await connectDB();
 };
 
-let db = dbConnect();
+dbConnect();
+
+// const coresCount = async () => {
+//   const cores = os.cpus().length;
+//   console.log('cpu cores: ', cores);
+
+//   return cores;
+// }
+
+// coresCount();
 
 const autoexec = async () => {
   const initialAutoBettingsData = await checkAutoBettings();
-  if (initialAutoBettingsData.length > 0) {
-    for (var q = 0; q < initialAutoBettingsData.length; q++) {
-      const shuttle = [];
 
-      shuttle.push(initialAutoBettingsData[q]["user"]);
-      shuttle.push(initialAutoBettingsData[q]["game"]);
-      shuttle.push(initialAutoBettingsData[q]["clickTime"]);
-
-      const min = 2;
+  const compute_primes = async (start, range) => {
+    return new Promise((resolve, reject) => {
       let primes = [];
-
-      function generatePrimes(start, range) {
-        let isPrime = true;
-        let end = start + range;
-        for (let i = start; i < end; i++) {
-          for (let j = min; j < Math.sqrt(end); j++) {
-            if (i !== j && i % j === 0) {
-              isPrime = false;
-              break;
-            }
-          }
-          if (isPrime) {
-            primes.push(i);
-          }
-          isPrime = true;
+      console.log(`adding worker (${start} => ${start + range})`);
+      for (var t = 0; t < threadCount; t++) {
+        var shuttle = [];
+        for (var s = 0; s < range; s++) {
+          shuttle.push(initialAutoBettingsData[s]);
         }
+        console.log("shuttle: ", s);
+        console.log("range: ", range);
+        console.log("threadCount: ", threadCount);
+        // const worker = new Worker("./routes/api/worker2.js", {
+        //   workerData: { start, range, shuttle }
+        // });
+
+        // worker.on("error", reject);
+        // worker.on("exit", () => resolve(primes));
+        // worker.on("message", msg => {
+        //   primes = primes.concat(msg);
+        // });
       }
+    });
+  };
 
-      if (isMainThread) {
-        const max = 1e7;
-        const threadCount = initialAutoBettingsData.length;
-        const threads = new Set();
+  async function main(params) {
+    const { min, max } = params;
+    const range = Math.ceil((max - min) / threadCount);
+    let start = min < 1 ? 1 : min;
+    const workers = [];
 
-        // console.log(`Running with ${threadCount} threads...`);
+    console.log(`Calculating primes with ${threadCount} threads...`);
 
-        const range = Math.ceil((max - min) / threadCount);
-
-        let start = min;
-
-        const myStart = start;
-
-        threads.add(
-          new Worker("./routes/api/worker.js", {
-            workerData: {
-              start: myStart,
-              range,
-              gameCount: q,
-              load: shuttle
-            }
-          })
-        );
-
-        for (let worker of threads) {
-          worker.on("error", err => {
-            throw err;
-          });
-          worker.on("exit", () => {
-            threads.delete(worker);
-            // console.log(`Thread exiting, ${threads.size} running...`);
-          });
-          // worker.on("message", msg => {
-          // console.log("Message from Worker " + msg.pid + "for " + msg.gameCount + ": ", msg.result);
-          // });
-        }
-      } else {
-        generatePrimes(workerData.start, workerData.range);
-        parentPort.postMessage(primes);
-      }
+    for (let i = 0; i < threadCount - 1; i++) {
+      const myStart = start;
+      workers.push(compute_primes(myStart, range));
+      start += range;
     }
-  } else {
-    console.log("no autobettings found");
+
+    workers.push(compute_primes(start, max - start));
+
+    const primes = await Promise.all(workers);
+    return { primes: primes.flat() };
   }
+
+  main({ max: initialAutoBettingsData.length, min: 1 });
 };
 
-setInterval(() => {
-  autoexec();
-}, 5000);
+// setInterval(() => {
+autoexec();
+// }, 5000);
 
 // Init Middleware
 app.use(
