@@ -29,73 +29,75 @@ dbConnect();
 
 checkAutoBettings = async () => {
   console.log("checkAutoBettings on server");
-  let allGames = await AutoBetting.find();
-  return allGames;
+
 };
 
 const autoexec = async (allGames) => {
-  const compute_primes = async (start, range, games) => {
+  const compute_primes = async (start, range, allGames) => {
     return new Promise((resolve, reject) => {
       let primes = [];
-      console.log(`adding worker (${start} => ${start + range - 1})`);
-      console.log("start before cycle: ", start);
-      console.log("range before cycle: ", range);
-      console.log("threadCount before cycle: ", threadCount);
-      // console.log("games before cycle: ", games);
+      // console.log(`adding worker (${start} => ${start + range - 1})`);
+      // console.log("start before cycle: ", start);
+      // console.log("range before cycle: ", range);
+      // console.log("threadCount before cycle: ", threadCount);
+      // console.log("total allGames: ", allGames.length);
 
         for (var t = 0; t < threadCount; t++) {
-          console.log('threadNumber: ', t);
-          var shuttle = [];
-  
-          for(var q=0; q<games.length; q++){
-            // shuttle.push();
-            console.log('shuttle '+t+' goes to cpu '+t+' and gets game: '+games[q]._id);
+          var bigShuttle = [];
+          var shuttle= [];
+
+          for(var q = start; q < (start + range); q++){
+            if(allGames[q]) {
+              bigShuttle.push({ "user": allGames[q]["user"], "game": allGames[q]["game"], "clickTime": allGames[q]["clickTime"]});
+            }
           }
-          // for (var s = 0; s < range; s++) {
-        //     shuttle.push(initialAutoBettingsData[s]);
-        //   }
-        //   console.log("shuttle: ", s);
-        //   console.log("range: ", range);
-        //   console.log("threadCount: ", threadCount);
-        //   // const worker = new Worker("./routes/api/worker2.js", {
-        //   //   workerData: { start, range, shuttle }
-        //   // });
-  
-        //   // worker.on("error", reject);
-        //   // worker.on("exit", () => resolve(primes));
-        //   // worker.on("message", msg => {
-        //   //   primes = primes.concat(msg);
-          // };
+
+          // console.log("bigShuttle before worker: ", bigShuttle);
+          const worker = new Worker("./routes/api/worker.js", {
+            workerData: {gameCount: q, thread: t, load: bigShuttle}
+          });
+           
+          worker.on("error", reject);
+          worker.on("exit", () => {
+          // console.log('primes '+ primes + ' exited');
+            resolve(primes);
+          });
+          worker.on("message", msg => {
+            // primes = primes.concat(msg);
+            // console.log('primes: ',primes);
+          });
+
+          start = start + range;
         }
-      
     });
   };
 
   async function main(params) {
-    const { min, max, games } = params;
+    const { min, max, allGames } = params;
     const range = Math.ceil(max / threadCount);
-    let start = min < 1 ? 1 : min;
+    let start = min < 0 ? 0 : min;
     const workers = [];
 
     console.log(`Calculating primes with ${threadCount} threads...`);
 
     for (let i = 0; i < threadCount - 1; i++) {
       const myStart = start;
-      workers.push(compute_primes(myStart, range, games));
+      workers.push(compute_primes(myStart, range, allGames));
       start += range;
     }
 
-    workers.push(compute_primes(start, max - start, games));
+    workers.push(compute_primes(start, max - start, allGames));
 
     const primes = await Promise.all(workers);
     return { primes: primes.flat() };
   }
 
-  main({ max: allGames.length, min: 1, games: allGames });
+  main({ max: allGames.length, min: 0, allGames });
 };
 
 setInterval(async () => {
-  const allGames = await checkAutoBettings();
+  let allGames = await AutoBetting.find();
+
   if(allGames.length > 0) {
     autoexec(allGames);
   } else {
