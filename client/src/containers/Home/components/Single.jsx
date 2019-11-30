@@ -135,12 +135,12 @@ class Single extends Component {
         return (
           <MDBContainer className='timerFiguresCont'>
             <MDBRow className='timerLabel'>
-              <MDBCol>часы</MDBCol>
+              {/* <MDBCol>часы</MDBCol> */}
               <MDBCol>минуты</MDBCol>
               <MDBCol>секунды</MDBCol>
             </MDBRow>
             <MDBRow>
-              <MDBCol className='countdownHrs'>{hours}</MDBCol>
+              {/* <MDBCol className='countdownHrs'>{hours}</MDBCol> */}
               <MDBCol className='countdownMin'>{minutes}</MDBCol>
               <MDBCol className='countdownSec'>{seconds}</MDBCol>
             </MDBRow>
@@ -180,8 +180,11 @@ class Single extends Component {
             </p>
             <p className='font-weight-bold blue-text' />
             <p className='font-weight-bold blue-text'>
-              {singleGame.currentPrice} руб.
+              Текущая цена: {singleGame.currentPrice} руб.
             </p>
+            {/* <p className='font-weight-bold blue-text'>
+              Рыночная цена: {singleGame.marketPrice} руб.
+            </p> */}
             <p className='font-weight-bold blue-text'>
               Период: {singleGame.duration} сек
             </p>

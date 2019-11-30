@@ -6,12 +6,6 @@ const Games = require("../../models/Games");
 const socketIOClient = require("socket.io-client");
 const configClient = require("../../client/src/config.json");
 
-checkAutoBettings = async () => {
-  console.log("checkAutoBettings");
-  let allGames = await AutoBetting.find();
-  return allGames;
-};
-
 // Routes
 router.post("/", async (req, res) => {
   const user = req.body.userId;

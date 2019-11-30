@@ -8,7 +8,7 @@ const app = express();
 const http = require("http");
 const server = http.createServer(app);
 const io = socketIO(server);
-const autobettings = require("./routes/api/autobettings");
+// const autobettings = require("./routes/api/autobettings");
 const os = require("os");
 const {
   Worker,
@@ -27,46 +27,53 @@ const dbConnect = async () => {
 
 dbConnect();
 
-// const coresCount = async () => {
-//   const cores = os.cpus().length;
-//   console.log('cpu cores: ', cores);
+checkAutoBettings = async () => {
+  console.log("checkAutoBettings on server");
+  let allGames = await AutoBetting.find();
+  return allGames;
+};
 
-//   return cores;
-// }
-
-// coresCount();
-
-const autoexec = async () => {
-  const initialAutoBettingsData = await checkAutoBettings();
-
-  const compute_primes = async (start, range) => {
+const autoexec = async (allGames) => {
+  const compute_primes = async (start, range, games) => {
     return new Promise((resolve, reject) => {
       let primes = [];
-      console.log(`adding worker (${start} => ${start + range})`);
-      for (var t = 0; t < threadCount; t++) {
-        var shuttle = [];
-        for (var s = 0; s < range; s++) {
-          shuttle.push(initialAutoBettingsData[s]);
-        }
-        console.log("shuttle: ", s);
-        console.log("range: ", range);
-        console.log("threadCount: ", threadCount);
-        // const worker = new Worker("./routes/api/worker2.js", {
-        //   workerData: { start, range, shuttle }
-        // });
+      console.log(`adding worker (${start} => ${start + range - 1})`);
+      console.log("start before cycle: ", start);
+      console.log("range before cycle: ", range);
+      console.log("threadCount before cycle: ", threadCount);
+      // console.log("games before cycle: ", games);
 
-        // worker.on("error", reject);
-        // worker.on("exit", () => resolve(primes));
-        // worker.on("message", msg => {
-        //   primes = primes.concat(msg);
-        // });
-      }
+        for (var t = 0; t < threadCount; t++) {
+          console.log('threadNumber: ', t);
+          var shuttle = [];
+  
+          for(var q=0; q<games.length; q++){
+            // shuttle.push();
+            console.log('shuttle '+t+' goes to cpu '+t+' and gets game: '+games[q]._id);
+          }
+          // for (var s = 0; s < range; s++) {
+        //     shuttle.push(initialAutoBettingsData[s]);
+        //   }
+        //   console.log("shuttle: ", s);
+        //   console.log("range: ", range);
+        //   console.log("threadCount: ", threadCount);
+        //   // const worker = new Worker("./routes/api/worker2.js", {
+        //   //   workerData: { start, range, shuttle }
+        //   // });
+  
+        //   // worker.on("error", reject);
+        //   // worker.on("exit", () => resolve(primes));
+        //   // worker.on("message", msg => {
+        //   //   primes = primes.concat(msg);
+          // };
+        }
+      
     });
   };
 
   async function main(params) {
-    const { min, max } = params;
-    const range = Math.ceil((max - min) / threadCount);
+    const { min, max, games } = params;
+    const range = Math.ceil(max / threadCount);
     let start = min < 1 ? 1 : min;
     const workers = [];
 
@@ -74,22 +81,27 @@ const autoexec = async () => {
 
     for (let i = 0; i < threadCount - 1; i++) {
       const myStart = start;
-      workers.push(compute_primes(myStart, range));
+      workers.push(compute_primes(myStart, range, games));
       start += range;
     }
 
-    workers.push(compute_primes(start, max - start));
+    workers.push(compute_primes(start, max - start, games));
 
     const primes = await Promise.all(workers);
     return { primes: primes.flat() };
   }
 
-  main({ max: initialAutoBettingsData.length, min: 1 });
+  main({ max: allGames.length, min: 1, games: allGames });
 };
 
-// setInterval(() => {
-autoexec();
-// }, 5000);
+setInterval(async () => {
+  const allGames = await checkAutoBettings();
+  if(allGames.length > 0) {
+    autoexec(allGames);
+  } else {
+    console.log('No games for autobetting found');
+  }
+}, 5000);
 
 // Init Middleware
 app.use(
