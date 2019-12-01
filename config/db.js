@@ -11,8 +11,8 @@ const connectDB = async () => {
       useUnifiedTopology: true
     });
 
-    // if (config.util.getEnv("NODE_ENV") !== "test")
-    // console.log("MongoDB Connected...");
+    if (config.util.getEnv("NODE_ENV") !== "test")
+    console.log("MongoDB Connected...");
   } catch (err) {
     console.error(err.message);
     // Exit process with failure
