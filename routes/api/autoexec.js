@@ -25,36 +25,30 @@ const dbConnect = async () => {
 
 dbConnect();
 
-let currentDate = Date.now();
-
 const autoexec = async () => {
-  // console.log("autoexec - threadCount: ", threadCount);
+  // выемка из базы
+  const allAutobettings = await AutoBetting.find();
+  const allGames = await Games.find();
 
   if (isMainThread) {
     // This code is executed in the main thread and not in the worker.
     console.log("MAIN THREAD");
-    console.log("threadCount: ", threadCount);
-
-    // выемка из базы
-    const allAutobettings = await AutoBetting.find();
-    const allGames = await Games.find();
 
     const allAutobettingsCnt = allAutobettings.length;
     const allGamesCnt = allGames.length;
+
     let toProcessing = [];
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
       for (var g = 0; g < allAutobettingsCnt; g++) {
         if (allAutobettings[g]["game"] == allGames[ag]["_id"]) {
           if (allGames[ag]["status"] == "opened") {
-            console.log("pretender found");
+            const currentDate = Date.now();
             if (
               allAutobettings[g]["clickTime"] * 1000 +
                 allGames[ag]["lastClick"] <
               currentDate
             ) {
-              console.log("its time to click");
-
               let reactorStuff = [
                 "Dyatlov",
                 "Andrew",
@@ -71,10 +65,6 @@ const autoexec = async () => {
                 "ManInBlack"
               ];
 
-              function getRandomInt(min, max) {
-                return Math.floor(Math.random() * (max - min + 1)) + min;
-              }
-
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
 
@@ -84,9 +74,6 @@ const autoexec = async () => {
                 nickValue = Math.floor(Math.random() * reactorStuff.length);
                 currentUserNick = reactorStuff[nickValue];
               }
-
-              console.log('allGames[ag]["winner"]: ', allGames[ag]["winner"]);
-              console.log("currentUserNick: ", currentUserNick);
 
               if (allGames[ag]["winner"] != currentUserNick) {
                 const balance = currentUser["balance"];
@@ -110,9 +97,6 @@ const autoexec = async () => {
         }
       }
     }
-
-    console.log("games are ready for processing: ", toProcessing.length);
-    // console.log("games are ready for processing: ", toProcessing);
 
     // Create the worker.
 
@@ -172,21 +156,24 @@ const autoexec = async () => {
       for (var w = 0; w < landedShuttle.length; w++) {
         const userPre = landedShuttle[w]["user"];
         const currentUser = userPre["_doc"];
-        // console.log("WORKER: currentUser: ", currentUser.email);
 
         const gamePre = landedShuttle[w]["game"];
         const singleGame = gamePre["_doc"];
-        // console.log("WORKER: singleGame: ", singleGame.humanId);
+
+        const currentDate = Date.now();
 
         // contribute
-        Games.updateOne(
+        await Games.findOneAndUpdate(
           { humanId: singleGame.humanId },
           {
-            totalIncome: singleGame.totalIncome + singleGame.betSize,
-            currentPrice: singleGame.currentPrice + singleGame.singleStep,
-            winner: currentUser.nick,
-            lastClick: currentDate
-          }
+            $set: {
+              totalIncome: singleGame.totalIncome + singleGame.betSize,
+              currentPrice: singleGame.currentPrice + singleGame.singleStep,
+              winner: currentUser.nick,
+              lastClick: currentDate
+            }
+          },
+          { new: false }
         );
 
         const userContribution = singleGame.betSize;
@@ -195,18 +182,19 @@ const autoexec = async () => {
         const userOverallDiscount = currentUser.discount;
         const userOverallBalance = currentUser.balance;
 
-        User.updateOne(
+        await User.findOneAndUpdate(
           { email: currentUser.email },
           {
-            contribution: userOverallContribution + userContribution,
-            discount: userOverallDiscount + userDiscount,
-            balance: userOverallBalance - userContribution
-          }
+            $set: {
+              contribution: userOverallContribution + userContribution,
+              discount: userOverallDiscount + userDiscount,
+              balance: userOverallBalance - userContribution
+            }
+          },
+          { new: false }
         );
 
         gamesToRefresh.push(singleGame);
-
-        // console.log("game " + singleGame.humanId + " done");
       }
     }
     parentPort.postMessage({
