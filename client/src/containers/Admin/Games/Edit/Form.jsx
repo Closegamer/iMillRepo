@@ -1,8 +1,8 @@
-import React from 'react';
-import { Field, reduxForm } from 'redux-form';
-import { TextField, SelectField, FileField } from '../../../../fields';
-import { MDBBtn } from 'mdbreact';
-import store from '../../../../store';
+import React from "react";
+import { Field, reduxForm } from "redux-form";
+import { TextField, SelectField, FileField } from "../../../../fields";
+import { MDBBtn } from "mdbreact";
+import store from "../../../../store";
 
 let Form = props => {
   const { handleSubmit } = props;
@@ -10,114 +10,122 @@ let Form = props => {
   return (
     <form onSubmit={handleSubmit}>
       <Field
-        name='humanId'
+        name="humanId"
         component={TextField}
-        type='text'
-        label='Id игры (auto)'
+        type="text"
+        label="Id игры (auto)"
         group
         disabled
       />
       <Field
-        name='description'
+        name="description"
         component={TextField}
-        type='text'
-        label='Описание'
+        type="text"
+        label="Описание"
         group
       />
       <Field
-        name='caption'
+        name="caption"
         component={TextField}
-        type='text'
-        label='Название игры или приза'
+        type="text"
+        label="Название игры или приза"
         group
       />
       <Field
-        name='marketPrice'
+        name="marketPrice"
         component={TextField}
-        type='text'
-        label='Рыночная цена приза'
+        type="text"
+        label="Рыночная цена приза"
         group
       />
       <Field
-        name='duration'
+        name="duration"
         component={SelectField}
-        label='Период, секунд'
+        label="Период, секунд"
         group
         options={[
           {
-            text: '15',
+            text: "15",
             value: 15
           },
           {
-            text: '30',
+            text: "30",
             value: 30
           },
           {
-            text: '45',
+            text: "45",
             value: 45
           },
           {
-            text: '88888',
+            text: "60",
+            value: 60
+          },
+          {
+            text: "80",
+            value: 80
+          },
+          {
+            text: "88888",
             value: 88888
           }
         ]}
         search={false}
       />
       <Field
-        name='autoBetting'
+        name="autoBetting"
         component={SelectField}
-        label='Автоставки'
+        label="Автоставки"
         group
         options={[
           {
-            text: 'Да',
-            value: 'on'
+            text: "Да",
+            value: "on"
           },
           {
-            text: 'Нет',
-            value: 'off'
+            text: "Нет",
+            value: "off"
           }
         ]}
         search={false}
       />
       <Field
-        name='betSize'
+        name="betSize"
         component={SelectField}
-        label='Цена участия, рублей'
+        label="Цена участия, рублей"
         group
         options={[
           {
-            text: '10',
+            text: "10",
             value: 10
           },
           {
-            text: '15',
+            text: "15",
             value: 15
           },
           {
-            text: '20',
+            text: "20",
             value: 20
           },
           {
-            text: '30',
+            text: "30",
             value: 30
           },
           {
-            text: '100',
+            text: "100",
             value: 100
           }
         ]}
         search={false}
       />
       <Field
-        name='singleStep'
+        name="singleStep"
         component={TextField}
-        type='text'
-        label='Шаг роста цены, рублей'
+        type="text"
+        label="Шаг роста цены, рублей"
         group
       />
-      <Field name='bigPic' component={FileField} />
-      <MDBBtn type='submit' color='unique'>
+      <Field name="bigPic" component={FileField} />
+      <MDBBtn type="submit" color="unique">
         Создать
       </MDBBtn>
     </form>
@@ -125,7 +133,7 @@ let Form = props => {
 };
 
 Form = reduxForm({
-  form: 'createGame'
+  form: "createGame"
 })(Form);
 
 export default Form;
