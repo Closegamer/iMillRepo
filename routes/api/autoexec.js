@@ -49,33 +49,10 @@ const autoexec = async () => {
                 allGames[ag]["lastClick"] <
               currentDate
             ) {
-              let reactorStuff = [
-                "Dyatlov",
-                "Andrew",
-                "MaminSibiryak",
-                "Paustovskiy",
-                "BredPitt",
-                "Semen",
-                "Arkadiy",
-                "Sveta",
-                "Persefona",
-                "Zara",
-                "Bershka",
-                "iPhonka",
-                "ManInBlack"
-              ];
-
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
 
-              let currentUserNick = currentUser["nick"];
-
-              if (currentUser["stuff"] == "yes") {
-                nickValue = Math.floor(Math.random() * reactorStuff.length);
-                currentUserNick = reactorStuff[nickValue];
-              }
-
-              if (allGames[ag]["winner"] != currentUserNick) {
+              if (allGames[ag]["winner"] != currentUser["nick"]) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
@@ -125,26 +102,28 @@ const autoexec = async () => {
 
       console.log("testShuttle before worker: ", testShuttle);
       // console.log("bigShuttle before worker: ", bigShuttle);
-      const worker = new Worker(__filename, {
-        workerData: { number: i, load: bigShuttle }
-      });
+      if (bigShuttle.length > 0) {
+        const worker = new Worker(__filename, {
+          workerData: { number: i, load: bigShuttle }
+        });
 
-      // Listen for messages from the worker and print them.
-      worker.on("exit", () => {
-        console.log("process exited");
-      });
+        // Listen for messages from the worker and print them.
+        worker.on("exit", () => {
+          console.log("process exited");
+        });
 
-      worker.on("message", msg => {
-        // console.log("gamesToRefresh: ", msg.gamesToRefresh);
-        console.log("result: ", msg.result);
+        worker.on("message", msg => {
+          // console.log("gamesToRefresh: ", msg.gamesToRefresh);
+          console.log("result: ", msg.result);
 
-        const gtr = msg.gamesToRefresh;
+          const gtr = msg.gamesToRefresh;
 
-        if (gtr.length > 0) {
-          console.log("refreshing games...");
-          socket.emit("playgroundRefresh", gtr);
-        }
-      });
+          if (gtr.length > 0) {
+            console.log("refreshing games...");
+            socket.emit("playgroundRefresh", gtr);
+          }
+        });
+      }
       start = start + range;
     }
   } else {
@@ -162,6 +141,29 @@ const autoexec = async () => {
 
         const currentDate = Date.now();
 
+        let reactorStuff = [
+          "Dyatlov",
+          "Andrew",
+          "MaminSibiryak",
+          "Paustovskiy",
+          "BredPitt",
+          "Semen",
+          "Arkadiy",
+          "Sveta",
+          "Persefona",
+          "Zara",
+          "Bershka",
+          "iPhonka",
+          "ManInBlack"
+        ];
+
+        let currentUserNick = currentUser["nick"];
+
+        if (currentUser["stuff"] == "yes") {
+          nickValue = Math.floor(Math.random() * reactorStuff.length);
+          currentUserNick = reactorStuff[nickValue];
+        }
+
         // contribute
         await Games.findOneAndUpdate(
           { humanId: singleGame.humanId },
@@ -169,7 +171,7 @@ const autoexec = async () => {
             $set: {
               totalIncome: singleGame.totalIncome + singleGame.betSize,
               currentPrice: singleGame.currentPrice + singleGame.singleStep,
-              winner: currentUser.nick,
+              winner: currentUserNick,
               lastClick: currentDate
             }
           },
