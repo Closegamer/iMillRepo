@@ -11,13 +11,6 @@ const io = socketIO(server);
 // const autobettings = require("./routes/api/autobettings");
 const autoexec = require("./routes/api/autoexec");
 
-// Connect Database
-const dbConnect = async () => {
-  await connectDB();
-};
-
-dbConnect();
-
 // Init Middleware
 app.use(
   fileUpload({
