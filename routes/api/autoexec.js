@@ -41,15 +41,11 @@ const autoexec = async () => {
 
     const allAutobettingsCnt = allAutobettings.length;
     const allGamesCnt = allGames.length;
-
-    var start = 0;
-    var range = allAutobettingsCnt / threadCount;
-
     let toProcessing = [];
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
       for (var g = 0; g < allAutobettingsCnt; g++) {
-        if (allGames[ag]["_id"] == allAutobettings[g]["game"]) {
+        if (allAutobettings[g]["game"] == allGames[ag]["_id"]) {
           if (allGames[ag]["status"] == "opened") {
             console.log("pretender found");
             if (
@@ -89,6 +85,9 @@ const autoexec = async () => {
                 currentUserNick = reactorStuff[nickValue];
               }
 
+              console.log('allGames[ag]["winner"]: ', allGames[ag]["winner"]);
+              console.log("currentUserNick: ", currentUserNick);
+
               if (allGames[ag]["winner"] != currentUserNick) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
@@ -118,6 +117,8 @@ const autoexec = async () => {
     // Create the worker.
 
     var bigShuttle = [];
+    var start = 0;
+    var range = toProcessing.length / threadCount;
 
     // распределние по ядрам
     for (var i = 0; i < threadCount; i++) {
@@ -127,9 +128,10 @@ const autoexec = async () => {
       console.log("allAutobettingsCnt: ", allAutobettingsCnt);
       console.log("toProcessing.length: ", toProcessing.length);
       bigShuttle = [];
-
-      for (var q = start; q < toProcessing.length; q++) {
+      testShuttle = [];
+      for (var q = start; q < start + range; q++) {
         if (toProcessing[q] && bigShuttle.length < range) {
+          testShuttle.push(q);
           bigShuttle.push({
             user: toProcessing[q][1],
             game: toProcessing[q][0]
@@ -137,8 +139,7 @@ const autoexec = async () => {
         }
       }
 
-      start = start + range;
-
+      console.log("testShuttle before worker: ", testShuttle);
       // console.log("bigShuttle before worker: ", bigShuttle);
       const worker = new Worker(__filename, {
         workerData: { number: i, load: bigShuttle }
@@ -160,6 +161,7 @@ const autoexec = async () => {
           socket.emit("playgroundRefresh", gtr);
         }
       });
+      start = start + range;
     }
   } else {
     // console.log("WORKER THREAD");
