@@ -227,12 +227,14 @@ router.post("/games/reactor-switch2", async (req, res) => {
 
 router.post("/games/reactor-switch", async (req, res) => {
   console.log("api admin games reactor-switch mono");
-  console.log(req.body);
+  // console.log(req.body);
   const game = req.body.game;
-  // const humanId = req.body.humanId;
+  const humanId = game.humanId;
+  console.log("reactor humanId: ", humanId);
   const reactorSwitch = req.body.reactorSwitch;
   console.log("reactor position: ", reactorSwitch);
-  console.log("reactor game: ", game);
+  // console.log("reactor game: ", game);
+  console.log("reactor game humanId: ", game.humanId);
   // const status = req.body.status;
 
   try {
@@ -245,10 +247,13 @@ router.post("/games/reactor-switch", async (req, res) => {
       });
     } else {
       gameToReactor = await Games.findOneAndUpdate(
-        { humanId: game.humanId },
-        { reactor: reactorSwitch },
-        { upsert: false },
-        null
+        { humanId },
+        {
+          $set: {
+            reactor: reactorSwitch
+          }
+        },
+        { new: false }
       );
 
       // реактор здесь
@@ -300,7 +305,7 @@ router.post("/games/reactor-switch", async (req, res) => {
 
       res.json({
         success: true,
-        humanId: game.humanId,
+        humanId,
         reactor: reactorSwitch
       });
     }

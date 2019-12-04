@@ -83,9 +83,9 @@ const autoexec = async () => {
 
     // распределние по ядрам
     for (var i = 0; i < threadCount; i++) {
-      console.log("thread: ", i);
-      console.log("start: ", start);
-      console.log("range: ", range);
+      // console.log("thread: ", i);
+      // console.log("start: ", start);
+      // console.log("range: ", range);
       console.log("allAutobettingsCnt: ", allAutobettingsCnt);
       console.log("toProcessing.length: ", toProcessing.length);
       bigShuttle = [];
@@ -208,7 +208,7 @@ const autoexec = async () => {
 };
 
 setInterval(async () => {
-  autoexec();
+  // autoexec();
 }, 5000);
 
 module.exports = autoexec;

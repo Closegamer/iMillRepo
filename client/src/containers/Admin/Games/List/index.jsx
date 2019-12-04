@@ -1,13 +1,13 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from 'mdbreact';
-import { bindActionCreators } from 'redux';
-import * as gamesActions from '../../../../ducks/games';
-import * as playgroundActions from '../../../../ducks/playground';
-import socketIOClient from 'socket.io-client';
-import '../../styles.css';
-import store from '../../../../store';
-import config from '../../../../config.json';
+import React, { Component } from "react";
+import { connect } from "react-redux";
+import { MDBBtn, MDBSpinner, MDBAlert, MDBIcon } from "mdbreact";
+import { bindActionCreators } from "redux";
+import * as gamesActions from "../../../../ducks/games";
+import * as playgroundActions from "../../../../ducks/playground";
+import socketIOClient from "socket.io-client";
+import "../../styles.css";
+import store from "../../../../store";
+import config from "../../../../config.json";
 
 const uploadDir = config.uploadDir;
 
@@ -31,7 +31,7 @@ export class List extends Component {
 
     const socket = socketIOClient(this.state.endpoint);
     const shuttle = [game, newStatus];
-    socket.emit('gameStatusChange', shuttle);
+    socket.emit("gameStatusChange", shuttle);
   };
 
   deleteCurrentGame = humanId => {
@@ -39,10 +39,11 @@ export class List extends Component {
     actions.deleteGame(humanId);
 
     const socket = socketIOClient(this.state.endpoint);
-    socket.emit('gameDemolition', humanId);
+    socket.emit("gameDemolition", humanId);
   };
 
   reactorSwitch = (game, reactorSwitch) => {
+    console.log("hey");
     const { actions } = this.props;
     actions.gameReactorSwitch(game, reactorSwitch);
   };
@@ -92,9 +93,7 @@ export class List extends Component {
                             alt={game.caption}
                             width={90}
                             height={90}
-                            src={`${uploadDir}${game.bigPic.guid}${
-                              game.bigPic.ext
-                            }`}
+                            src={`${uploadDir}${game.bigPic.guid}${game.bigPic.ext}`}
                           />
                         )}
                       </td>
@@ -110,26 +109,26 @@ export class List extends Component {
                       <td>hserh</td>
                       <td>{game.winner}</td>
                       <td>
-                        {game.reactor === 'on' &&
-                          game.status !== 'closed' &&
-                          game.autoBetting === 'Да' && (
+                        {game.reactor === "on" &&
+                          game.status !== "closed" &&
+                          game.autoBetting === "Да" && (
                             <MDBBtn
                               color="success"
                               rounded
                               size="sm"
-                              onClick={e => this.reactorSwitch(game, 'off')}
+                              onClick={e => this.reactorSwitch(game, "off")}
                             >
                               стоп
                             </MDBBtn>
                           )}
-                        {game.reactor === 'off' &&
-                          game.status !== 'closed' &&
-                          game.autoBetting === 'Да' && (
+                        {game.reactor === "off" &&
+                          game.status !== "closed" &&
+                          game.autoBetting === "Да" && (
                             <MDBBtn
                               color="danger"
                               rounded
                               size="sm"
-                              onClick={e => this.reactorSwitch(game, 'on')}
+                              onClick={e => this.reactorSwitch(game, "on")}
                             >
                               пуск
                             </MDBBtn>
@@ -139,13 +138,13 @@ export class List extends Component {
                         )}
                       </td>
                       <td>
-                        {game.status === 'holded' && (
+                        {game.status === "holded" && (
                           <React.Fragment>
                             <MDBBtn
                               color="dark-green"
                               rounded
                               size="sm"
-                              onClick={e => this.statusChange(game, 'opened')}
+                              onClick={e => this.statusChange(game, "opened")}
                             >
                               <MDBIcon icon="play" />
                             </MDBBtn>
@@ -169,7 +168,7 @@ export class List extends Component {
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status === 'opened' && (
+                        {game.status === "opened" && (
                           <React.Fragment>
                             <MDBBtn
                               color="dark-green"
@@ -184,7 +183,7 @@ export class List extends Component {
                               color="blue-grey"
                               rounded
                               size="sm"
-                              onClick={e => this.statusChange(game, 'paused')}
+                              onClick={e => this.statusChange(game, "paused")}
                             >
                               <MDBIcon icon="pause" />
                             </MDBBtn>
@@ -192,19 +191,19 @@ export class List extends Component {
                               color="pink"
                               rounded
                               size="sm"
-                              onClick={e => this.statusChange(game, 'closed')}
+                              onClick={e => this.statusChange(game, "closed")}
                             >
                               <MDBIcon icon="stop" />
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status === 'paused' && (
+                        {game.status === "paused" && (
                           <React.Fragment>
                             <MDBBtn
                               color="dark-green"
                               rounded
                               size="sm"
-                              onClick={e => this.statusChange(game, 'opened')}
+                              onClick={e => this.statusChange(game, "opened")}
                             >
                               <MDBIcon icon="play" />
                             </MDBBtn>
@@ -221,13 +220,13 @@ export class List extends Component {
                               color="pink"
                               rounded
                               size="sm"
-                              onClick={e => this.statusChange(game, 'closed')}
+                              onClick={e => this.statusChange(game, "closed")}
                             >
                               <MDBIcon icon="stop" />
                             </MDBBtn>
                           </React.Fragment>
                         )}
-                        {game.status === 'closed' && (
+                        {game.status === "closed" && (
                           <React.Fragment>
                             <MDBBtn
                               color="red"
@@ -266,7 +265,4 @@ const mapDispatchToProps = dispatch => ({
   playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(List);
+export default connect(mapStateToProps, mapDispatchToProps)(List);

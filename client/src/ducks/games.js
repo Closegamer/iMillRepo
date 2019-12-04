@@ -106,9 +106,9 @@ const gameReactorSwitchStart = () => ({
   type: GAME_REACTOR_SWITCH_START
 });
 
-const gameReactorSwitchSucceed = ({ game, reactor }) => ({
+const gameReactorSwitchSucceed = (humanId, reactor) => ({
   type: GAME_REACTOR_SWITCH_SUCCEED,
-  humanId: game.humanId,
+  humanId,
   reactor
 });
 
@@ -199,14 +199,17 @@ export const gameReactorSwitch = (game, reactorSwitch) => (
   dispatch,
   getState
 ) => {
+  console.log("/reactor-switch is here");
   dispatch(gameReactorSwitchStart());
   return axios
     .post("/api/admin/games/reactor-switch", {
-      game: game,
+      game,
       reactorSwitch: reactorSwitch
     })
     .then(response => {
-      dispatch(gameReactorSwitchSucceed(response.data));
+      const humanId = response.data.humanId;
+      const reactor = response.data.reactor;
+      dispatch(gameReactorSwitchSucceed(humanId, reactor));
       return response.data;
     })
     .catch(error => {
@@ -415,7 +418,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: false,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
+          if (game.humanId === action.humanId) {
             return { ...game, reactor: action.reactor };
           } else {
             return game;
