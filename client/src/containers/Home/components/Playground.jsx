@@ -1,11 +1,12 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
-import { bindActionCreators } from 'redux';
-import * as playgroundActions from '../../../ducks/playground';
-import * as balanceActions from '../../../ducks/balance';
-import Single from './Single';
-import '../styles.css';
+import React, { Component } from "react";
+import { connect } from "react-redux";
+import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from "mdbreact";
+import { bindActionCreators } from "redux";
+import * as playgroundActions from "../../../ducks/playground";
+import * as balanceActions from "../../../ducks/balance";
+import * as discountActions from "../../../ducks/discount";
+import Single from "./Single";
+import "../styles.css";
 
 export class Playground extends Component {
   static propTypes = {};
@@ -31,13 +32,13 @@ export class Playground extends Component {
 
   dispatchTimers = () => {
     const { actions } = this.props;
-    console.log('checking for timers... from playground');
+    console.log("checking for timers... from playground");
     actions.getTimers();
   };
 
   dispatchAutobetting = () => {
     const { actions } = this.props;
-    console.log('checking for autobettings... from playground');
+    console.log("checking for autobettings... from playground");
     actions.checkAutobettingSwitch();
   };
 
@@ -46,6 +47,14 @@ export class Playground extends Component {
     const bal = await balanceActions.getBalance();
     if (bal) {
       balanceActions.setBalanceSuccess(bal);
+    }
+  };
+
+  checkDiscount = async () => {
+    const { discountActions } = this.props;
+    const dis = await discountActions.getDiscount();
+    if (dis) {
+      discountActions.setDiscountSuccess(dis);
     }
   };
 
@@ -58,6 +67,8 @@ export class Playground extends Component {
 
     this.checkBalance();
 
+    this.checkDiscount();
+
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
     if (gamesLoadingInProgress) return <MDBSpinner />;
@@ -68,16 +79,16 @@ export class Playground extends Component {
     };
 
     return (
-      <MDBContainer className='playground-cont' fluid>
+      <MDBContainer className="playground-cont" fluid>
         <MDBRow>
           {allGames.map((game, index) => {
             return (
               <MDBCol
-                xs='12'
-                sm='4'
-                md='3'
-                lg='2'
-                xl='2'
+                xs="12"
+                sm="4"
+                md="3"
+                lg="2"
+                xl="2"
                 key={index}
                 style={colStyle}
               >
@@ -105,10 +116,8 @@ const mapStateToProps = ({ playground }) => ({
 
 const mapDispatchToProps = dispatch => ({
   actions: bindActionCreators({ ...playgroundActions }, dispatch),
-  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch),
+  discountActions: bindActionCreators({ ...discountActions }, dispatch)
 });
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(Playground);
+export default connect(mapStateToProps, mapDispatchToProps)(Playground);

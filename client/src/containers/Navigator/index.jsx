@@ -1,13 +1,13 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
-import { toggleLoginForm, logout } from '../../ducks/auth';
-import { toggleBalanceForm } from '../../ducks/balance';
-import { withRouter } from 'react-router-dom';
-import injectSheet from 'react-jss';
-import logo from '../../img/logo.png';
-import WaveComponent from '../../components/WaveComponent';
+import React, { Component } from "react";
+import PropTypes from "prop-types";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
+import { toggleLoginForm, logout } from "../../ducks/auth";
+import { toggleBalanceForm } from "../../ducks/balance";
+import { withRouter } from "react-router-dom";
+import injectSheet from "react-jss";
+import logo from "../../img/logo.png";
+import WaveComponent from "../../components/WaveComponent";
 import {
   MDBNavbarBrand,
   MDBInput,
@@ -20,7 +20,7 @@ import {
   MDBSideNavCat,
   MDBSideNavNav,
   MDBSideNav
-} from 'mdbreact';
+} from "mdbreact";
 
 export class Navigator extends Component {
   static propTypes = {
@@ -41,81 +41,81 @@ export class Navigator extends Component {
 
   render() {
     const specialCaseNavbarStyles = {
-      WebkitBoxOrient: 'horizontal',
-      flexDirection: 'row'
+      WebkitBoxOrient: "horizontal",
+      flexDirection: "row"
     };
 
-    const { classes, isLoggedIn, user, balance } = this.props;
+    const { classes, isLoggedIn, user, balance, discount } = this.props;
 
     return (
-      <div className='mdb-skin'>
+      <div className="mdb-skin">
         <MDBSideNav
           logo={logo}
           triggerOpening={this.state.leftMenuIsOpen}
-          bg='https://mdbootstrap.com/img/Photos/Others/sidenav4.jpg'
-          mask='strong'
+          bg="https://mdbootstrap.com/img/Photos/Others/sidenav4.jpg"
+          mask="strong"
           hidden
           className={classes.root}
         >
           <li>
-            <ul className='social'>
+            <ul className="social">
               <li>
-                <a href='#!'>
-                  <MDBIcon fab icon='facebook-f' />
+                <a href="#!">
+                  <MDBIcon fab icon="facebook-f" />
                 </a>
               </li>
               <li>
-                <a href='#!'>
-                  <MDBIcon fab icon='pinterest' />
+                <a href="#!">
+                  <MDBIcon fab icon="pinterest" />
                 </a>
               </li>
               <li>
-                <a href='#!'>
-                  <MDBIcon fab icon='google-plus-g' />
+                <a href="#!">
+                  <MDBIcon fab icon="google-plus-g" />
                 </a>
               </li>
               <li>
-                <a href='#!'>
-                  <MDBIcon fab icon='twitter' />
+                <a href="#!">
+                  <MDBIcon fab icon="twitter" />
                 </a>
               </li>
             </ul>
           </li>
           <MDBInput
-            type='text'
-            default='Search'
+            type="text"
+            default="Search"
             style={{
-              color: '#fff',
-              padding: '0 10px 8px 30px',
-              boxSizing: 'border-box'
+              color: "#fff",
+              padding: "0 10px 8px 30px",
+              boxSizing: "border-box"
             }}
           />
           <MDBSideNavNav>
             <MDBSideNavCat
-              name='Submit blog'
-              id='submit-blog-cat'
-              icon='chevron-right'
+              name="Submit blog"
+              id="submit-blog-cat"
+              icon="chevron-right"
             >
               <MDBSideNavItem>Submit listing</MDBSideNavItem>
               <MDBSideNavItem>Registration form</MDBSideNavItem>
             </MDBSideNavCat>
             <MDBSideNavCat
               iconRegular
-              name='Instruction'
-              id='instruction-cat'
-              icon='hand-pointer'
+              name="Instruction"
+              id="instruction-cat"
+              icon="hand-pointer"
             >
               <MDBSideNavItem>For bloggers</MDBSideNavItem>
               <MDBSideNavItem>For authors</MDBSideNavItem>
             </MDBSideNavCat>
-            <MDBSideNavCat name='About' id='about-cat' icon='eye'>
+            <MDBSideNavCat name="About" id="about-cat" icon="eye">
               <MDBSideNavItem>Instruction</MDBSideNavItem>
               <MDBSideNavItem>Monthly meetings</MDBSideNavItem>
             </MDBSideNavCat>
             <MDBSideNavCat
-              name='Contact me'
-              id='contact-me-cat'
-              icon='envelope'
+              name="Contact me"
+              id="contact-me-cat"
+              icon="envelope"
             >
               <MDBSideNavItem>FAQ</MDBSideNavItem>
               <MDBSideNavItem>Write a message</MDBSideNavItem>
@@ -124,13 +124,13 @@ export class Navigator extends Component {
         </MDBSideNav>
         <MDBNavbar
           double
-          expand='md'
-          fixed='top'
+          expand="md"
+          fixed="top"
           scrolling
-          color='pink darken-4'
+          color="pink darken-4"
         >
-          <MDBNavbarBrand href='/'>
-            <strong className='white-text'>
+          <MDBNavbarBrand href="/">
+            <strong className="white-text">
               {/* <img src={logoSM2} className='img-fluid' alt='' /> */}
               <h2>Sales Reactor</h2>
             </strong>
@@ -150,17 +150,17 @@ export class Navigator extends Component {
               </div>
             </MDBNavItem> */}
             <MDBNavItem
-              active={this.props.location.pathname.includes('/rules')}
+              active={this.props.location.pathname.includes("/rules")}
             >
-              <MDBNavLink to='/about'>
-                <MDBIcon icon='envelope' className='d-inline-inline' />{' '}
-                <div className='d-none d-md-inline'>Правила</div>
+              <MDBNavLink to="/about">
+                <MDBIcon icon="envelope" className="d-inline-inline" />{" "}
+                <div className="d-none d-md-inline">Правила</div>
               </MDBNavLink>
             </MDBNavItem>
             {isLoggedIn && (
               <MDBNavItem>
-                <MDBNavLink to='#!'>
-                  <div className='d-none d-md-inline'>
+                <MDBNavLink to="#!">
+                  <div className="d-none d-md-inline">
                     Вы вошли как {user.nick}
                   </div>
                 </MDBNavLink>
@@ -172,61 +172,69 @@ export class Navigator extends Component {
               <MDBNavItem>
                 <WaveComponent
                   onClick={this.props.toggleLoginForm}
-                  tag='a'
-                  className='nav-link'
+                  tag="a"
+                  className="nav-link"
                 >
-                  <MDBIcon icon='sign-in-alt' className='d-inline-inline' />{' '}
-                  <div className='d-none d-md-inline'>Войти</div>
+                  <MDBIcon icon="sign-in-alt" className="d-inline-inline" />{" "}
+                  <div className="d-none d-md-inline">Войти</div>
                 </WaveComponent>
               </MDBNavItem>
             )}
             {isLoggedIn && (
               <React.Fragment>
                 <MDBNavItem>
+                  <WaveComponent tag="a" className="nav-link">
+                    <MDBIcon icon="credit-card" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">
+                      Доступная скидка: {discount.value}
+                    </div>
+                  </WaveComponent>
+                </MDBNavItem>
+                <MDBNavItem>
                   <WaveComponent
                     onClick={this.props.toggleBalanceForm}
-                    tag='a'
-                    className='nav-link'
+                    tag="a"
+                    className="nav-link"
                   >
-                    <MDBIcon icon='credit-card' className='d-inline-inline' />{' '}
-                    <div className='d-none d-md-inline'>
+                    <MDBIcon icon="credit-card" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">
                       Баланс: {balance.value}
                     </div>
                   </WaveComponent>
                 </MDBNavItem>
                 <MDBNavItem
-                  active={this.props.location.pathname.includes('/myGames')}
+                  active={this.props.location.pathname.includes("/myGames")}
                 >
-                  <MDBNavLink to='about'>
-                    <MDBIcon icon='trophy' className='d-inline-inline' />{' '}
-                    <div className='d-none d-md-inline'>Мои игры</div>
+                  <MDBNavLink to="about">
+                    <MDBIcon icon="trophy" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Мои игры</div>
                   </MDBNavLink>
                 </MDBNavItem>
                 <MDBNavItem
-                  active={this.props.location.pathname.includes('/myGifts')}
+                  active={this.props.location.pathname.includes("/myGifts")}
                 >
-                  <MDBNavLink to='about'>
-                    <MDBIcon icon='candy-cane' className='d-inline-inline' />{' '}
-                    <div className='d-none d-md-inline'>Мои подарки</div>
+                  <MDBNavLink to="about">
+                    <MDBIcon icon="candy-cane" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Мои подарки</div>
                   </MDBNavLink>
                 </MDBNavItem>
                 <MDBNavItem>
                   <WaveComponent
                     onClick={this.props.logout}
-                    tag='a'
-                    className='nav-link'
+                    tag="a"
+                    className="nav-link"
                   >
-                    <MDBIcon icon='sign-out-alt' className='d-inline-inline' />{' '}
-                    <div className='d-none d-md-inline'>Выйти</div>
+                    <MDBIcon icon="sign-out-alt" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Выйти</div>
                   </WaveComponent>
                 </MDBNavItem>
-                {user.role === 'admin' && (
+                {user.role === "admin" && (
                   <MDBNavItem
-                    active={this.props.location.pathname.includes('/admin')}
+                    active={this.props.location.pathname.includes("/admin")}
                   >
-                    <MDBNavLink to='/admin'>
-                      <MDBIcon icon='laptop-code' className='d-inline-inline' />{' '}
-                      <div className='d-none d-md-inline'>Админка</div>
+                    <MDBNavLink to="/admin">
+                      <MDBIcon icon="laptop-code" className="d-inline-inline" />{" "}
+                      <div className="d-none d-md-inline">Админка</div>
                     </MDBNavLink>
                   </MDBNavItem>
                 )}
@@ -240,10 +248,11 @@ export class Navigator extends Component {
   }
 }
 
-const mapStateToProps = ({ auth, balance }) => ({
+const mapStateToProps = ({ auth, balance, discount }) => ({
   isLoggedIn: auth.isLoggedIn,
   user: auth.user,
-  balance
+  balance,
+  discount
 });
 
 const mapDispatchToProps = dispatch => ({
@@ -254,8 +263,8 @@ const mapDispatchToProps = dispatch => ({
 
 const styles = {
   root: {
-    '& .logo-wrapper': {
-      borderBottom: 'none'
+    "& .logo-wrapper": {
+      borderBottom: "none"
     }
   }
 };
