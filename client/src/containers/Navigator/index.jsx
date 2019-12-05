@@ -159,7 +159,7 @@ export class Navigator extends Component {
             </MDBNavItem>
             {isLoggedIn && (
               <MDBNavItem>
-                <MDBNavLink to="#!">
+                <MDBNavLink to="/profile">
                   <div className="d-none d-md-inline">
                     Вы вошли как {user.nick}
                   </div>
@@ -184,7 +184,7 @@ export class Navigator extends Component {
               <React.Fragment>
                 <MDBNavItem>
                   <WaveComponent tag="a" className="nav-link">
-                    <MDBIcon icon="credit-card" className="d-inline-inline" />{" "}
+                    <MDBIcon icon="candy-cane" className="d-inline-inline" />{" "}
                     <div className="d-none d-md-inline">
                       Доступная скидка: {discount.value}
                     </div>
