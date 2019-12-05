@@ -52,7 +52,7 @@ const autoexec = async () => {
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
 
-              if (allGames[ag]["winner"] != currentUser["nick"]) {
+              if (allGames[ag]["winnerId"] != currentUser["humanId"]) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
@@ -138,7 +138,6 @@ const autoexec = async () => {
 
         const gamePre = landedShuttle[w]["game"];
         const singleGame = gamePre["_doc"];
-
         const currentDate = Date.now();
 
         let reactorStuff = [
@@ -172,6 +171,7 @@ const autoexec = async () => {
               totalIncome: singleGame.totalIncome + singleGame.betSize,
               currentPrice: singleGame.currentPrice + singleGame.singleStep,
               winner: currentUserNick,
+              winnerId: currentUser["humanId"],
               lastClick: currentDate
             }
           },
@@ -208,7 +208,7 @@ const autoexec = async () => {
 };
 
 setInterval(async () => {
-  // autoexec();
+  autoexec();
 }, 5000);
 
 module.exports = autoexec;

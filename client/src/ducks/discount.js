@@ -31,7 +31,6 @@ export const getDiscount = () => dispatch => {
   return axios
     .get("/api/users/discount")
     .then(response => {
-      console.log("response ", response);
       if (!response.data.success) {
         throw new Error(response.data.error);
       } else {

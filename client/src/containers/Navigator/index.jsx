@@ -218,6 +218,14 @@ export class Navigator extends Component {
                     <div className="d-none d-md-inline">Мои подарки</div>
                   </MDBNavLink>
                 </MDBNavItem>
+                <MDBNavItem
+                  active={this.props.location.pathname.includes("/myGifts")}
+                >
+                  <MDBNavLink to="contacts">
+                    <MDBIcon icon="candy-cane" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Контакты</div>
+                  </MDBNavLink>
+                </MDBNavItem>
                 <MDBNavItem>
                   <WaveComponent
                     onClick={this.props.logout}

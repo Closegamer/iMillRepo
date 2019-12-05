@@ -51,7 +51,14 @@ router.post(
       let balance = 0;
       let discount = 0;
 
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      const humanId = getRandomInt(10000, 90000);
+
       user = new User({
+        humanId,
         nick,
         email,
         password,

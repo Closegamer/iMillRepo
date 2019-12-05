@@ -1,50 +1,68 @@
 import React, { Component } from "react";
+import { MDBRow, MDBContainer, MDBCol } from "mdbreact";
+import ProfileForm from "./profileForm";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import * as gamesActions from "../../ducks/games";
-import * as usersActions from "../../ducks/users";
-import { Route, Switch } from "react-router-dom";
-// import Form from "./Form";
-
-import { MDBContainer, MDBRow, MDBCol, MDBBtn, MDBNavLink } from "mdbreact";
-import "./styles.css";
-
-const Lost = () => <div>404</div>;
+import * as publicActions from "../../ducks/public";
 
 export class Profile extends Component {
+  handleSubmit = values => {
+    const user = values.user;
+    const header = values.header;
+    const message = values.message;
+    this.props.publicActions.userSendMessage(user, header, message);
+    this.props.history.push("/");
+  };
+
   render() {
-    const { match } = this.props;
+    const { isLoggedIn, user, userLoadingInProgress } = this.props;
+
+    if (userLoadingInProgress) return <div>спинер</div>;
+
+    let initialValues = null;
+
+    if (isLoggedIn) {
+      initialValues = {
+        user: user.nick,
+        email: user.email
+      };
+    } else {
+      initialValues = {};
+    }
 
     return (
-      <div className="mdb-skin">
-        <MDBContainer className={"admin-cont"} fluid>
-          <MDBRow>
-            <MDBCol>
-              <h3>Профиль пользователя</h3>
-            </MDBCol>
-          </MDBRow>
-          <MDBRow></MDBRow>
-        </MDBContainer>
-      </div>
+      <MDBContainer className="admin-cont" fluid>
+        <MDBRow>
+          <MDBCol xl="12" xs="12" className="contentArea-container">
+            <h3>Профиль пользователя</h3>
+            <br />
+            <br />
+            <MDBRow>
+              <MDBCol xl="4" sm="4" md="4" xs="12">
+                <h5>Данные пользователя</h5>
+                <ProfileForm
+                  onSubmit={this.handleSubmit}
+                  user={user}
+                  isLoggedIn={isLoggedIn}
+                  initialValues={initialValues}
+                />
+              </MDBCol>
+            </MDBRow>
+          </MDBCol>
+        </MDBRow>
+      </MDBContainer>
     );
   }
 }
 
-Profile.propTypes = {};
-
-const mapStateToProps = ({ games, users }) => ({
-  games: games.list,
-  gamesLoadingInProgress: games.gamesLoadingInProgress,
-  gamesLoadingError: games.gamesLoadingError,
-  gameCreationInProgress: games.gameCreationInProgress,
-  gameCreationError: games.gameCreationError,
-  users: users.list,
-  usersLoadingInProgress: users.usersLoadingInProgress,
-  usersLoadingError: users.usersLoadingError
+const mapStateToProps = ({ auth }) => ({
+  isLoggedIn: auth.isLoggedIn,
+  user: auth.user,
+  userLoadingInProgress: auth.userLoadingInProgress
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions, ...usersActions }, dispatch)
+  publicActions: bindActionCreators({ ...publicActions }, dispatch)
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(Profile);

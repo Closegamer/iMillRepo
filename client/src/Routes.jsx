@@ -5,6 +5,7 @@ const Home = lazy(() => import("./containers/Home"));
 const About = lazy(() => import("./containers/About"));
 const Admin = lazy(() => import("./containers/Admin"));
 const Profile = lazy(() => import("./containers/Profile"));
+const Contacts = lazy(() => import("./containers/Contacts"));
 
 function Routes() {
   return (
@@ -15,6 +16,7 @@ function Routes() {
         <Route path="/about" component={About} />
         <Route path="/admin" component={Admin} />
         <Route path="/profile" component={Profile} />
+        <Route path="/contacts" component={Contacts} />
       </Switch>
     </Suspense>
   );
