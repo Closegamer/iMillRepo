@@ -1,5 +1,6 @@
 {
-  "socketEndpoint": "localhost:4001",
-  "clientPortEndpoint": "localhost:5000",
-  "uploadDir": "http://localhost:5000/api/upload/"
+  "socketEndpointHTTP": "salesreactor.ru:4001",
+  "socketEndpointHTTPS": "salesreactor.ru:4002",
+  "clientPortEndpoint": "salesreactor.ru:5000",
+  "uploadDir": "http://salesreactor.ru:5000/api/upload/"
 }
