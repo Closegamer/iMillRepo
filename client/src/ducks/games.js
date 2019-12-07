@@ -162,7 +162,6 @@ export const gameOver = game => () => {
       game
     })
     .then(response => {
-      console.log("gameover secceeded");
       return response.data;
     })
     .catch(error => {
@@ -171,8 +170,6 @@ export const gameOver = game => () => {
 };
 
 export const setAutobetting = (game, position) => (dispatch, getState) => {
-  console.log("setAutobetting is here");
-  console.log("game: " + game);
   return axios
     .post("/api/admin/games/setAutobetting", {
       game: game._id,
@@ -181,7 +178,6 @@ export const setAutobetting = (game, position) => (dispatch, getState) => {
       position
     })
     .then(response => {
-      // console.log(response.data);
       dispatch(setAutobettingSucceed(response.data));
       return response.data;
     })
@@ -191,7 +187,6 @@ export const setAutobetting = (game, position) => (dispatch, getState) => {
 };
 
 export const adminGameOverNotice = game => (dispatch, getState) => {
-  console.log("adminGameOverNotice is here");
   return dispatch(adminGameOverNoticeMake(game, "closed"));
 };
 
@@ -199,7 +194,6 @@ export const gameReactorSwitch = (game, reactorSwitch) => (
   dispatch,
   getState
 ) => {
-  console.log("/reactor-switch is here");
   dispatch(gameReactorSwitchStart());
   return axios
     .post("/api/admin/games/reactor-switch", {
@@ -228,7 +222,7 @@ export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
     .then(response => {
       dispatch(gameStatusChangeSucceed(response.data));
       if (newStatus === "paused" || newStatus === "closed") {
-        dispatch(gameReactorSwitch(game.humanId, "off"));
+        dispatch(gameReactorSwitch(game, "off"));
       }
       return response.data;
     })

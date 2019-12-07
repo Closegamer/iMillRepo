@@ -219,21 +219,16 @@ router.get("/discount", auth, async (req, res) => {
 // @desc     POST User Balance
 // @access   Public
 router.post("/discount", auth, async (req, res) => {
-  const { discount } = req.body;
+  const { discount } = Math.round(req.body);
   console.log("api user discount post discount: ", discount);
   const currentUserId = req.user.id;
 
-  console.log(currentUserId);
   try {
     const foundUserId = await User.findById(currentUserId);
-    console.log(foundUserId);
-
     const currentDiscount = foundUserId.discount;
+    const newDiscount = Math.round(currentDiscount + discount);
 
-    await User.updateOne(
-      { _id: foundUserId.id },
-      { discount: currentDiscount + discount }
-    );
+    await User.updateOne({ _id: foundUserId.id }, { discount: newDiscount });
 
     const updated = await User.findById(currentUserId);
 

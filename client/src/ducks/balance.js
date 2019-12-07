@@ -39,7 +39,6 @@ export const getBalance = () => dispatch => {
   return axios
     .get("/api/users/balance")
     .then(response => {
-      console.log("response ", response);
       if (!response.data.success) {
         throw new Error(response.data.error);
       } else {

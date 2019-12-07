@@ -28,15 +28,6 @@ export class App extends Component {
     };
   }
 
-  // setAlert = msg => {
-  //   const endpoint =
-  //     window.location.protocol === "https:"
-  //       ? this.state.endpointHTTPS
-  //       : this.state.endpointHTTP;
-  //   const socket = socketIOClient(endpoint);
-  //   socket.emit("alert", msg);
-  // };
-
   componentDidMount() {
     store.dispatch(loadUser());
 
@@ -44,7 +35,6 @@ export class App extends Component {
       window.location.protocol === "https:"
         ? this.state.endpointHTTPS
         : this.state.endpointHTTP;
-    console.log("app endpoint: ", endpoint);
     const socket = socketIOClient(endpoint);
 
     socket.on("alert", msg => {

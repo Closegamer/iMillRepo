@@ -17,13 +17,11 @@ const AutoBetting = require("../../models/AutoBetting");
 
 router.post("/games/setAutobetting", async (req, res) => {
   console.log("api admin games setAutobetting ");
-  console.log("req body:", req.body);
   const gameId = req.body.game;
   const userId = req.body.user;
   const hash = userId + gameId;
   const position = req.body.position;
 
-  console.log("autobetting switched on: ", gameId, userId, position, hash);
   try {
     let newRecord = null;
 
@@ -62,8 +60,6 @@ router.post("/games/setAutobetting", async (req, res) => {
         await newRecord.save();
       }
     }
-
-    // autoexec(null, null, null);
 
     res.json({
       success: true,
@@ -226,16 +222,10 @@ router.post("/games/reactor-switch2", async (req, res) => {
 // @access   Public
 
 router.post("/games/reactor-switch", async (req, res) => {
-  console.log("api admin games reactor-switch mono");
-  // console.log(req.body);
+  // console.log("api admin games reactor-switch mono");
   const game = req.body.game;
   const humanId = game.humanId;
-  console.log("reactor humanId: ", humanId);
   const reactorSwitch = req.body.reactorSwitch;
-  console.log("reactor position: ", reactorSwitch);
-  // console.log("reactor game: ", game);
-  console.log("reactor game humanId: ", game.humanId);
-  // const status = req.body.status;
 
   try {
     let gameToReactor = null;
@@ -594,13 +584,9 @@ router.get("/users/list", async (req, res) => {
 // @desc     Users list
 // @access   Public
 router.post("/users/update", async (req, res) => {
-  console.log("api admin users update");
   const user = req.body.user;
-  console.log(user);
   const phone = req.body.phone;
-  console.log(phone);
   const address = req.body.address;
-  console.log(address);
 
   try {
     await User.updateOne(
@@ -627,22 +613,12 @@ router.post("/games/delete/:humanId", async (req, res) => {
   try {
     const gameInGames = await Games.findOneAndDelete({ humanId: humId });
 
-    // if (!gameInGames) {
-    //   res.status(404).send('Game not found. Nothing to delete!');
-    // }
-
     const gameInGameHistory = await GameHistory.findOneAndUpdate(
       { humanId: humId },
       { status: "inHistory" },
       { upsert: false },
       null
     );
-
-    // if (!gameInGameHistory) {
-    //   res
-    //     .status(404)
-    //     .send('Game not found in GameHistory Collection. Nothing to change!');
-    // }
 
     res.json({ success: true, deleted: humId });
   } catch (err) {
