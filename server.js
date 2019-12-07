@@ -35,6 +35,7 @@ app.use("/api/public", require("./routes/api/public"));
 console.log(__dirname);
 // app.use('/api/upload', express.static(__dirname + '/upload'));
 app.use("/api/upload", express.static(__dirname + "/upload"));
+app.use("/upload", express.static(__dirname + "/upload"));
 
 if (process.env.NODE_ENV === "production") {
   // Set static folder
