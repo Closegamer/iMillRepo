@@ -3,14 +3,15 @@ import { MDBRow, MDBContainer, MDBCol } from "mdbreact";
 import ProfileForm from "./profileForm";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import * as publicActions from "../../ducks/public";
+import * as usersActions from "../../ducks/users";
 
 export class Profile extends Component {
   handleSubmit = values => {
     const user = values.user;
-    const header = values.header;
-    const message = values.message;
-    this.props.publicActions.userSendMessage(user, header, message);
+    const phone = values.phone;
+    const address = values.address;
+    // console.log("handle: ", user, phone, address);
+    this.props.usersActions.updateUser(user, phone, address);
     this.props.history.push("/");
   };
 
@@ -24,7 +25,9 @@ export class Profile extends Component {
     if (isLoggedIn) {
       initialValues = {
         user: user.nick,
-        email: user.email
+        email: user.email,
+        phone: user.phone,
+        address: user.address
       };
     } else {
       initialValues = {};
@@ -62,7 +65,7 @@ const mapStateToProps = ({ auth }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  publicActions: bindActionCreators({ ...publicActions }, dispatch)
+  usersActions: bindActionCreators({ ...usersActions }, dispatch)
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(Profile);

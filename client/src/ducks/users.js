@@ -1,12 +1,33 @@
-import axios from 'axios';
-import Immutable from 'seamless-immutable';
+import axios from "axios";
+import Immutable from "seamless-immutable";
 
-const prefix = 'users';
+const prefix = "users";
 
 const LOADING_USERS_START = `${prefix}/LOADING_USERS_START`;
 const LOADING_USERS_SUCCEED = `${prefix}/LOADING_USERS_SUCCEED`;
 const LOADING_USERS_FAILED = `${prefix}/LOADING_USERS_FAILED`;
 const LOADING_USERS_CANCELED = `${prefix}/LOADING_USERS_CANCELED`;
+
+const UPDATING_USER_START = `${prefix}/ UPDATING_USER_START`;
+const UPDATING_USER_SUCCEED = `${prefix}/ UPDATING_USER_SUCCEED`;
+const UPDATING_USER_FAILED = `${prefix}/ UPDATING_USER_FAILED`;
+
+const updateUserStart = () => ({
+  type: UPDATING_USER_START
+});
+
+const updateUserSucceed = (user, phone, address) => ({
+  type: UPDATING_USER_SUCCEED,
+  user,
+  phone,
+  address,
+  fetchedAt: Date.now()
+});
+
+const updateUserFailed = error => ({
+  type: UPDATING_USER_FAILED,
+  error
+});
 
 const loadUsersStart = () => ({
   type: LOADING_USERS_START
@@ -30,10 +51,22 @@ const loadUsersFailed = error => ({
 export const loadUsers = () => (dispatch, getState) => {
   dispatch(loadUsersStart());
   return axios
-    .get('/api/admin/users/list')
+    .get("/api/admin/users/list")
     .then(response => {
       dispatch(loadUsersSucceed(response.data.users));
-      dispatch(loadUsersSucceed(response.data.users));
+    })
+    .catch(error => {
+      dispatch(loadUsersFailed(error.message));
+    });
+};
+
+export const updateUser = (user, phone, address) => (dispatch, getState) => {
+  console.log("duck : ", user, phone, address);
+  dispatch(updateUserStart());
+  return axios
+    .post("/api/admin/users/update", { user, phone, address })
+    .then(response => {
+      dispatch(loadUsersSucceed(response.data));
     })
     .catch(error => {
       dispatch(loadUsersFailed(error.message));
@@ -42,7 +75,7 @@ export const loadUsers = () => (dispatch, getState) => {
 
 const initialState = Immutable({
   usersLoadingInProgress: false,
-  usersLoadingError: '',
+  usersLoadingError: "",
   usersLoadedAt: 0,
   list: []
 });
@@ -53,7 +86,7 @@ export default function reducer(state = initialState, action = {}) {
     case LOADING_USERS_START:
       return Immutable.merge(state, {
         usersLoadingInProgress: true,
-        usersLoadingError: ''
+        usersLoadingError: ""
       });
 
     case LOADING_USERS_SUCCEED:
@@ -61,7 +94,7 @@ export default function reducer(state = initialState, action = {}) {
         list: action.users,
         usersLoadedAt: action.fetchedAt,
         usersLoadingInProgress: false,
-        usersLoadingError: ''
+        usersLoadingError: ""
       });
 
     case LOADING_USERS_FAILED:

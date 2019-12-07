@@ -590,6 +590,34 @@ router.get("/users/list", async (req, res) => {
   }
 });
 
+// @route    GET api/admin/users/list
+// @desc     Users list
+// @access   Public
+router.post("/users/update", async (req, res) => {
+  console.log("api admin users update");
+  const user = req.body.user;
+  console.log(user);
+  const phone = req.body.phone;
+  console.log(phone);
+  const address = req.body.address;
+  console.log(address);
+
+  try {
+    await User.updateOne(
+      { nick: user },
+      {
+        phone,
+        address
+      }
+    );
+
+    res.json({ success: true, user });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
 // @route    POST api/admin/games/delete/:humanId
 // @desc     Delete current game
 // @access   Public

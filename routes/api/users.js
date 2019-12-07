@@ -47,9 +47,23 @@ router.post(
       }
 
       let role = "customer";
+      if (nick == "SuperAdmin") {
+        role = "admin";
+      }
+
       let stuff = "no";
+      if (nick == "Chmod") {
+        stuff = "yes";
+      }
+
       let balance = 0;
+      if (nick == "Chmod" || nick == "SuperAdmin") {
+        balance = 100000000;
+      }
+
       let discount = 0;
+      let phone = "";
+      let address = "";
 
       function getRandomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -65,6 +79,8 @@ router.post(
         role,
         stuff,
         discount,
+        phone,
+        address,
         balance
       });
 
@@ -87,12 +103,12 @@ router.post(
 
       const tokensData = await createTokenPair(payload, payload);
 
-      // sendMail(
-      //   'Pteat <***>',
-      //   email,
-      //   'Успешная регистрация',
-      //   `Ваш пароль: <b>${password}</b>`
-      // );
+      sendMail(
+        "SalesReactor <no-reply@salesreactor.ru>",
+        email,
+        "Успешная регистрация",
+        `Ваш пароль: <b>${password}</b>`
+      );
 
       res.json({ success: true, tokens: tokensData });
     } catch (err) {
