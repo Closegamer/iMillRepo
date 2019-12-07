@@ -59,7 +59,7 @@ class Single extends Component {
   };
 
   contribute = singleGame => {
-    console.log("contribute");
+    // console.log("contribute");
     const { playgroundActions } = this.props;
     playgroundActions.gameContribution(singleGame._id);
 
@@ -111,7 +111,7 @@ class Single extends Component {
         : this.state.endpointHTTP;
     const socket = socketIOClient(endpoint);
     const { gameActions } = this.props;
-    console.log("single setAutobetting");
+    // console.log("single setAutobetting");
     gameActions.setAutobetting(singleGame, true);
     socket.emit("timerSync", singleGame);
   };
@@ -123,13 +123,13 @@ class Single extends Component {
         : this.state.endpointHTTP;
     const socket = socketIOClient(endpoint);
     const { gameActions } = this.props;
-    console.log("single unsetAutobetting");
+    // console.log("single unsetAutobetting");
     gameActions.setAutobetting(singleGame, false);
     socket.emit("timerSync", singleGame);
   };
 
   render() {
-    console.log("render Single");
+    // console.log("render Single");
     const { isLoggedIn, singleGame, currentUser, autobettingList } = this.props;
 
     let { switchOn } = this.state;

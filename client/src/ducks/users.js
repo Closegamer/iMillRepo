@@ -61,7 +61,6 @@ export const loadUsers = () => (dispatch, getState) => {
 };
 
 export const updateUser = (user, phone, address) => (dispatch, getState) => {
-  console.log("duck : ", user, phone, address);
   dispatch(updateUserStart());
   return axios
     .post("/api/admin/users/update", { user, phone, address })

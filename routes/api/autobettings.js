@@ -32,7 +32,6 @@ router.post("/get-timers", async (req, res) => {
         timers.push({ game: allGames[i]._id, timer: timerUpdated });
       }
     }
-    // console.log('timers', timers);
     res.json({ success: true, timers: timers });
   } catch (err) {
     console.error(err.message);

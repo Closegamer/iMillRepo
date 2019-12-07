@@ -22,13 +22,13 @@ export class List extends Component {
   static propTypes = {};
 
   componentDidMount() {
-    const { actions } = this.props;
-    actions.loadGames();
+    const { gamesActions } = this.props;
+    gamesActions.loadGames();
   }
 
   statusChange = (game, newStatus) => {
-    const { actions } = this.props;
-    actions.gameStatusChange(game, newStatus);
+    const { gamesActions } = this.props;
+    gamesActions.gameStatusChange(game, newStatus);
 
     const endpoint =
       window.location.protocol === "https:"
@@ -40,8 +40,8 @@ export class List extends Component {
   };
 
   deleteCurrentGame = humanId => {
-    const { actions } = this.props;
-    actions.deleteGame(humanId);
+    const { gamesActions } = this.props;
+    gamesActions.deleteGame(humanId);
 
     const endpoint =
       window.location.protocol === "https:"
@@ -52,9 +52,8 @@ export class List extends Component {
   };
 
   reactorSwitch = (game, reactorSwitch) => {
-    console.log("hey");
-    const { actions } = this.props;
-    actions.gameReactorSwitch(game, reactorSwitch);
+    const { gamesActions } = this.props;
+    gamesActions.gameReactorSwitch(game, reactorSwitch);
   };
 
   render() {
@@ -270,7 +269,7 @@ const mapStateToProps = ({ games }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions }, dispatch),
+  gamesActions: bindActionCreators({ ...gamesActions }, dispatch),
   playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 
