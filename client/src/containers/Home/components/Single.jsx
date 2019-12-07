@@ -164,24 +164,25 @@ class Single extends Component {
       }
     };
 
-    const WhenTimerIsOver = async () => {
+    const WhenTimerIsOver = () => {
       const { gameActions, playgroundActions } = this.props;
-      const isOver = await gameActions.gameOverCheck(singleGame);
-      const endpoint =
-        window.location.protocol === "https:"
-          ? this.state.endpointHTTPS
-          : this.state.endpointHTTP;
-      const socket = socketIOClient(endpoint);
+      gameActions.gameOverCheck(singleGame);
+      // const isOver = gameActions.gameOverCheck(singleGame);
+      // const endpoint =
+      //   window.location.protocol === "https:"
+      //     ? this.state.endpointHTTPS
+      //     : this.state.endpointHTTP;
+      // const socket = socketIOClient(endpoint);
 
-      console.log("isOver: ===== >", isOver);
-      if (isOver && isOver == true) {
-        gameActions.gameStatusChange(singleGame, "closed");
-        const shuttle = [singleGame, "closed"];
-        socket.emit("gameStatusChange", shuttle);
-        socket.emit("adminGameOverNotice", singleGame);
-      } else {
-        socket.emit("timerSync", singleGame);
-      }
+      // console.log("isOver: ===== >", isOver);
+      // if (isOver && isOver == true) {
+      //   gameActions.gameStatusChange(singleGame, "closed");
+      //   const shuttle = [singleGame, "closed"];
+      //   socket.emit("gameStatusChange", shuttle);
+      //   socket.emit("adminGameOverNotice", singleGame);
+      // } else {
+      //   socket.emit("timerSync", singleGame);
+      // }
 
       return true;
     };

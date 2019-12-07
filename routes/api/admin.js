@@ -3,7 +3,7 @@ const router = express.Router();
 const config = require("config");
 const path = require("path");
 const uuid = require("uuid/v4");
-
+const socketIOClient = require("socket.io-client");
 const server = require("../../server.js");
 
 const Games = require("../../models/Games");
@@ -558,8 +558,15 @@ router.post("/games/gameover-check", async (req, res) => {
 
     const checkParam = gameInDb.lastClick + gameInDb.duration * 1000;
 
+    const socket = socketIOClient("http://localhost:4001");
+
     if (checkParam < currentDate) {
       gameIsOver = true;
+      const shuttle = [gameToCheck, "closed"];
+      socket.emit("gameStatusChange", shuttle);
+      socket.emit("adminGameOverNotice", gameToCheck);
+    } else {
+      socket.emit("timerSync", gameToCheck);
     }
 
     res.json({ success: true, gameIsOver });
