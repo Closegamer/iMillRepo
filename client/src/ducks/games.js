@@ -190,6 +190,26 @@ export const adminGameOverNotice = game => (dispatch, getState) => {
   return dispatch(adminGameOverNoticeMake(game, "closed"));
 };
 
+export const gameOverCheck = game => (dispatch, getState) => {
+  return axios
+    .post("/api/admin/games/gameover-check", {
+      game
+    })
+    .then(response => {
+      console.log(
+        "games duck gameover-check result: ====================>",
+        response.data
+      );
+      // if (response.data.gameIsOver) {
+      //   dispatch(gameOver(game));
+      // }
+      return response.data.gameIsOver;
+    })
+    .catch(error => {
+      console.log(error);
+    });
+};
+
 export const gameReactorSwitch = (game, reactorSwitch) => (
   dispatch,
   getState
