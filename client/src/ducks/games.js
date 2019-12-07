@@ -181,7 +181,7 @@ export const setAutobetting = (game, position) => (dispatch, getState) => {
       position
     })
     .then(response => {
-      console.log(response.data);
+      // console.log(response.data);
       dispatch(setAutobettingSucceed(response.data));
       return response.data;
     })

@@ -15,7 +15,8 @@ export class List extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: config.socketEndpoint
+      endpointHTTP: config.socketEndpointHTTP,
+      endpointHTTPS: config.socketEndpointHTTPS
     };
   }
   static propTypes = {};
@@ -29,7 +30,11 @@ export class List extends Component {
     const { actions } = this.props;
     actions.gameStatusChange(game, newStatus);
 
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     const shuttle = [game, newStatus];
     socket.emit("gameStatusChange", shuttle);
   };
@@ -38,7 +43,11 @@ export class List extends Component {
     const { actions } = this.props;
     actions.deleteGame(humanId);
 
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     socket.emit("gameDemolition", humanId);
   };
 

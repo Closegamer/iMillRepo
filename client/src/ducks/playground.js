@@ -238,7 +238,7 @@ export const gameContribution = singleGame => (dispatch, getState) => {
     })
     .then(response => {
       dispatch(gameCardUpdateExecution(response.data.updatedGame));
-      const socket = socketIOClient(config.socketEndpoint);
+      const socket = socketIOClient(config.socketEndpointHTTPS);
       socket.emit("gameCardUpdate", response.data.updatedGame);
       socket.emit("timerSync", response.data.updatedGame);
       return response.data;

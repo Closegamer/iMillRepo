@@ -4,7 +4,7 @@ const User = require("../../models/User");
 const AutoBetting = require("../../models/AutoBetting");
 const socketIOClient = require("socket.io-client");
 const os = require("os");
-const socket = socketIOClient("http://localhost:4001");
+const socket = socketIOClient("http://localhost:4002");
 const processPid = process.pid;
 const request = require("request");
 const threadCount = os.cpus().length;
@@ -208,7 +208,7 @@ const autoexec = async () => {
 };
 
 setInterval(async () => {
-  autoexec();
+  // autoexec();
 }, 5000);
 
 module.exports = autoexec;
