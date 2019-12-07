@@ -3,7 +3,6 @@ const router = express.Router();
 const config = require("config");
 const AutoBetting = require("../../models/AutoBetting");
 const Games = require("../../models/Games");
-const socketIOClient = require("socket.io-client");
 const configClient = require("../../client/src/config.json");
 
 // Routes

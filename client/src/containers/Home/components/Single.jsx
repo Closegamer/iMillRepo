@@ -33,7 +33,8 @@ class Single extends Component {
 
   state = {
     flipped: false,
-    endpoint: config.socketEndpoint,
+    endpointHTTP: config.socketEndpointHTTP,
+    endpointHTTPS: config.socketEndpointHTTPS,
     switchOn: false
   };
 
@@ -66,7 +67,11 @@ class Single extends Component {
   };
 
   cardUpdateSocket = singleGame => {
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     socket.emit("gameCardUpdate", singleGame);
     socket.emit("timerSync", singleGame);
   };
@@ -100,7 +105,11 @@ class Single extends Component {
   };
 
   setAutobetting = singleGame => {
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     const { gameActions } = this.props;
     console.log("single setAutobetting");
     gameActions.setAutobetting(singleGame, true);
@@ -108,7 +117,11 @@ class Single extends Component {
   };
 
   unsetAutobetting = singleGame => {
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     const { gameActions } = this.props;
     console.log("single unsetAutobetting");
     gameActions.setAutobetting(singleGame, false);
@@ -155,7 +168,11 @@ class Single extends Component {
       const { gameActions, playgroundActions } = this.props;
       gameActions.gameStatusChange(singleGame, "closed");
 
-      const socket = socketIOClient(this.state.endpoint);
+      const endpoint =
+        window.location.protocol === "https:"
+          ? this.state.endpointHTTPS
+          : this.state.endpointHTTP;
+      const socket = socketIOClient(endpoint);
       const shuttle = [singleGame, "closed"];
       socket.emit("gameStatusChange", shuttle);
       socket.emit("adminGameOverNotice", singleGame);
