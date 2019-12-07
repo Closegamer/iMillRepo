@@ -530,29 +530,39 @@ router.get("/games/list", async (req, res) => {
 // @route    GET api/admin/games/gamover
 // @desc     autobetting collection clear for ended game
 // @access   Public
-router.get("/games/gamover", async (req, res) => {
-  console.log("api admin gameover");
+router.post("/games/gameover", async (req, res) => {
   const gameOvered = req.body.game;
 
   try {
-    let autobettings = await AutoBetting.find({
-      game: game.id
+    await AutoBetting.deleteMany({
+      game: gameOvered._id
     });
 
-    if (autobettings.length < 1) {
-      return res.status(400).json({
-        success: false,
-        error: "No games in autobetting collection"
-      });
+    res.json({ success: true, gameOvered });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
+router.post("/games/gameover-check", async (req, res) => {
+  console.log("api admin gameover-check");
+  let gameIsOver = false;
+  const gameToCheck = req.body.game;
+  const currentDate = Date.now();
+
+  try {
+    const gameInDb = await Games.findOne({
+      humanId: gameToCheck.humanId
+    });
+
+    const checkParam = gameInDb.lastClick + gameInDb.duration * 1000;
+
+    if (checkParam < currentDate) {
+      gameIsOver = true;
     }
-    console.log("deleting game from autobettings: (gamover) ", game.id);
-    autobettings.forEach(async singleGame => {
-      await AutoBetting.findOneAndDelete({
-        game: singleGame.id
-      });
-    });
 
-    res.json({ success: true, games: games });
+    res.json({ success: true, gameIsOver });
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server error");

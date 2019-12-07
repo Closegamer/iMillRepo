@@ -83,9 +83,6 @@ const autoexec = async () => {
 
     // распределние по ядрам
     for (var i = 0; i < threadCount; i++) {
-      // console.log("thread: ", i);
-      // console.log("start: ", start);
-      // console.log("range: ", range);
       console.log("allAutobettingsCnt: ", allAutobettingsCnt);
       console.log("toProcessing.length: ", toProcessing.length);
       bigShuttle = [];
@@ -100,7 +97,6 @@ const autoexec = async () => {
         }
       }
 
-      // console.log("bigShuttle before worker: ", bigShuttle);
       if (bigShuttle.length > 0) {
         console.log("testShuttle before worker: ", testShuttle);
         const worker = new Worker(__filename, {
@@ -113,14 +109,11 @@ const autoexec = async () => {
         });
 
         worker.on("message", msg => {
-          // console.log("gamesToRefresh: ", msg.gamesToRefresh);
           console.log("result: ", msg.result);
 
           const gtr = msg.gamesToRefresh;
 
           if (gtr.length > 0) {
-            // console.log("refreshing games...");
-            // const socket = socketIOClient("http://localhost:4001");
             socket.emit("playgroundRefresh", gtr);
           }
         });
@@ -210,6 +203,6 @@ const autoexec = async () => {
 
 setInterval(async () => {
   autoexec();
-}, 5000);
+}, 3000);
 
 module.exports = autoexec;
