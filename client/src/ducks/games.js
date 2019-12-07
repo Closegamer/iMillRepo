@@ -1,6 +1,9 @@
 import axios from "axios";
 import Immutable from "seamless-immutable";
 
+const socketIOClient = require("socket.io-client");
+// import socketIOClient from "socket.io-client";
+// import config from "../config.json";
 const prefix = "games_for_admin";
 
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
@@ -196,14 +199,9 @@ export const gameOverCheck = game => (dispatch, getState) => {
       game
     })
     .then(response => {
-      console.log(
-        "games duck gameover-check result: ====================>",
-        response.data
-      );
-      // if (response.data.gameIsOver) {
-      //   dispatch(gameOver(game));
-      // }
-      return response.data.gameIsOver;
+      if (response.data.gameIsOver == true) {
+        dispatch(gameOver(game));
+      }
     })
     .catch(error => {
       console.log(error);
