@@ -201,8 +201,10 @@ const autoexec = async () => {
   }
 };
 
-setInterval(async () => {
-  autoexec();
-}, 3000);
+setTimeout(() => {
+  setInterval(() => {
+    autoexec();
+  }, 3000);
+}, 5000);
 
 module.exports = autoexec;
