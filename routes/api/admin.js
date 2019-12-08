@@ -21,7 +21,8 @@ router.post("/games/setAutobetting", async (req, res) => {
   const userId = req.body.user;
   const hash = userId + gameId;
   const position = req.body.position;
-
+  let currentDate = Date.now();
+  console.log("autobetting date: ", currentDate);
   try {
     let newRecord = null;
 
@@ -46,7 +47,7 @@ router.post("/games/setAutobetting", async (req, res) => {
         return Math.random() * (max - min) + min;
       }
 
-      let clickTime = Math.round(getRandomArbitary(2, 9));
+      let clickTime = Math.round(getRandomArbitary(1, 8));
 
       if (position) {
         console.log("making record");
@@ -59,6 +60,15 @@ router.post("/games/setAutobetting", async (req, res) => {
 
         await newRecord.save();
       }
+
+      await Games.updateOne(
+        { _id: gameId },
+        {
+          $set: {
+            lastClick: currentDate
+          }
+        }
+      );
     }
 
     res.json({
@@ -637,7 +647,15 @@ router.post("/games/delete/:humanId", async (req, res) => {
   console.log("api admin games delete");
   let humId = req.params.humanId;
   try {
-    const gameInGames = await Games.findOneAndDelete({ humanId: humId });
+    const gameInGames = await Games.findOne({ humanId: humId });
+
+    await AutoBetting.deleteMany({
+      game: gameInGames._id
+    });
+
+    await Games.deleteOne({
+      humanId: humId
+    });
 
     const gameInGameHistory = await GameHistory.findOneAndUpdate(
       { humanId: humId },
