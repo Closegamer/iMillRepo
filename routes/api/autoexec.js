@@ -152,9 +152,11 @@ const autoexec = async () => {
 
         let currentUserNick = currentUser["nick"];
 
+        let totalIncomeParam = singleGame.totalIncome + singleGame.betSize;
         if (currentUser["stuff"] == "yes") {
           nickValue = Math.floor(Math.random() * reactorStuff.length);
           currentUserNick = reactorStuff[nickValue];
+          totalIncomeParam = singleGame.totalIncome;
         }
 
         // contribute
@@ -162,7 +164,7 @@ const autoexec = async () => {
           { humanId: singleGame.humanId },
           {
             $set: {
-              totalIncome: singleGame.totalIncome + singleGame.betSize,
+              totalIncome: totalIncomeParam,
               currentPrice: singleGame.currentPrice + singleGame.singleStep,
               winner: currentUserNick,
               winnerId: currentUser["humanId"],
