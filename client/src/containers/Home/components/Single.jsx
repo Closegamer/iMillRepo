@@ -165,7 +165,7 @@ class Single extends Component {
     };
 
     const WhenTimerIsOver = () => {
-      const { gameActions, playgroundActions } = this.props;
+      const { gameActions } = this.props;
       gameActions.gameOverCheck(singleGame);
       // const isOver = gameActions.gameOverCheck(singleGame);
       // const endpoint =
@@ -194,45 +194,53 @@ class Single extends Component {
         style={colStyle}
       >
         <MDBCard className="face front">
-          <MDBCardBody>
+          <MDBCardBody className="blackText">
             <img
               className="card-img-top"
               src={`${uploadDir}${singleGame.bigPic.guid}${singleGame.bigPic.ext}`}
               alt={singleGame.caption}
             />
             <h4 className="font-weight-bold mb-3">{singleGame.caption}</h4>
-            <p className="font-weight-bold blue-text">
-              №: {singleGame.humanId}
-            </p>
-            <p className="font-weight-bold blue-text" />
-            <p className="font-weight-bold blue-text">
-              Текущая цена: {singleGame.currentPrice} руб.
+            <p className="cardGameHumanId">№: {singleGame.humanId}</p>
+            <p />
+            <p className="cardCurrentPrice">
+              Текущая цена:
+              <br />
+              {singleGame.currentPrice} руб.
             </p>
             {/* <p className='font-weight-bold blue-text'>
               Рыночная цена: {singleGame.marketPrice} руб.
             </p> */}
-            <p className="font-weight-bold blue-text">
+            {/* <p className="font-weight-bold blue-text">
               Период: {singleGame.duration} сек
-            </p>
+            </p> */}
 
             {singleGame.status === "holded" && (
-              <p className="font-weight-bold blue-text">
-                На финише: {singleGame.winner}
+              <p className="cardFontColor">
+                На финише:
+                <br />
+                <span className="cardWinner">{singleGame.winner}</span>
               </p>
             )}
             {singleGame.status === "opened" && (
-              <p className="font-weight-bold blue-text">
-                На финише: {singleGame.winner}
+              <p className="cardFontColor">
+                На финише:
+                <br />
+                <span className="cardWinner">{singleGame.winner}</span>
               </p>
             )}
             {singleGame.status === "paused" && (
-              <p className="font-weight-bold blue-text">
-                На финише: {singleGame.winner}
+              <p className="cardFontColor">
+                На финише:
+                <br />
+                <span className="cardWinner">{singleGame.winner}</span>
               </p>
             )}
             {singleGame.status === "closed" && (
-              <p className="font-weight-bold blue-text">
-                Победил: {singleGame.winner}
+              <p className="cardFontColor">
+                Победил:
+                <br />
+                <span className="cardWinner">{singleGame.winner}</span>
               </p>
             )}
             {/* <a
@@ -309,7 +317,7 @@ class Single extends Component {
                     color="success"
                     onClick={e => this.contribute(singleGame)}
                   >
-                    Поднять цену
+                    Участвовать
                   </MDBBtn>
                 )}
 
@@ -319,7 +327,7 @@ class Single extends Component {
                   disabled
                   onClick={e => this.contribute(singleGame)}
                 >
-                  Поднять цену
+                  Вы не авторизованы
                 </MDBBtn>
               )}
               {singleGame.status !== "closed" &&
@@ -330,7 +338,7 @@ class Single extends Component {
                     disabled
                     onClick={e => this.contribute(singleGame)}
                   >
-                    Поднять цену
+                    Недостаточно средств
                   </MDBBtn>
                 )}
             </React.Fragment>
