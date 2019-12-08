@@ -201,8 +201,9 @@ export const gameOverCheck = game => (dispatch, getState) => {
     .then(response => {
       if (response.data.gameIsOver == true) {
         console.log("response.data.gameIsOver ", response.data.gameIsOver);
-        dispatch(adminGameOverNotice(game));
-        dispatch(gameOver(game));
+        dispatch(gameStatusChange(response.data.game, "closed"));
+        dispatch(gameOver(response.data.game));
+        dispatch(adminGameOverNotice(response.data.game));
       }
     })
     .catch(error => {

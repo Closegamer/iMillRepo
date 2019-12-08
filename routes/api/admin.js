@@ -78,7 +78,7 @@ router.post("/games/setAutobetting", async (req, res) => {
 
 router.post("/games/status-change", async (req, res) => {
   console.log("api admin games status-change ");
-
+  const currentDate = Date.now();
   const humanId = req.body.game.humanId;
   const newStatus = req.body.newStatus;
 
@@ -91,18 +91,16 @@ router.post("/games/status-change", async (req, res) => {
         error: "No game to update"
       });
     } else {
-      game = await Games.findOneAndUpdate(
+      game = await Games.updateOne(
         { humanId: humanId },
-        { status: newStatus },
-        { upsert: false },
-        null
+        {
+          $set: {
+            status: newStatus,
+            lastClick: currentDate
+          }
+        },
+        { upsert: false }
       );
-
-      if (newStatus == "closed") {
-        await AutoBetting.findOneAndDelete({
-          game: game.id
-        });
-      }
     }
 
     res.json({
@@ -534,6 +532,16 @@ router.post("/games/gameover", async (req, res) => {
   const gameOvered = req.body.game;
 
   try {
+    await Games.updateOne(
+      { humanId: gameOvered.humanId },
+      {
+        $set: {
+          status: "closed"
+        }
+      },
+      { new: false }
+    );
+
     await AutoBetting.deleteMany({
       game: gameOvered._id
     });
@@ -564,12 +572,13 @@ router.post("/games/gameover-check", async (req, res) => {
       gameIsOver = true;
       const shuttle = [gameToCheck, "closed"];
       socket.emit("gameStatusChange", shuttle);
+
       socket.emit("adminGameOverNotice", gameToCheck);
     } else {
       socket.emit("timerSync", gameToCheck);
     }
 
-    res.json({ success: true, gameIsOver });
+    res.json({ success: true, game: gameToCheck, gameIsOver });
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server error");

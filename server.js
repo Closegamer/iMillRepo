@@ -8,6 +8,7 @@ const fileUpload = require("express-fileupload");
 // const https = require("https");
 // const server = https.createServer(app);
 // const io = socketIO(server);
+const crashRecovery = require("./routes/api/crashRecovery");
 const autoexec = require("./routes/api/autoexec");
 
 const fs = require("fs");
