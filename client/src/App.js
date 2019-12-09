@@ -1,5 +1,5 @@
 import React, { Component, useEffect } from "react";
-import { BrowserRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router, IndexRoute } from "react-router-dom";
 import socketIOClient from "socket.io-client";
 import Navigator from "./containers/Navigator";
 import LoginForm from "./containers/Login";

@@ -72,3 +72,22 @@
   color: black;
   font-size: 16px;
 }
+
+.cardDiscount {
+  color: green;
+  font-size: 30px;
+}
+
+.card-img-top {
+  max-height: 160px;
+  width: auto;
+}
+
+.card-wrapper .card-up img {
+  vertical-align: middle;
+  margin-top: 20px;
+}
+
+.cardOr {
+  font-size: 12px;
+}

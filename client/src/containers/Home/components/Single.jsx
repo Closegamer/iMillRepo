@@ -167,23 +167,6 @@ class Single extends Component {
     const WhenTimerIsOver = () => {
       const { gameActions } = this.props;
       gameActions.gameOverCheck(singleGame);
-      // const isOver = gameActions.gameOverCheck(singleGame);
-      // const endpoint =
-      //   window.location.protocol === "https:"
-      //     ? this.state.endpointHTTPS
-      //     : this.state.endpointHTTP;
-      // const socket = socketIOClient(endpoint);
-
-      // console.log("isOver: ===== >", isOver);
-      // if (isOver && isOver == true) {
-      //   gameActions.gameStatusChange(singleGame, "closed");
-      //   const shuttle = [singleGame, "closed"];
-      //   socket.emit("gameStatusChange", shuttle);
-      //   socket.emit("adminGameOverNotice", singleGame);
-      // } else {
-      //   socket.emit("timerSync", singleGame);
-      // }
-
       return true;
     };
 
@@ -200,9 +183,9 @@ class Single extends Component {
               src={`${uploadDir}${singleGame.bigPic.guid}${singleGame.bigPic.ext}`}
               alt={singleGame.caption}
             />
+            <p></p>
             <h4 className="font-weight-bold mb-3">{singleGame.caption}</h4>
             <p className="cardGameHumanId">№: {singleGame.humanId}</p>
-            <p />
             <p className="cardCurrentPrice">
               Текущая цена:
               <br />
@@ -211,10 +194,11 @@ class Single extends Component {
             {/* <p className='font-weight-bold blue-text'>
               Рыночная цена: {singleGame.marketPrice} руб.
             </p> */}
-            {/* <p className="font-weight-bold blue-text">
-              Период: {singleGame.duration} сек
+            {/* <p className="cardFontColor">
+              Период:
+              <br />
+              {singleGame.duration} сек
             </p> */}
-
             {singleGame.status === "holded" && (
               <p className="cardFontColor">
                 На финише:
@@ -237,15 +221,28 @@ class Single extends Component {
               </p>
             )}
             {singleGame.status === "closed" && (
-              <p className="cardFontColor">
-                Победил:
-                <br />
-                <span className="cardWinner">{singleGame.winner}</span>
-              </p>
+              <React.Fragment>
+                <p className="cardFontColor">
+                  Победил:
+                  <br />
+                  <span className="cardWinner">{singleGame.winner}</span>
+                </p>
+                <p className="cardFontColor">
+                  Скидка составила:
+                  <br />
+                  {singleGame.marketPrice - singleGame.currentPrice} руб. или{" "}
+                  {(
+                    100 -
+                    (singleGame.currentPrice / singleGame.marketPrice) * 100
+                  ).toFixed(2)}{" "}
+                  %
+                </p>
+              </React.Fragment>
             )}
+
             {/* <a
               href="#!"
-              className="rotate-btn"
+              className="rotate-btn cardFontColor"
               data-card={`card-${index}`}
               onClick={this.handleFlipping}
             >
@@ -350,7 +347,7 @@ class Single extends Component {
             <MDBAlert color="dark">ОСТАНОВЛЕНО</MDBAlert>
           )}
           {singleGame.status === "closed" && (
-            <MDBAlert color="danger">АУКЦИОН ОКОНЧЕН</MDBAlert>
+            <MDBAlert color="danger">РОЗЫГРЫШ ОКОНЧЕН</MDBAlert>
           )}
           {singleGame.status === "closed" && singleGame.winner === currentUser && (
             <MDBBtn
