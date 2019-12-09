@@ -2,12 +2,6 @@ const express = require("express");
 const connectDB = require("./config/db");
 const path = require("path");
 const fileUpload = require("express-fileupload");
-// const socketIO = require("socket.io");
-// const socketPort = 4001;
-// const http = require("http");
-// const https = require("https");
-// const server = https.createServer(app);
-// const io = socketIO(server);
 const crashRecovery = require("./routes/api/crashRecovery");
 const autoexec = require("./routes/api/autoexec");
 
@@ -113,10 +107,6 @@ io.on("connection", socket => {
     io.sockets.emit("playgroundRefresh", games);
   });
 });
-
-// server.listen(socketPort, () =>
-//   console.log(`Sockets started on port ${socketPort}`)
-// );
 
 httpServer.listen(socketPort, () =>
   console.log(`Sockets for HTTP started on port ${socketPort}`)
