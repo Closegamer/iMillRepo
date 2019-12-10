@@ -1,0 +1,94 @@
+server {
+	server_name salesreactor.ru www.salesreactor.ru;
+	charset off;
+	index index.php index.html;
+	disable_symlinks if_not_owner from=$root_path;
+	include /etc/nginx/vhosts-includes/*.conf;
+	include /etc/nginx/vhosts-resources/salesreactor.ru/*.conf;
+	access_log /var/www/httpd-logs/salesreactor.ru.access.log;
+	error_log /var/www/httpd-logs/salesreactor.ru.error.log notice;
+	ssi on;
+	set $root_path /var/www/www-root/data/salesreactor.ru/client/build;
+	root $root_path;
+	location / {
+		location ~ [^/]\.ph(p\d*|tml)$ {
+			try_files /does_not_exists @fallback;
+		}
+		location ~* ^.+\.(jpg|jpeg|gif|png|svg|js|css|mp3|ogg|mpe?g|avi|zip|gz|bz2?|rar|swf)$ {
+			try_files $uri $uri/ @fallback;
+		}
+		location / {
+			try_files /does_not_exists @fallback;
+		}
+	}
+	location @fallback {
+		proxy_pass http://127.0.0.1:8080;
+		proxy_redirect http://127.0.0.1:8080 /;
+		proxy_set_header Host $host;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_set_header X-Forwarded-Port $server_port;
+		access_log off;
+	}
+	return 301 https://$host:443$request_uri;
+	listen 45.128.206.9:80;
+}
+server {
+	server_name salesreactor.ru www.salesreactor.ru;
+	ssl_certificate "/var/www/httpd-cert/www-root/salesreactor.ru_le2.crtca";
+	ssl_certificate_key "/var/www/httpd-cert/www-root/salesreactor.ru_le2.key";
+	ssl_ciphers EECDH:+AES256:-3DES:RSA+AES:!NULL:!RC4;
+	ssl_prefer_server_ciphers on;
+	ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+	add_header Strict-Transport-Security "max-age=31536000;";
+	ssl_dhparam /etc/ssl/certs/dhparam4096.pem;
+	charset off;
+	index index.php index.html;
+	disable_symlinks if_not_owner from=$root_path;
+	include /etc/nginx/vhosts-includes/*.conf;
+	include /etc/nginx/vhosts-resources/salesreactor.ru/*.conf;
+	access_log /var/www/httpd-logs/salesreactor.ru.access.log;
+	error_log /var/www/httpd-logs/salesreactor.ru.error.log notice;
+	ssi on;
+	set $root_path /var/www/www-root/data/salesreactor.ru/client/build;
+	root $root_path;
+	listen 45.128.206.9:443 ssl;
+	location / {
+		location ~ [^/]\.ph(p\d*|tml)$ {
+			try_files /does_not_exists @fallback;
+		}
+		location ~* ^.+\.(jpg|jpeg|gif|png|svg|js|css|mp3|ogg|mpe?g|avi|zip|gz|bz2?|rar|swf)$ {
+			try_files $uri $uri/ @fallback;
+		}
+		location / {
+			try_files /does_not_exists @fallback;
+		}
+	}
+	location /api/ {
+		proxy_pass http://127.0.0.1:5000;
+		proxy_redirect http://127.0.0.1:5000 /;
+		proxy_set_header Host $host;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_set_header X-Forwarded-Port $server_port;
+		access_log off;
+	}
+	location /upload/ {
+		proxy_pass http://127.0.0.1:5000;
+		proxy_redirect http://127.0.0.1:5000 /;
+		proxy_set_header Host $host;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_set_header X-Forwarded-Port $server_port;
+		access_log off;
+	}
+	location @fallback {
+		proxy_pass http://127.0.0.1:8080;
+		proxy_redirect http://127.0.0.1:8080 /;
+		proxy_set_header Host $host;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_set_header X-Forwarded-Port $server_port;
+		access_log off;
+	}
+}

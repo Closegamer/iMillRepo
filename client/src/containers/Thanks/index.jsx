@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { MDBRow, MDBContainer, MDBCol, MDBNavLink } from "mdbreact";
+import "./styles.css";
 
 export class Thanks extends Component {
   render() {

@@ -9,22 +9,25 @@ const About = lazy(() => import("./containers/About"));
 const Admin = lazy(() => import("./containers/Admin"));
 const Profile = lazy(() => import("./containers/Profile"));
 const Contacts = lazy(() => import("./containers/Contacts"));
+const Thanks = lazy(() => import("./containers/Thanks"));
+const Paymentfailed = lazy(() => import("./containers/Paymentfailed"));
 
 function Routes(auth) {
+  console.log("routes: auth", auth);
+  if (!auth || auth == undefined) return;
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <Switch>
         <Route exact path="/" component={Home} />
         <Route exact path="/playground" component={Home} />
         <Route path="/about" component={About} />
-        <Route path="/admin" component={Admin} />
+        {/* <Route path="/admin" component={Admin} /> */}
         <Route path="/profile" component={Profile} />
         <Route path="/contacts" component={Contacts} />
-        {/* <PrivateRoute
-          user={auth.user}
-          path="/admin"
-          component={() => <Admin />}
-        /> */}
+        <Route path="/thanks" component={Thanks} />
+        <Route path="/paymentfailed" component={Paymentfailed} />
+        <PrivateRoute user={auth.user} path="/admin" component={Admin} />
       </Switch>
     </Suspense>
   );

@@ -191,17 +191,14 @@ export class Navigator extends Component {
                   </WaveComponent>
                 </MDBNavItem>
                 <MDBNavItem>
-                  <WaveComponent
-                    onClick={this.props.toggleBalanceForm}
-                    tag="a"
-                    className="nav-link"
-                  >
+                  <MDBNavLink to="/profile">
                     <MDBIcon icon="credit-card" className="d-inline-inline" />{" "}
                     <div className="d-none d-md-inline">
                       Баланс: {balance.value}
                     </div>
-                  </WaveComponent>
+                  </MDBNavLink>
                 </MDBNavItem>
+
                 {/* <MDBNavItem
                   active={this.props.location.pathname.includes("/myGames")}
                 >
@@ -218,11 +215,9 @@ export class Navigator extends Component {
                     <div className="d-none d-md-inline">Мои подарки</div>
                   </MDBNavLink>
                 </MDBNavItem> */}
-                <MDBNavItem
-                  active={this.props.location.pathname.includes("/myGifts")}
-                >
+                <MDBNavItem>
                   <MDBNavLink to="contacts">
-                    <MDBIcon icon="candy-cane" className="d-inline-inline" />{" "}
+                    <MDBIcon icon="envelope" className="d-inline-inline" />{" "}
                     <div className="d-none d-md-inline">Контакты</div>
                   </MDBNavLink>
                 </MDBNavItem>
