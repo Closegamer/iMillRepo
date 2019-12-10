@@ -4,7 +4,7 @@ import ProfileForm from "./profileForm";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import * as usersActions from "../../ducks/users";
-
+import FreeKassa from "./freeKassa";
 export class Profile extends Component {
   handleSubmit = values => {
     const user = values.user;
@@ -41,7 +41,7 @@ export class Profile extends Component {
             <br />
             <br />
             <MDBRow>
-              <MDBCol xl="4" sm="4" md="4" xs="12">
+              <MDBCol xl="6" sm="6" md="6" xs="12">
                 <h5>Данные пользователя</h5>
                 <ProfileForm
                   onSubmit={this.handleSubmit}
@@ -49,6 +49,10 @@ export class Profile extends Component {
                   isLoggedIn={isLoggedIn}
                   initialValues={initialValues}
                 />
+              </MDBCol>
+              <MDBCol xl="6" sm="6" md="6" xs="12">
+                <h5>Пополнить баланс</h5>
+                <FreeKassa />
               </MDBCol>
             </MDBRow>
           </MDBCol>

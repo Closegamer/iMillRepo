@@ -1,16 +1,16 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { bindActionCreators } from 'redux';
-import * as balanceActions from '../../ducks/balance';
-import injectSheet from 'react-jss';
-import Form from './Form';
+import React, { Component } from "react";
+import PropTypes from "prop-types";
+import { connect } from "react-redux";
+import { bindActionCreators } from "redux";
+import * as balanceActions from "../../ducks/balance";
+import injectSheet from "react-jss";
+import Form from "./Form";
 
-import signInImg from './../../img/signin.jpg';
+import signInImg from "./../../img/signin.jpg";
 
-import './style.css';
+import "./style.css";
 
-import { MDBContainer, MDBModal } from 'mdbreact';
+import { MDBContainer, MDBModal } from "mdbreact";
 
 export class Balance extends Component {
   static propTypes = {
@@ -63,14 +63,14 @@ const mapDispatchToProps = dispatch => ({
 const styles = {
   modalContent: {
     padding: 0,
-    backgroundColor: 'transparent'
+    backgroundColor: "transparent"
   },
 
   overlay: {
     opacity: 0.5,
-    transition: 'opacity .15s linear',
-    backgroundColor: '#000',
-    position: 'fixed',
+    transition: "opacity .15s linear",
+    backgroundColor: "#000",
+    position: "fixed",
     zIndex: 1040,
     top: 0,
     bottom: 0,
@@ -81,18 +81,18 @@ const styles = {
   form: {},
 
   card: {
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    width: '100%',
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    width: "100%",
     backgroundImage: `url(${signInImg})`
   },
 
   link: {
-    cursor: 'pointer'
+    cursor: "pointer"
   },
 
   customIcon: {
-    color: 'red'
+    color: "red"
   }
 };
 
