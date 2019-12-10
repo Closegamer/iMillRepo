@@ -2,6 +2,6 @@
   "mongoURI": "mongodb://localhost:27017/SalesReactorDB",
   "jwtSecret": "***",
   "jwtRefreshSecret": "***",
-  "mailUser": "no-reply@salesreactor.ru",
-  "mailPassword": "16oct1976"
+  "mailUser": "admin@salesreactor.ru",
+  "mailPassword": "***"
 }

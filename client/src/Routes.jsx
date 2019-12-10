@@ -22,7 +22,6 @@ function Routes(auth) {
         <Route exact path="/" component={Home} />
         <Route exact path="/playground" component={Home} />
         <Route path="/about" component={About} />
-        {/* <Route path="/admin" component={Admin} /> */}
         <Route path="/profile" component={Profile} />
         <Route path="/contacts" component={Contacts} />
         <Route path="/thanks" component={Thanks} />

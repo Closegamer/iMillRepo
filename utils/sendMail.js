@@ -5,7 +5,7 @@ const sendMail = (from, to, subject, html) => {
   const transporter = nodemailer.createTransport({
     service: "mail",
     host: "mail.salesreactor.ru",
-    port: 587,
+    port: 465,
     secure: false,
     requireTLS: false,
     auth: {

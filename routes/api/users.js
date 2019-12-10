@@ -41,9 +41,43 @@ router.post(
     try {
       let user = await User.findOne({ email });
       if (user) {
-        return res
-          .status(400)
-          .json({ success: false, error: "User already exists" });
+        return res.status(400).json({
+          success: false,
+          error: "Пользователь с таким email уже зарегистрирован!"
+        });
+      }
+
+      let userNickCheck = await User.findOne({ nick });
+      if (userNickCheck) {
+        return res.status(400).json({
+          success: false,
+          error: "Пользователь с таким ником уже зарегистрирован!"
+        });
+      }
+
+      const crew = [
+        "Dyatlov",
+        "Andrew87",
+        "MaminSibiryak",
+        "Helen99",
+        "ElenaGolubeva",
+        "Semen_Protasov",
+        "Ark",
+        "Sveta",
+        "Princess2019",
+        "Zara1",
+        "Sanek_Arm",
+        "iPhonka_kiss",
+        "ManInBlack"
+      ];
+
+      for (var q = 0; q < crew.length; q++) {
+        if (crew[q] == nick) {
+          return res.status(400).json({
+            success: false,
+            error: "Пользователь с таким ником уже зарегистрирован!"
+          });
+        }
       }
 
       let role = "customer";
