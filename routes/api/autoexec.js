@@ -136,17 +136,17 @@ const autoexec = async () => {
 
         let reactorStuff = [
           "Dyatlov",
-          "Andrew",
+          "Andrew87",
           "MaminSibiryak",
-          "Paustovskiy",
-          "BredPitt",
-          "Semen",
-          "Arkadiy",
+          "Helen99",
+          "ElenaGolubeva",
+          "Semen_Protasov",
+          "Ark",
           "Sveta",
-          "Persefona",
-          "Zara",
-          "Bershka",
-          "iPhonka",
+          "Princess2019",
+          "Zara1",
+          "Sanek_Arm",
+          "iPhonka_kiss",
           "ManInBlack"
         ];
 
