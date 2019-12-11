@@ -47,7 +47,7 @@ router.post("/games/setAutobetting", async (req, res) => {
         return Math.random() * (max - min) + min;
       }
 
-      let clickTime = Math.round(getRandomArbitary(1, 8));
+      let clickTime = Math.round(getRandomArbitary(1, 20));
 
       if (position) {
         console.log("making record");
@@ -280,7 +280,7 @@ router.post("/games/reactor-switch", async (req, res) => {
           });
         }
 
-        let clickTime = getRandomInt(2, 13);
+        let clickTime = getRandomInt(1, 5);
 
         newRecord = new AutoBetting({
           user: reactor.id,
