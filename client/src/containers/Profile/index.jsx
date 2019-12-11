@@ -52,7 +52,7 @@ export class Profile extends Component {
               </MDBCol>
               <MDBCol xl="6" sm="6" md="6" xs="12">
                 <h5>Пополнить баланс</h5>
-                <FreeKassa />
+                {/* <FreeKassa /> */}
               </MDBCol>
             </MDBRow>
           </MDBCol>

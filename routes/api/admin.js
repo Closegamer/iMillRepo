@@ -8,7 +8,7 @@ const server = require("../../server.js");
 
 const Games = require("../../models/Games");
 const GameHistory = require("../../models/GameHistory");
-const Users = require("../../models/User");
+const User = require("../../models/User");
 const AutoBetting = require("../../models/AutoBetting");
 
 // @route    POST api/admin/games/status-change
@@ -47,7 +47,7 @@ router.post("/games/setAutobetting", async (req, res) => {
         return Math.random() * (max - min) + min;
       }
 
-      let clickTime = Math.round(getRandomArbitary(1, 20));
+      let clickTime = Math.round(getRandomArbitary(1, 10));
 
       if (position) {
         console.log("making record");
@@ -257,10 +257,12 @@ router.post("/games/reactor-switch", async (req, res) => {
       // реактор здесь
 
       const gameToReactorOn = game._id;
-      const reactor = await Users.findOne({
+      const reactor = await User.findOne({
         stuff: "yes"
       });
 
+      console.log("user: ", reactor);
+      console.log("gameToReactorOn: ", gameToReactorOn);
       if (reactorSwitch == "on" && reactor) {
         function getRandomInt(min, max) {
           return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -280,15 +282,15 @@ router.post("/games/reactor-switch", async (req, res) => {
           });
         }
 
-        let clickTime = getRandomInt(1, 5);
+        let clickTime = getRandomInt(11, 20);
 
         newRecord = new AutoBetting({
           user: reactor.id,
           game: gameToReactorOn,
-          hash: reactor.id + gameToReactorOn["_id"],
+          hash: reactor.id + gameToReactorOn,
           clickTime
         });
-
+        console.log("newRecord: ", newRecord);
         await newRecord.save();
       }
 
