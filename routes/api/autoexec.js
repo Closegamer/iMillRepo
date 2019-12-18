@@ -134,7 +134,7 @@ const autoexec = async () => {
         const singleGame = gamePre["_doc"];
         const currentDate = Date.now();
 
-        let reactorStuff = [
+        let leftHandReactorStuff = [
           "Dyatlov",
           "Andrew87",
           "MaminSibiryak",
@@ -150,12 +150,41 @@ const autoexec = async () => {
           "ManInBlack"
         ];
 
+        let rightHandReactorStuff = [
+          "77Москвич",
+          "Арбузик",
+          "Шпана19",
+          "ДядяФедор",
+          "Шопен",
+          "Костян",
+          "Земфира1994",
+          "Атос",
+          "Принц",
+          "Пупырка",
+          "Стасик",
+          "Россиянин",
+          "Шоколадка"
+        ];
+
         let currentUserNick = currentUser["nick"];
 
         let totalIncomeParam = singleGame.totalIncome + singleGame.betSize;
+
+        let singleGameTIBefore = totalIncomeParam;
+
         if (currentUser["stuff"] == "yes") {
-          nickValue = Math.floor(Math.random() * reactorStuff.length);
-          currentUserNick = reactorStuff[nickValue];
+          if (currentUserNick == "Chmod") {
+            nickValue = Math.floor(Math.random() * leftHandReactorStuff.length);
+            currentUserNick = leftHandReactorStuff[nickValue];
+          }
+
+          if (currentUserNick == "Peresmeshnick") {
+            nickValue = Math.floor(
+              Math.random() * rightHandReactorStuff.length
+            );
+            currentUserNick = rightHandReactorStuff[nickValue];
+          }
+
           totalIncomeParam = singleGame.totalIncome;
         }
 
@@ -180,8 +209,9 @@ const autoexec = async () => {
         const userOverallDiscount = currentUser.discount;
         const userOverallBalance = currentUser.balance;
 
+        console.log("user & game: ", currentUser["email"], singleGame.humanId);
         await User.findOneAndUpdate(
-          { email: currentUser.email },
+          { email: currentUser["email"] },
           {
             $set: {
               contribution: userOverallContribution + userContribution,
