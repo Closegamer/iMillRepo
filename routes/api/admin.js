@@ -257,50 +257,64 @@ router.post("/games/reactor-switch", async (req, res) => {
       // реактор здесь
 
       const gameToReactorOn = game._id;
-      const reactor = await User.findOne({
+      const reactorStuff = await User.find({
         stuff: "yes"
       });
 
-      console.log("user: ", reactor);
-      console.log("gameToReactorOn: ", gameToReactorOn);
-      if (reactorSwitch == "on" && reactor) {
-        function getRandomInt(min, max) {
-          return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
+      let stuffArray = [];
 
-        let newRecord = null;
+      reactorStuff.forEach(stuff => {
+        stuffArray.push(stuff);
+      });
 
-        const isRecord = await AutoBetting.findOne({
-          user: reactor.id,
-          game: gameToReactorOn
-        });
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
 
-        if (isRecord) {
-          await AutoBetting.findOneAndDelete({
-            user: reactor.id,
+      let newRecord = null;
+
+      if (reactorSwitch == "on") {
+        for (var i = 0; i < 2; i++) {
+          newRecord = null;
+
+          let isRecord = await AutoBetting.findOne({
+            user: stuffArray[i].id,
             game: gameToReactorOn
           });
+
+          if (isRecord) {
+            await AutoBetting.findOneAndDelete({
+              user: stuffArray[i].id,
+              game: gameToReactorOn
+            });
+          }
+
+          let clickTime = 1;
+
+          if (i == 0) {
+            clickTime = getRandomInt(1, 14);
+          } else if (i == 1) {
+            clickTime = getRandomInt(15, 20);
+          }
+
+          newRecord = new AutoBetting({
+            user: stuffArray[i].id,
+            game: gameToReactorOn,
+            hash: stuffArray[i].id + gameToReactorOn,
+            clickTime
+          });
+          await newRecord.save();
         }
-
-        let clickTime = getRandomInt(11, 20);
-
-        newRecord = new AutoBetting({
-          user: reactor.id,
-          game: gameToReactorOn,
-          hash: reactor.id + gameToReactorOn,
-          clickTime
-        });
-        console.log("newRecord: ", newRecord);
-        await newRecord.save();
       }
 
       if (reactorSwitch == "off") {
-        await AutoBetting.findOneAndDelete({
-          user: reactor.id,
-          game: gameToReactorOn
-        });
+        for (var q = 0; q < 2; q++) {
+          await AutoBetting.findOneAndDelete({
+            user: stuffArray[q].id,
+            game: gameToReactorOn
+          });
+        }
       }
-
       // конец реактора
 
       res.json({
