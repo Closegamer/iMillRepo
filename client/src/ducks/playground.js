@@ -409,7 +409,6 @@ export default function reducer(state = initialState, action = {}) {
       const actGames = action.games;
 
       const actGamesIds = actGames.map(g => g.humanId);
-
       allGames.forEach((game, index) => {
         if (actGamesIds.includes(game.humanId)) {
           const refreshedGameIndex = actGames.findIndex(
