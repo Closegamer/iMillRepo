@@ -26,18 +26,17 @@ const dbConnect = async () => {
 dbConnect();
 
 const autoexec = async () => {
+  let toProcessing = [];
   // выемка из базы
   const allAutobettings = await AutoBetting.find();
   const allGames = await Games.find();
-
+  // console.log("toProcessing", toProcessing);
   if (isMainThread) {
     // This code is executed in the main thread and not in the worker.
     console.log("MAIN THREAD");
 
     const allAutobettingsCnt = allAutobettings.length;
     const allGamesCnt = allGames.length;
-
-    let toProcessing = [];
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
       for (var g = 0; g < allAutobettingsCnt; g++) {
@@ -51,14 +50,22 @@ const autoexec = async () => {
             ) {
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
-
               if (allGames[ag]["winnerId"] != currentUser["humanId"]) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
-                  let shuttle = [];
-                  shuttle = [allGames[ag], currentUser];
-                  toProcessing.push(shuttle);
+                  let shuttle = [allGames[ag], currentUser];
+                  var idx = toProcessing.indexOf(shuttle);
+                  if (idx < 0) {
+                    console.log(
+                      "idxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidx",
+                      idx,
+                      allGames[ag]["winnerId"],
+                      currentUser["humanId"]
+                    );
+
+                    toProcessing.push(shuttle);
+                  }
                 } else {
                   console.log("not enough money for autobetting");
                 }
@@ -110,9 +117,7 @@ const autoexec = async () => {
 
         worker.on("message", msg => {
           console.log("result: ", msg.result);
-
-          const gtr = msg.gamesToRefresh;
-
+          let gtr = msg.gamesToRefresh;
           if (gtr.length > 0) {
             socket.emit("playgroundRefresh", gtr);
           }
@@ -124,14 +129,14 @@ const autoexec = async () => {
     // console.log("WORKER THREAD");
     console.log("WORKER THREAD number: ", workerData.number);
     let gamesToRefresh = [];
-    const landedShuttle = [].slice.call(workerData.load);
+    let landedShuttle = [].slice.call(workerData.load);
     if (landedShuttle.length > 0) {
       for (var w = 0; w < landedShuttle.length; w++) {
         const userPre = landedShuttle[w]["user"];
         const currentUser = userPre["_doc"];
-
         const gamePre = landedShuttle[w]["game"];
-        const singleGame = gamePre["_doc"];
+        let singleGame = gamePre["_doc"];
+
         const currentDate = Date.now();
 
         let leftHandReactorStuff = [
@@ -170,15 +175,15 @@ const autoexec = async () => {
 
         let totalIncomeParam = singleGame.totalIncome + singleGame.betSize;
 
-        let singleGameTIBefore = totalIncomeParam;
-
         if (currentUser["stuff"] == "yes") {
           if (currentUserNick == "Chmod") {
+            console.log("CHMOD");
             nickValue = Math.floor(Math.random() * leftHandReactorStuff.length);
             currentUserNick = leftHandReactorStuff[nickValue];
           }
 
           if (currentUserNick == "Peresmeshnick") {
+            console.log("REPESMESHNIK");
             nickValue = Math.floor(
               Math.random() * rightHandReactorStuff.length
             );
@@ -189,6 +194,7 @@ const autoexec = async () => {
         }
 
         // contribute
+
         await Games.findOneAndUpdate(
           { humanId: singleGame.humanId },
           {
@@ -209,7 +215,6 @@ const autoexec = async () => {
         const userOverallDiscount = currentUser.discount;
         const userOverallBalance = currentUser.balance;
 
-        console.log("user & game: ", currentUser["email"], singleGame.humanId);
         await User.findOneAndUpdate(
           { email: currentUser["email"] },
           {
@@ -221,7 +226,6 @@ const autoexec = async () => {
           },
           { new: false }
         );
-
         gamesToRefresh.push(singleGame);
       }
     }
@@ -229,6 +233,8 @@ const autoexec = async () => {
       gamesToRefresh,
       result: "done"
     });
+    landedShuttle = [];
+    gamesToRefresh = [];
     process.exit();
   }
 };
