@@ -39,26 +39,32 @@ const autoexec = async () => {
     const allGamesCnt = allGames.length;
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
+      // console.log("ag", ag);
       for (var g = 0; g < allAutobettingsCnt; g++) {
+        // console.log("g", g);
         if (allAutobettings[g]["game"] == allGames[ag]["_id"]) {
+          // console.log("allAutobettings[g][game] == allGames[ag][_id]");
           if (allGames[ag]["status"] == "opened") {
+            // console.log("status == opened");
             const currentDate = Date.now();
             if (
               allAutobettings[g]["clickTime"] * 1000 +
                 allGames[ag]["lastClick"] <
               currentDate
             ) {
+              // console.log("<");
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
               if (allGames[ag]["winnerId"] != currentUser["humanId"]) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
-                  let shuttle = [allGames[ag], currentUser];
+                  let shuttle = [];
+                  shuttle = [allGames[ag], currentUser];
                   var idx = toProcessing.indexOf(shuttle);
                   if (idx < 0) {
                     console.log(
-                      "idxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidxidx",
+                      "push",
                       idx,
                       allGames[ag]["winnerId"],
                       currentUser["humanId"]
@@ -195,38 +201,55 @@ const autoexec = async () => {
 
         // contribute
 
-        await Games.findOneAndUpdate(
-          { humanId: singleGame.humanId },
-          {
-            $set: {
-              totalIncome: totalIncomeParam,
-              currentPrice: singleGame.currentPrice + singleGame.singleStep,
-              winner: currentUserNick,
-              winnerId: currentUser["humanId"],
-              lastClick: currentDate
-            }
-          },
-          { new: false }
-        );
+        var test_totalIncome = totalIncomeParam;
+        var test_currentPrice = singleGame.currentPrice + singleGame.singleStep;
+        var test_winner = currentUserNick;
+        var test_winnerId = currentUser["humanId"];
+        var test_lastClick = currentDate;
 
-        const userContribution = singleGame.betSize;
-        const userDiscount = (userContribution - singleGame.singleStep) / 4;
-        const userOverallContribution = currentUser.contribution;
-        const userOverallDiscount = currentUser.discount;
-        const userOverallBalance = currentUser.balance;
+        console.log("test_totalIncome", test_totalIncome);
+        console.log("test_currentPrice", test_currentPrice);
+        console.log("test_winner", test_winner);
+        console.log("test_winnerId", test_winnerId);
+        console.log("test_lastClick", test_lastClick);
 
-        await User.findOneAndUpdate(
-          { email: currentUser["email"] },
-          {
-            $set: {
-              contribution: userOverallContribution + userContribution,
-              discount: userOverallDiscount + userDiscount,
-              balance: userOverallBalance - userContribution
-            }
-          },
-          { new: false }
-        );
-        gamesToRefresh.push(singleGame);
+        if (test_totalIncome !== 0) {
+          await Games.findOneAndUpdate(
+            { humanId: singleGame.humanId },
+            {
+              $set: {
+                totalIncome: totalIncomeParam,
+                currentPrice: singleGame.currentPrice + singleGame.singleStep,
+                winner: currentUserNick,
+                winnerId: currentUser["humanId"],
+                lastClick: currentDate
+              }
+            },
+            { new: false }
+          );
+
+          const userContribution = singleGame.betSize;
+          const userDiscount = (userContribution - singleGame.singleStep) / 4;
+          const userOverallContribution = currentUser.contribution;
+          const userOverallDiscount = currentUser.discount;
+          const userOverallBalance = currentUser.balance;
+
+          await User.findOneAndUpdate(
+            { email: currentUser["email"] },
+            {
+              $set: {
+                contribution: userOverallContribution + userContribution,
+                discount: userOverallDiscount + userDiscount,
+                balance: userOverallBalance - userContribution
+              }
+            },
+            { new: false }
+          );
+
+          gamesToRefresh.push(singleGame);
+        } else {
+          console.log("==========================================> fake");
+        }
       }
     }
     parentPort.postMessage({
