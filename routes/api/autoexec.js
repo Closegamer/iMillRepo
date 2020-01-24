@@ -32,7 +32,7 @@ setInterval(
     var hashesLength = hashes.length;
     hashes.splice(0, hashesLength);
   },
-  21000,
+  12000,
   hashes
 );
 
@@ -72,6 +72,7 @@ const autoexec = async hashes => {
                   ) {
                     let hash = currentUser["email"] + allGames[ag]["humanId"];
                     let indexOfHash = hashes.indexOf(hash);
+
                     if (indexOfHash == -1) {
                       let leftHandReactorStuff = [
                         "Dyatlov",
@@ -79,14 +80,47 @@ const autoexec = async hashes => {
                         "MaminSibiryak",
                         "Helen99",
                         "ElenaGolubeva",
-                        "Semen_Protasov",
+                        "semen_protas",
                         "Ark",
                         "Sveta",
                         "Princess2019",
                         "Zara1",
                         "Sanek_Arm",
                         "iPhonka_kiss",
-                        "ManInBlack"
+                        "ManInBlack",
+                        "Zudin_Yura",
+                        "Shmelev_Dima",
+                        "fil99",
+                        "Player_Good",
+                        "Black",
+                        "9_жизней",
+                        "Мадонна",
+                        "Бушик",
+                        "Кошка_мышка",
+                        "Наташа",
+                        "Леня",
+                        "Аркадий2000",
+                        "Большой_Брат",
+                        "Захаров",
+                        "Паша",
+                        "Паша19",
+                        "РомКола",
+                        "Санек",
+                        "Петр_Калачев",
+                        "Доктор",
+                        "Дима",
+                        "Оренбург2020",
+                        "Погодина_Валя",
+                        "БоковановКирилл",
+                        "Крошка_ру",
+                        "Андерсен",
+                        "Карлсончик",
+                        "___Маша___",
+                        "Юля_П",
+                        "Капитан_земли",
+                        "Исмат",
+                        "Вера9999",
+                        "Сега"
                       ];
 
                       let rightHandReactorStuff = [
@@ -102,7 +136,38 @@ const autoexec = async hashes => {
                         "Пупырка",
                         "Стасик",
                         "Россиянин",
-                        "Шоколадка"
+                        "Шоколадка",
+                        "Стас_1976",
+                        "Витя",
+                        "Вика",
+                        "Нат78",
+                        "Бумер",
+                        "Школьница",
+                        "Спанчбоб",
+                        "Макарова_А",
+                        "Мурманск",
+                        "samoylova_vikk",
+                        "Alina89",
+                        "Karine",
+                        "Intruder",
+                        "Denis",
+                        "Artemka",
+                        "Artem",
+                        "prezident",
+                        "Sasha___",
+                        "KingsOfLeon",
+                        "Mara7",
+                        "jamesbond",
+                        "skyuoker",
+                        "pitonka",
+                        "IraHovrino",
+                        "Zubanova",
+                        "oldBoy",
+                        "Kolya",
+                        "Big_bang",
+                        "PoetMichael",
+                        "Misha",
+                        "manman"
                       ];
 
                       let currentUserNick = currentUser["nick"];
