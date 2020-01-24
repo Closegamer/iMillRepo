@@ -25,7 +25,18 @@ const dbConnect = async () => {
 
 dbConnect();
 
-const autoexec = async () => {
+let hashes = [];
+
+setInterval(
+  hashes => {
+    var hashesLength = hashes.length;
+    hashes.splice(0, hashesLength);
+  },
+  21000,
+  hashes
+);
+
+const autoexec = async hashes => {
   let toProcessing = [];
   // выемка из базы
   const allAutobettings = await AutoBetting.find();
@@ -39,50 +50,106 @@ const autoexec = async () => {
     const allGamesCnt = allGames.length;
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
-      // console.log("ag", ag);
       for (var g = 0; g < allAutobettingsCnt; g++) {
-        // console.log("g", g);
         if (allAutobettings[g]["game"] == allGames[ag]["_id"]) {
-          // console.log("allAutobettings[g][game] == allGames[ag][_id]");
           if (allGames[ag]["status"] == "opened") {
-            // console.log("status == opened");
             const currentDate = Date.now();
             if (
               allAutobettings[g]["clickTime"] * 1000 +
                 allGames[ag]["lastClick"] <
               currentDate
             ) {
-              // console.log("<");
               const userId = allAutobettings[g]["user"];
               const currentUser = await User.findById(userId);
+
               if (allGames[ag]["winnerId"] != currentUser["humanId"]) {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
-                  let shuttle = [];
-                  shuttle = [allGames[ag], currentUser];
-                  var idx = toProcessing.indexOf(shuttle);
-                  if (idx < 0) {
-                    console.log(
-                      "push",
-                      idx,
-                      allGames[ag]["winnerId"],
-                      currentUser["humanId"]
-                    );
+                  if (
+                    currentUser["email"] == "chmod@salesreactor.ru" ||
+                    currentUser["email"] == "peresmeshnick@salesreactor.ru"
+                  ) {
+                    let hash = currentUser["email"] + allGames[ag]["humanId"];
+                    let indexOfHash = hashes.indexOf(hash);
+                    if (indexOfHash == -1) {
+                      let leftHandReactorStuff = [
+                        "Dyatlov",
+                        "Andrew87",
+                        "MaminSibiryak",
+                        "Helen99",
+                        "ElenaGolubeva",
+                        "Semen_Protasov",
+                        "Ark",
+                        "Sveta",
+                        "Princess2019",
+                        "Zara1",
+                        "Sanek_Arm",
+                        "iPhonka_kiss",
+                        "ManInBlack"
+                      ];
+
+                      let rightHandReactorStuff = [
+                        "77Москвич",
+                        "Арбузик",
+                        "Шпана19",
+                        "ДядяФедор",
+                        "Шопен",
+                        "Костян",
+                        "Земфира1994",
+                        "Атос",
+                        "Принц",
+                        "Пупырка",
+                        "Стасик",
+                        "Россиянин",
+                        "Шоколадка"
+                      ];
+
+                      let currentUserNick = currentUser["nick"];
+
+                      if (currentUser["email"] == "chmod@salesreactor.ru") {
+                        let nickValue = Math.floor(
+                          Math.random() * leftHandReactorStuff.length
+                        );
+                        currentUserNick = leftHandReactorStuff[nickValue];
+                      }
+
+                      if (
+                        currentUser["email"] == "peresmeshnick@salesreactor.ru"
+                      ) {
+                        let nickValue = Math.floor(
+                          Math.random() * rightHandReactorStuff.length
+                        );
+                        currentUserNick = rightHandReactorStuff[nickValue];
+                      }
+                      currentUser["nick"] = currentUserNick;
+                      let shuttle = [];
+                      shuttle = [allGames[ag], currentUser];
+                      toProcessing.push(shuttle);
+                      hashes.push(hash);
+                    }
+                  } else {
+                    let shuttle = [];
+                    shuttle = [allGames[ag], currentUser];
 
                     toProcessing.push(shuttle);
+                    continue;
                   }
                 } else {
                   console.log("not enough money for autobetting");
+                  continue;
                 }
               } else {
                 console.log("same user - hold turn");
+                continue;
               }
             } else {
               console.log("its not the time yet");
+              continue;
             }
           } else {
             console.log("wrong game status");
+            continue;
           }
         }
       }
@@ -116,6 +183,8 @@ const autoexec = async () => {
           workerData: { number: i, load: bigShuttle }
         });
 
+        bigShuttle = [];
+
         // Listen for messages from the worker and print them.
         worker.on("exit", () => {
           console.log("process exited");
@@ -145,111 +214,46 @@ const autoexec = async () => {
 
         const currentDate = Date.now();
 
-        let leftHandReactorStuff = [
-          "Dyatlov",
-          "Andrew87",
-          "MaminSibiryak",
-          "Helen99",
-          "ElenaGolubeva",
-          "Semen_Protasov",
-          "Ark",
-          "Sveta",
-          "Princess2019",
-          "Zara1",
-          "Sanek_Arm",
-          "iPhonka_kiss",
-          "ManInBlack"
-        ];
-
-        let rightHandReactorStuff = [
-          "77Москвич",
-          "Арбузик",
-          "Шпана19",
-          "ДядяФедор",
-          "Шопен",
-          "Костян",
-          "Земфира1994",
-          "Атос",
-          "Принц",
-          "Пупырка",
-          "Стасик",
-          "Россиянин",
-          "Шоколадка"
-        ];
-
-        let currentUserNick = currentUser["nick"];
-
         let totalIncomeParam = singleGame.totalIncome + singleGame.betSize;
 
         if (currentUser["stuff"] == "yes") {
-          if (currentUserNick == "Chmod") {
-            console.log("CHMOD");
-            nickValue = Math.floor(Math.random() * leftHandReactorStuff.length);
-            currentUserNick = leftHandReactorStuff[nickValue];
-          }
-
-          if (currentUserNick == "Peresmeshnick") {
-            console.log("REPESMESHNIK");
-            nickValue = Math.floor(
-              Math.random() * rightHandReactorStuff.length
-            );
-            currentUserNick = rightHandReactorStuff[nickValue];
-          }
-
           totalIncomeParam = singleGame.totalIncome;
         }
 
         // contribute
+        await Games.findOneAndUpdate(
+          { humanId: singleGame.humanId },
+          {
+            $set: {
+              totalIncome: totalIncomeParam,
+              currentPrice: singleGame.currentPrice + singleGame.singleStep,
+              winner: currentUser["nick"],
+              winnerId: currentUser["humanId"],
+              lastClick: currentDate
+            }
+          },
+          { new: false }
+        );
 
-        var test_totalIncome = totalIncomeParam;
-        var test_currentPrice = singleGame.currentPrice + singleGame.singleStep;
-        var test_winner = currentUserNick;
-        var test_winnerId = currentUser["humanId"];
-        var test_lastClick = currentDate;
+        const userContribution = singleGame.betSize;
+        const userDiscount = (userContribution - singleGame.singleStep) / 4;
+        const userOverallContribution = currentUser.contribution;
+        const userOverallDiscount = currentUser.discount;
+        const userOverallBalance = currentUser.balance;
 
-        console.log("test_totalIncome", test_totalIncome);
-        console.log("test_currentPrice", test_currentPrice);
-        console.log("test_winner", test_winner);
-        console.log("test_winnerId", test_winnerId);
-        console.log("test_lastClick", test_lastClick);
+        await User.findOneAndUpdate(
+          { email: currentUser["email"] },
+          {
+            $set: {
+              contribution: userOverallContribution + userContribution,
+              discount: userOverallDiscount + userDiscount,
+              balance: userOverallBalance - userContribution
+            }
+          },
+          { new: false }
+        );
 
-        if (test_totalIncome !== 0) {
-          await Games.findOneAndUpdate(
-            { humanId: singleGame.humanId },
-            {
-              $set: {
-                totalIncome: totalIncomeParam,
-                currentPrice: singleGame.currentPrice + singleGame.singleStep,
-                winner: currentUserNick,
-                winnerId: currentUser["humanId"],
-                lastClick: currentDate
-              }
-            },
-            { new: false }
-          );
-
-          const userContribution = singleGame.betSize;
-          const userDiscount = (userContribution - singleGame.singleStep) / 4;
-          const userOverallContribution = currentUser.contribution;
-          const userOverallDiscount = currentUser.discount;
-          const userOverallBalance = currentUser.balance;
-
-          await User.findOneAndUpdate(
-            { email: currentUser["email"] },
-            {
-              $set: {
-                contribution: userOverallContribution + userContribution,
-                discount: userOverallDiscount + userDiscount,
-                balance: userOverallBalance - userContribution
-              }
-            },
-            { new: false }
-          );
-
-          gamesToRefresh.push(singleGame);
-        } else {
-          console.log("==========================================> fake");
-        }
+        gamesToRefresh.push(singleGame);
       }
     }
     parentPort.postMessage({
@@ -262,10 +266,18 @@ const autoexec = async () => {
   }
 };
 
-setTimeout(() => {
-  setInterval(() => {
-    autoexec();
-  }, 3000);
-}, 5000);
+setTimeout(
+  hashes => {
+    setInterval(
+      hashes => {
+        autoexec(hashes);
+      },
+      3000,
+      hashes
+    );
+  },
+  5000,
+  hashes
+);
 
 module.exports = autoexec;
