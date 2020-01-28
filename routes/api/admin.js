@@ -617,7 +617,7 @@ router.post("/games/gameover-check", async (req, res) => {
 router.get("/users/list", async (req, res) => {
   console.log("api admin users list");
   try {
-    let users = await Users.find();
+    let users = await User.find();
     if (users.length < 1) {
       return res.status(400).json({
         success: false,

@@ -110,48 +110,14 @@ class Single extends Component {
             />
             <p></p>
             <h4 className="font-weight-bold mb-3">{singleGame.caption}</h4>
-            <p className="cardGameHumanId">№: {singleGame.humanId}</p>
-            <p className="cardCurrentPrice">
-              Текущая цена:
-              <br />
-              {singleGame.currentPrice} руб.
-            </p>
-          </MDBCardBody>
-        </MDBCard>
-        <MDBCard className="face back">
-          <MDBCardUp>
-            <img
-              className="card-img-top"
-              src={`${uploadDir}${singleGame.bigPic.guid}${singleGame.bigPic.ext}`}
-              alt={singleGame.caption}
-            />
-          </MDBCardUp>
-          <MDBCardBody>
-            <h4 className="font-weight-bold">{singleGame.caption}</h4>
-            <hr />
-            <p>Рыночная цена: {singleGame.marketPrice} руб.</p>
-            <p>Текущая цена: {singleGame.currentPrice} руб.</p>
-            <p>Описание товара: {singleGame.description}</p>
-            <p>Цена участия в аукционе: {singleGame.betSize} руб.</p>
-            <p>Шаг поднятия цены: {singleGame.singleStep} руб.</p>
+            <p className="cardCurrentPrice">{singleGame.marketPrice} руб.</p>
             <MDBBtn
+              className="cartBtn"
               color="success"
-              onClick={e => this.toCart(singleGame.humanId)}
-              outline
+              onClick={e => this.toCart(singleGame)}
             >
-              Купить за <br />
-              {singleGame.marketPrice} рублей
+              В корзину
             </MDBBtn>
-            <hr />
-
-            <a
-              href="#!"
-              className="rotate-btn"
-              data-card={`card-${index}`}
-              onClick={this.handleFlipping}
-            >
-              <MDBIcon icon="undo" /> Купить за меньшую цену
-            </a>
           </MDBCardBody>
         </MDBCard>
       </MDBRotatingCard>

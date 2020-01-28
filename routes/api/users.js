@@ -7,7 +7,6 @@ const { check, validationResult } = require("express-validator/check");
 const { createTokenPair } = require("../../utils/TokenHelpers");
 const auth = require("../../middleware/auth");
 const sendMail = require("../../utils/sendMail");
-
 const User = require("../../models/User");
 
 // @route    POST api/users
@@ -278,10 +277,8 @@ router.post(
     console.log("api user balance post balance: ", balance);
     const currentUserId = req.user.id;
 
-    console.log(currentUserId);
     try {
       const foundUserId = await User.findById(currentUserId);
-      console.log(foundUserId);
 
       const currentBalance = foundUserId.balance;
 
@@ -336,8 +333,9 @@ router.post("/discount", auth, async (req, res) => {
 
   try {
     const foundUserId = await User.findById(currentUserId);
-    const currentDiscount = foundUserId.discount;
-    const newDiscount = Math.round(currentDiscount + discount);
+    let currentDiscount = foundUserId.discount;
+    let newDiscount = currentDiscount + discount;
+    newDiscount = newDiscount.toFixed();
 
     await User.updateOne({ _id: foundUserId.id }, { discount: newDiscount });
 
