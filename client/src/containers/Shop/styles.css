@@ -91,3 +91,11 @@
 .cardOr {
   font-size: 12px;
 }
+
+.cartBtn {
+  width: 100%;
+}
+
+.cartDescBtn {
+  min-width: 50%;
+}

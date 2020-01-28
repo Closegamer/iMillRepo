@@ -331,18 +331,18 @@ const autoexec = async hashes => {
   }
 };
 
-setTimeout(
-  hashes => {
-    setInterval(
-      hashes => {
-        autoexec(hashes);
-      },
-      3000,
-      hashes
-    );
-  },
-  5000,
-  hashes
-);
+// setTimeout(
+//   hashes => {
+//     setInterval(
+//       hashes => {
+//         autoexec(hashes);
+//       },
+//       3000,
+//       hashes
+//     );
+//   },
+//   5000,
+//   hashes
+// );
 
 module.exports = autoexec;
