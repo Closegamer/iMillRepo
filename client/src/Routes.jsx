@@ -11,6 +11,7 @@ const Profile = lazy(() => import("./containers/Profile"));
 const Contacts = lazy(() => import("./containers/Contacts"));
 const Thanks = lazy(() => import("./containers/Thanks"));
 const Paymentfailed = lazy(() => import("./containers/Paymentfailed"));
+const Shop = lazy(() => import("./containers/Shop"));
 
 function Routes(auth) {
   console.log("routes: auth", auth);
@@ -24,6 +25,7 @@ function Routes(auth) {
         <Route path="/about" component={About} />
         <Route path="/profile" component={Profile} />
         <Route path="/contacts" component={Contacts} />
+        <Route path="/shop" component={Shop} />
         <Route path="/thanks" component={Thanks} />
         <Route path="/paymentfailed" component={Paymentfailed} />
         <PrivateRoute user={auth.user} path="/admin" component={Admin} />
