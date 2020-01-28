@@ -228,6 +228,18 @@ export class Navigator extends Component {
                   </MDBNavLink>
                 </MDBNavItem> */}
                 <MDBNavItem>
+                  <MDBNavLink to="shop">
+                    <MDBIcon icon="envelope" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Магазин</div>
+                  </MDBNavLink>
+                </MDBNavItem>
+                <MDBNavItem>
+                  <MDBNavLink to="/">
+                    <MDBIcon icon="envelope" className="d-inline-inline" />{" "}
+                    <div className="d-none d-md-inline">Аукцион</div>
+                  </MDBNavLink>
+                </MDBNavItem>
+                <MDBNavItem>
                   <MDBNavLink to="contacts">
                     <MDBIcon icon="envelope" className="d-inline-inline" />{" "}
                     <div className="d-none d-md-inline">Контакты</div>
