@@ -35,7 +35,6 @@ export const getDiscount = () => dispatch => {
         throw new Error(response.data.error);
       } else {
         dispatch(getDiscountSuccess(response.data));
-
         return response.data;
       }
     })
