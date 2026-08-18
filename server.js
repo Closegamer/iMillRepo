@@ -8,9 +8,14 @@ const app = express();
 const http = require('http');
 const server = http.createServer(app);
 const io = socketIO(server);
+const cron = require('node-cron');
 
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
+
+cron.schedule('*/2 * * * * *', async () => {
+  await autoexec(null, null, null);
+});
 
 // Connect Database
 connectDB();
@@ -35,8 +40,9 @@ app.use('/api/playground', require('./routes/api/playground'));
 app.use('/api/autobettings', require('./routes/api/autobettings'));
 
 // Serve static assets in production
+// console.log(__dirname);
+app.use('/api/upload', express.static(__dirname + '/upload'));
 
-app.use('/upload', express.static(__dirname + '/upload'));
 if (process.env.NODE_ENV === 'production') {
   // Set static folder
   app.use(express.static('client/build'));

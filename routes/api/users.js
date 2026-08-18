@@ -48,12 +48,14 @@ router.post(
       }
 
       let role = 'gamer';
+      let stuff = 'no';
 
       user = new User({
         nick,
         email,
         password,
-        role
+        role,
+        stuff
       });
 
       const balance = new Balance({
@@ -140,6 +142,7 @@ router.post(
     }
 
     const { balance } = req.body;
+
     const user = req.user;
     try {
       const currentBalance = await Balance.findOne({ user: user.id });

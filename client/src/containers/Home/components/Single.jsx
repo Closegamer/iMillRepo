@@ -24,6 +24,7 @@ import * as balanceActions from '../../../ducks/balance';
 import * as gamesActions from '../../../ducks/games';
 import '../styles.css';
 import store from '../../../store';
+import config from '../../../config.json';
 
 class Single extends Component {
   static defaultProps = {
@@ -32,11 +33,11 @@ class Single extends Component {
 
   state = {
     flipped: false,
-    endpoint: 'localhost:4001',
+    endpoint: config.socketEndpoint,
     switchOn: false
   };
 
-  componentDidMount() {
+  componentDidMount(getState) {
     const { autobettingList, game } = this.props;
     if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
@@ -57,18 +58,9 @@ class Single extends Component {
     playgroundActions.gameContribution(singleGame._id);
 
     this.setState({ timer: 0 });
-    // this.cardUpdateSocket(singleGame);
-    // setTimeout(
-    //   singleGame => {
-    //   },
-    //   1000,
-    //   singleGame
-    // );
   };
 
   cardUpdateSocket = singleGame => {
-    // const { playgroundActions } = this.props;
-    // playgroundActions.gameCardUpdate(singleGame._id);
     const socket = socketIOClient(this.state.endpoint);
     socket.emit('gameCardUpdate', singleGame);
     socket.emit('timerSync', singleGame);
@@ -81,8 +73,7 @@ class Single extends Component {
   handleSwitchChange = () => {
     const singleGame = this.props.game;
     const { switchOn } = this.state;
-    this.contribute(singleGame);
-
+    console.log('current position: ', switchOn);
     this.setState(
       {
         switchOn: !switchOn
@@ -93,7 +84,7 @@ class Single extends Component {
 
   handleChange = (singleGame, position) => {
     let switchPositionOn = false;
-
+    console.log('position: ', position);
     if (position) {
       switchPositionOn = true;
     }
@@ -106,15 +97,19 @@ class Single extends Component {
   };
 
   setAutobetting = singleGame => {
+    const socket = socketIOClient(this.state.endpoint);
     const { gameActions } = this.props;
     console.log('single setAutobetting');
     gameActions.setAutobetting(singleGame, true);
+    socket.emit('timerSync', singleGame);
   };
 
   unsetAutobetting = singleGame => {
+    const socket = socketIOClient(this.state.endpoint);
     const { gameActions } = this.props;
     console.log('single unsetAutobetting');
     gameActions.setAutobetting(singleGame, false);
+    socket.emit('timerSync', singleGame);
   };
 
   render() {
@@ -122,20 +117,11 @@ class Single extends Component {
     const singleGame = this.props.game;
     let { switchOn } = this.state;
 
-    const { autobettingList, game } = this.props;
-    if (!autobettingList) {
-      console.log('shit happened with switchOn');
-    } else {
-      for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i].game === game._id) {
-          switchOn = true;
-        }
-      }
-    }
+    const currentUser = 'SuperAdmin';
 
     const index = this.props.index;
 
-    const uploadDir = 'http://localhost:5000/upload/';
+    const uploadDir = config.uploadDir;
 
     const colStyle = {
       height: 530,
@@ -182,7 +168,7 @@ class Single extends Component {
         style={colStyle}
       >
         <MDBCard className='face front'>
-          <MDBCardUp>
+          <MDBCardBody>
             <img
               className='card-img-top'
               src={`${uploadDir}${singleGame.bigPic.guid}${
@@ -190,8 +176,6 @@ class Single extends Component {
               }`}
               alt={singleGame.caption}
             />
-          </MDBCardUp>
-          <MDBCardBody>
             <h4 className='font-weight-bold mb-3'>{singleGame.caption}</h4>
             <p className='font-weight-bold blue-text'>
               №: {singleGame.humanId}
@@ -247,20 +231,35 @@ class Single extends Component {
                 renderer={timerRenderer}
               />
               <div className='text-right'>
-                <MDBSwitch
-                  checked={switchOn}
-                  getValue={this.handleSwitchChange}
-                  labelLeft={'Автомат'}
-                  labelRight={''}
-                  className='switchAutobetting'
-                />
+                {singleGame.autoBetting === 'Да' && (
+                  <MDBSwitch
+                    checked={switchOn}
+                    getValue={this.handleSwitchChange}
+                    // onClick={() => this.setState({ switchOn: !switchOn })}
+                    labelLeft={'Автомат'}
+                    labelRight={''}
+                    className='switchAutobetting'
+                  />
+                )}
+                {singleGame.autoBetting === 'Нет' && (
+                  <MDBSwitch
+                    disabled
+                    checked={false}
+                    labelLeft={'Автомат недоступен'}
+                    labelRight={''}
+                    className='switchAutobetting'
+                  />
+                )}
               </div>
-              <MDBBtn
-                color='success'
-                onClick={e => this.contribute(singleGame)}
-              >
-                Поднять цену
-              </MDBBtn>
+
+              {singleGame.status !== 'closed' && (
+                <MDBBtn
+                  color='success'
+                  onClick={e => this.contribute(singleGame)}
+                >
+                  Поднять цену
+                </MDBBtn>
+              )}
             </React.Fragment>
           )}
           {singleGame.status === 'holded' && (
@@ -270,7 +269,15 @@ class Single extends Component {
             <MDBAlert color='dark'>ОСТАНОВЛЕНО</MDBAlert>
           )}
           {singleGame.status === 'closed' && (
-            <MDBAlert color='danger'>ПРОДАНО!</MDBAlert>
+            <MDBAlert color='danger'>АУКЦИОН ОКОНЧЕН</MDBAlert>
+          )}
+          {singleGame.status === 'closed' && singleGame.winner === currentUser && (
+            <MDBBtn
+              color='success'
+              // onClick={e => this.contribute(singleGame)}
+            >
+              Купить за {singleGame.currentPrice} руб.
+            </MDBBtn>
           )}
         </MDBCard>
         <MDBCard className='face back'>

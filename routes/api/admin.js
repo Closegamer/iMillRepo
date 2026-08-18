@@ -4,6 +4,8 @@ const config = require('config');
 const path = require('path');
 const uuid = require('uuid/v4');
 
+const server = require('../../server.js');
+
 const Games = require('../../models/Games');
 const GameHistory = require('../../models/GameHistory');
 const Users = require('../../models/User');
@@ -43,10 +45,16 @@ router.post('/games/setAutobetting', async (req, res) => {
         });
       }
 
+      function getRandomArbitary(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      let time = Math.round(getRandomArbitary(2, 9));
       if (position) {
         newRecord = new AutoBetting({
           user,
-          game
+          game,
+          time
         });
 
         await newRecord.save();
@@ -112,29 +120,89 @@ router.post('/games/status-change', async (req, res) => {
 router.post('/games/reactor-switch', async (req, res) => {
   console.log('api admin games reactor-switch ');
 
-  const humanId = req.body.humanId;
+  const game = req.body.game;
+  // const humanId = req.body.humanId;
   const reactorSwitch = req.body.reactorSwitch;
-  const status = req.body.status;
+  console.log('reactor position: ', reactorSwitch);
+  console.log('reactor game: ', game);
+  console.log('reactor position: ', reactorSwitch);
+  // const status = req.body.status;
 
   try {
-    let game = null;
+    let gameToReactor = null;
 
-    if (!humanId) {
+    if (!game) {
       return res.status(400).json({
         success: false,
         error: 'No game to update'
       });
     } else {
-      game = await Games.findOneAndUpdate(
-        { humanId: humanId },
+      gameToReactor = await Games.findOneAndUpdate(
+        { humanId: game.humanId },
         { reactor: reactorSwitch },
         { upsert: false },
         null
       );
 
+      // реактор здесь
+
+      const gameToReactorOn = game._id;
+      const stuff = await Users.find({
+        stuff: 'yes'
+      });
+
+      if (reactorSwitch == 'on' && stuff.length > 0) {
+        function getRandomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        let newRecord = null;
+
+        stuff.forEach(async person => {
+          const isRecord = await AutoBetting.findOne({
+            user: person.id,
+            game: gameToReactorOn
+          });
+
+          if (isRecord) {
+            await AutoBetting.findOneAndDelete({
+              user: person.id,
+              game: gameToReactorOn
+            });
+          }
+
+          let clickTime = getRandomInt(2, 13);
+          newRecord = new AutoBetting({
+            user: person.id,
+            game: gameToReactorOn,
+            time: clickTime
+          });
+
+          await newRecord.save();
+        });
+      }
+
+      if (reactorSwitch == 'off') {
+        stuff.forEach(async person => {
+          const isRecord = await AutoBetting.findOne({
+            user: person.id,
+            game: gameToReactorOn
+          });
+
+          if (isRecord) {
+            await AutoBetting.findOneAndDelete({
+              user: person.id,
+              game: gameToReactorOn
+            });
+          }
+        });
+      }
+
+      // конец реактора
+
       res.json({
         success: true,
-        humanId: humanId,
+        humanId: game.humanId,
         reactor: reactorSwitch
       });
     }
@@ -169,6 +237,7 @@ router.post('/games/create', async (req, res) => {
     betSize,
     singleStep,
     winner,
+    winnerId,
     lastClick,
     timer,
     reactor
@@ -200,6 +269,10 @@ router.post('/games/create', async (req, res) => {
 
   if (!winner) {
     winner = '-';
+  }
+
+  if (!winnerId) {
+    winnerId = '000';
   }
 
   if (!lastClick) {
@@ -267,6 +340,7 @@ router.post('/games/create', async (req, res) => {
         betSize,
         singleStep,
         winner,
+        winnerId,
         timer,
         lastClick,
         reactor
@@ -285,6 +359,7 @@ router.post('/games/create', async (req, res) => {
         betSize,
         singleStep,
         winner,
+        winnerId,
         reactor
       });
     }
@@ -351,6 +426,38 @@ router.get('/games/list', async (req, res) => {
         error: 'No games in collection'
       });
     }
+
+    res.json({ success: true, games: games });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
+  }
+});
+
+// @route    GET api/admin/games/gamover
+// @desc     autobetting collection clear for ended game
+// @access   Public
+router.get('/games/gamover', async (req, res) => {
+  console.log('api admin gameover');
+  const gameOvered = req.body.game;
+
+  try {
+    let autobettings = await AutoBetting.find({
+      game: game.id
+    });
+
+    if (autobettings.length < 1) {
+      return res.status(400).json({
+        success: false,
+        error: 'No games in autobetting collection'
+      });
+    }
+    console.log('deleting game from autobettings: (gamover) ', game.id);
+    autobettings.forEach(async singleGame => {
+      await AutoBetting.findOneAndDelete({
+        game: singleGame.id
+      });
+    });
 
     res.json({ success: true, games: games });
   } catch (err) {

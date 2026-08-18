@@ -106,9 +106,9 @@ const gameReactorSwitchStart = () => ({
   type: GAME_REACTOR_SWITCH_START
 });
 
-const gameReactorSwitchSucceed = ({ humanId, reactor }) => ({
+const gameReactorSwitchSucceed = ({ game, reactor }) => ({
   type: GAME_REACTOR_SWITCH_SUCCEED,
-  humanId,
+  humanId: game.humanId,
   reactor
 });
 
@@ -156,6 +156,20 @@ const setAutobettingFailed = (game, position) => ({
   position
 });
 
+export const gameOver = game => () => {
+  return axios
+    .post('/api/admin/games/gameover', {
+      game
+    })
+    .then(response => {
+      console.log('gameover secceeded');
+      return response.data;
+    })
+    .catch(error => {
+      console.log('gameover failed: ', error);
+    });
+};
+
 export const setAutobetting = (game, position) => (dispatch, getState) => {
   console.log('setAutobetting is here');
   return axios
@@ -165,8 +179,8 @@ export const setAutobetting = (game, position) => (dispatch, getState) => {
       position
     })
     .then(response => {
+      console.log(response.data);
       dispatch(setAutobettingSucceed(response.data));
-
       return response.data;
     })
     .catch(error => {
@@ -179,14 +193,14 @@ export const adminGameOverNotice = game => (dispatch, getState) => {
   return dispatch(adminGameOverNoticeMake(game, 'closed'));
 };
 
-export const gameReactorSwitch = (humanId, reactorSwitch) => (
+export const gameReactorSwitch = (game, reactorSwitch) => (
   dispatch,
   getState
 ) => {
   dispatch(gameReactorSwitchStart());
   return axios
     .post('/api/admin/games/reactor-switch', {
-      humanId: humanId,
+      game: game,
       reactorSwitch: reactorSwitch
     })
     .then(response => {
@@ -399,7 +413,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: false,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.humanId) {
+          if (game.humanId === action.game.humanId) {
             return { ...game, reactor: action.reactor };
           } else {
             return game;

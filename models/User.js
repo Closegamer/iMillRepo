@@ -18,6 +18,10 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  stuff: {
+    type: String,
+    required: true
+  },
   balance: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'balance'

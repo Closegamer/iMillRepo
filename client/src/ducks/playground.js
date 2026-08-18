@@ -2,6 +2,7 @@ import axios from 'axios';
 import Immutable from 'seamless-immutable';
 import { setBalanceSuccess } from './balance';
 import socketIOClient from 'socket.io-client';
+import config from '../config.json';
 
 const prefix = 'playground';
 
@@ -132,7 +133,7 @@ const playgroundRefreshExecute = games => ({
 });
 
 export const getTimers = () => (dispatch, getState) => {
-  console.log('getTimers is here');
+  console.log('=====================================> getTimers is here');
   return axios
     .post('/api/autobettings/get-timers', {
       status: 'opened'
@@ -190,7 +191,7 @@ export const checkAutobettingSwitch = () => (dispatch, getState) => {
 };
 
 export const timerSync = game => (dispatch, getState) => {
-  console.log('timerSync is here');
+  console.log('================================== > timerSync is here ');
   return dispatch(timerSyncExecution(game));
 };
 
@@ -237,7 +238,7 @@ export const gameContribution = singleGame => (dispatch, getState) => {
     })
     .then(response => {
       dispatch(gameCardUpdateExecution(response.data.updatedGame));
-      const socket = socketIOClient('localhost:4001');
+      const socket = socketIOClient(config.socketEndpoint);
       socket.emit('gameCardUpdate', response.data.updatedGame);
       socket.emit('timerSync', response.data.updatedGame);
       return response.data;

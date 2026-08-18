@@ -1,12 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const config = require('config');
-
 const AutoBetting = require('../../models/AutoBetting');
+const socketIOClient = require('socket.io-client');
+const configClient = require('../../client/src/config.json');
 
 console.log('AutoBetting control is here');
 
-// Initial autobetting grab
+// autoexec
+autoexec = async (user, game, clickTime) => {
+  if (user == null && game == null && clickTime == null) {
+    console.log('autoexec null params');
 
 autobettingExec = async result => {
   let size = 2;
@@ -118,9 +122,14 @@ updateAutobettings = async () => {
       }
     }
 
-    // console.log('initialAutobettings: ' + autobettings);
-  } catch (err) {
-    console.error(err.message);
+      // дернуть сокет отсюда
+      const socket = socketIOClient('http://localhost:4001');
+      socket.emit('playgroundRefresh', gamesToRefresh);
+      // console.log(gamesToRefresh);
+      return;
+    } else {
+      console.log('autoexec has no result');
+    }
   }
 };
 

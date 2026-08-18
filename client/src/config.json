@@ -1,0 +1,5 @@
+{
+  "socketEndpoint": "salesreactor.ru:4001",
+  "clientPortEndpoint": "salesreactor.ru:5000",
+  "uploadDir": "http://salesreactor.ru/api/upload/"
+}

@@ -57,6 +57,10 @@ const GamesSchema = new mongoose.Schema(
       type: String,
       required: false
     },
+    winnerId: {
+      type: String,
+      required: false
+    },
     reactor: {
       type: String,
       required: false
