@@ -17,7 +17,7 @@
 
 .timerLabel {
   font-size: 10px;
-  align: 'center';
+  align: "center";
 }
 
 .countdownHrs {
@@ -47,11 +47,47 @@
   border-radius: 4px;
 }
 
-.switch label input[type='checkbox']:checked + .lever:after {
+.switch label input[type="checkbox"]:checked + .lever:after {
   background-color: #00c851 !important;
   left: 1.5rem;
 }
 .switchAutobetting {
   color: black;
   margin-top: 10px;
+}
+
+.cardGameHumanId {
+  color: black;
+}
+
+.cardCurrentPrice {
+  color: black;
+}
+
+.cardFontColor {
+  color: black;
+}
+
+.cardWinner {
+  color: black;
+  font-size: 16px;
+}
+
+.cardDiscount {
+  color: green;
+  font-size: 30px;
+}
+
+.card-img-top {
+  max-height: 160px;
+  width: auto;
+}
+
+.card-wrapper .card-up img {
+  vertical-align: middle;
+  margin-top: 20px;
+}
+
+.cardOr {
+  font-size: 12px;
 }

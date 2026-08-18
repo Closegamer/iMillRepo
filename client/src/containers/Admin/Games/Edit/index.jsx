@@ -1,19 +1,20 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { MDBSpinner, MDBContainer, MDBRow, MDBCol } from 'mdbreact';
-import { bindActionCreators } from 'redux';
-import socketIOClient from 'socket.io-client';
-import * as gamesActions from '../../../../ducks/games';
-import * as playgroundActions from '../../../../ducks/playground';
-import Form from './Form';
-import '../../styles.css';
-import config from '../../../../config.json';
+import React, { Component } from "react";
+import { connect } from "react-redux";
+import { MDBSpinner, MDBContainer, MDBRow, MDBCol } from "mdbreact";
+import { bindActionCreators } from "redux";
+import socketIOClient from "socket.io-client";
+import * as gamesActions from "../../../../ducks/games";
+import * as playgroundActions from "../../../../ducks/playground";
+import Form from "./Form";
+import "../../styles.css";
+import config from "../../../../config.json";
 
 export class Edit extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: config.socketEndpoint
+      endpointHTTP: config.socketEndpointHTTP,
+      endpointHTTPS: config.socketEndpointHTTPS
     };
   }
   static propTypes = {};
@@ -29,12 +30,16 @@ export class Edit extends Component {
 
   onSubmit = values => {
     const { actions, history } = this.props;
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
 
     return actions.createGame(values).then(result => {
       if (result.success) {
-        history.replace('/admin/games/list');
-        socket.emit('gameAppear', result.game);
+        history.replace("/admin/games/list");
+        socket.emit("gameAppear", result.game);
       }
     });
   };
@@ -53,9 +58,9 @@ export class Edit extends Component {
       initialValues = loadedGame;
     } else {
       initialValues = {
-        duration: '30',
-        autoBetting: 'Да',
-        betSize: '10',
+        duration: "30",
+        autoBetting: "Да",
+        betSize: "10",
         singleStep: 1
       };
     }
@@ -89,7 +94,4 @@ const mapDispatchToProps = dispatch => ({
   playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(Edit);
+export default connect(mapStateToProps, mapDispatchToProps)(Edit);

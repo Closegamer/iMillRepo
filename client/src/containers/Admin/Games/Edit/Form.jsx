@@ -65,6 +65,18 @@ let Form = props => {
             value: 80
           },
           {
+            text: "100",
+            value: 100
+          },
+          {
+            text: "120",
+            value: 120
+          },
+          {
+            text: "180",
+            value: 180
+          },
+          {
             text: "88888",
             value: 88888
           }

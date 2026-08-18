@@ -1,28 +1,27 @@
-import React, { Component } from "react";
-import { connect } from "react-redux";
-import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from "mdbreact";
-import { bindActionCreators } from "redux";
-import * as playgroundActions from "../../../ducks/playground";
-import * as balanceActions from "../../../ducks/balance";
-import * as discountActions from "../../../ducks/discount";
-import Single from "./Single";
-import "../styles.css";
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
+import { bindActionCreators } from 'redux';
+import * as playgroundActions from '../../../ducks/playground';
+import socketIOClient from 'socket.io-client';
+import Single from './Single';
+import '../styles.css';
 
 export class Playground extends Component {
   static propTypes = {};
 
   componentDidMount() {
-    const { gamesLoadedAt, actions } = this.props;
+    const { gamesLoadedAt, playgroundActions } = this.props;
     if (!gamesLoadedAt) {
       setTimeout(() => {
         this.dispatchAutobetting();
       }, 100);
       setTimeout(
-        actions => {
-          actions.loadGames();
+        playgroundActions => {
+          playgroundActions.loadGames();
         },
         200,
-        actions
+        playgroundActions
       );
       setTimeout(() => {
         this.dispatchTimers();
@@ -31,23 +30,21 @@ export class Playground extends Component {
   }
 
   dispatchTimers = () => {
-    const { actions } = this.props;
+    const { playgroundActions } = this.props;
     console.log("checking for timers... from playground");
-    actions.getTimers();
+    playgroundActions.getTimers();
   };
 
   dispatchAutobetting = () => {
-    const { actions } = this.props;
+    const { playgroundActions } = this.props;
     console.log("checking for autobettings... from playground");
-    actions.checkAutobettingSwitch();
+    playgroundActions.checkAutobettingSwitch();
   };
 
   checkBalance = async () => {
     const { balanceActions } = this.props;
     const bal = await balanceActions.getBalance();
-    if (bal) {
-      balanceActions.setBalanceSuccess(bal);
-    }
+    balanceActions.setBalanceSuccess(bal);
   };
 
   checkDiscount = async () => {
@@ -59,7 +56,12 @@ export class Playground extends Component {
   };
 
   render() {
-    const { gamesLoadingInProgress, gamesLoadingError } = this.props;
+    const {
+      gamesLoadingInProgress,
+      gamesLoadingError,
+      isLoggedIn,
+      currentUser
+    } = this.props;
 
     const allGames = this.props.playground;
 
@@ -78,10 +80,15 @@ export class Playground extends Component {
       marginBottom: 25
     };
 
+    setInterval(() => {
+      const socket = socketIOClient('localhost:4001');
+      socket.emit('playgroundRefresh', null);
+    }, 15000);
+
     return (
       <MDBContainer className="playground-cont" fluid>
         <MDBRow>
-          {allGames.map((game, index) => {
+          {allGames.map((singleGame, index) => {
             return (
               <MDBCol
                 xs="12"
@@ -93,8 +100,10 @@ export class Playground extends Component {
                 style={colStyle}
               >
                 <Single
-                  game={game}
+                  singleGame={singleGame}
+                  isLoggedIn={isLoggedIn}
                   index={index}
+                  currentUser={currentUser}
                   autobettingList={autobettingList}
                 />
               </MDBCol>
@@ -106,7 +115,9 @@ export class Playground extends Component {
   }
 }
 
-const mapStateToProps = ({ playground }) => ({
+const mapStateToProps = ({ auth, playground }) => ({
+  isLoggedIn: auth.isLoggedIn,
+  currentUser: auth.user,
   playground: playground.list,
   gamesLoadingInProgress: playground.gamesLoadingInProgress,
   gamesLoadingError: playground.gamesLoadingError,
@@ -115,7 +126,7 @@ const mapStateToProps = ({ playground }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch),
+  playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch),
   balanceActions: bindActionCreators({ ...balanceActions }, dispatch),
   discountActions: bindActionCreators({ ...discountActions }, dispatch)
 });

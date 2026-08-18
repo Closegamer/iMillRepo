@@ -39,7 +39,6 @@ export const getBalance = () => dispatch => {
   return axios
     .get("/api/users/balance")
     .then(response => {
-      console.log("response ", response);
       if (!response.data.success) {
         throw new Error(response.data.error);
       } else {
@@ -62,7 +61,7 @@ export const setBalanceSuccess = data => ({
 });
 
 export const setBalance = ({ balance }) => dispatch => {
-  // console.log('balance duck: setBalance: ', balance);
+  console.log('balance duck: setBalance: ', balance);
   return axios
     .post("/api/users/balance", {
       balance

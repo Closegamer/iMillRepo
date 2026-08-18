@@ -4,8 +4,8 @@ const config = require("../config/default.json");
 const sendMail = (from, to, subject, html) => {
   const transporter = nodemailer.createTransport({
     service: "mail",
-    host: "smtp.mail.ru",
-    port: 587,
+    host: "mail.salesreactor.ru",
+    port: 25,
     secure: false,
     requireTLS: false,
     auth: {

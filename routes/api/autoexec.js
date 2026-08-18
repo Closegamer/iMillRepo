@@ -25,19 +25,29 @@ const dbConnect = async () => {
 
 dbConnect();
 
-const autoexec = async () => {
+let hashes = [];
+
+setInterval(
+  hashes => {
+    var hashesLength = hashes.length;
+    hashes.splice(0, hashesLength);
+  },
+  12000,
+  hashes
+);
+
+const autoexec = async hashes => {
+  let toProcessing = [];
   // выемка из базы
   const allAutobettings = await AutoBetting.find();
   const allGames = await Games.find();
-
+  // console.log("toProcessing", toProcessing);
   if (isMainThread) {
     // This code is executed in the main thread and not in the worker.
     console.log("MAIN THREAD");
 
     const allAutobettingsCnt = allAutobettings.length;
     const allGamesCnt = allGames.length;
-
-    let toProcessing = [];
 
     for (var ag = 0; ag < allGamesCnt; ag++) {
       for (var g = 0; g < allAutobettingsCnt; g++) {
@@ -56,20 +66,155 @@ const autoexec = async () => {
                 const balance = currentUser["balance"];
                 const newValue = balance - allGames[ag]["betSize"];
                 if (newValue > 0) {
-                  let shuttle = [];
-                  shuttle = [allGames[ag], currentUser];
-                  toProcessing.push(shuttle);
+                  if (
+                    currentUser["email"] == "chmod@salesreactor.ru" ||
+                    currentUser["email"] == "peresmeshnick@salesreactor.ru"
+                  ) {
+                    let hash = currentUser["email"] + allGames[ag]["humanId"];
+                    let indexOfHash = hashes.indexOf(hash);
+
+                    if (indexOfHash == -1) {
+                      let leftHandReactorStuff = [
+                        "Dyatlov",
+                        "Andrew87",
+                        "MaminSibiryak",
+                        "Helen99",
+                        "ElenaGolubeva",
+                        "semen_protas",
+                        "Ark",
+                        "Sveta",
+                        "Princess2019",
+                        "Zara1",
+                        "Sanek_Arm",
+                        "iPhonka_kiss",
+                        "ManInBlack",
+                        "Zudin_Yura",
+                        "Shmelev_Dima",
+                        "fil99",
+                        "Player_Good",
+                        "Black",
+                        "9_жизней",
+                        "Мадонна",
+                        "Бушик",
+                        "Кошка_мышка",
+                        "Наташа",
+                        "Леня",
+                        "Аркадий2000",
+                        "Большой_Брат",
+                        "Захаров",
+                        "Паша",
+                        "Паша19",
+                        "РомКола",
+                        "Санек",
+                        "Петр_Калачев",
+                        "Доктор",
+                        "Дима",
+                        "Оренбург2020",
+                        "Погодина_Валя",
+                        "БоковановКирилл",
+                        "Крошка_ру",
+                        "Андерсен",
+                        "Карлсончик",
+                        "___Маша___",
+                        "Юля_П",
+                        "Капитан_земли",
+                        "Исмат",
+                        "Вера9999",
+                        "Сега"
+                      ];
+
+                      let rightHandReactorStuff = [
+                        "77Москвич",
+                        "Арбузик",
+                        "Шпана19",
+                        "ДядяФедор",
+                        "Шопен",
+                        "Костян",
+                        "Земфира1994",
+                        "Атос",
+                        "Принц",
+                        "Пупырка",
+                        "Стасик",
+                        "Россиянин",
+                        "Шоколадка",
+                        "Стас_1976",
+                        "Витя",
+                        "Вика",
+                        "Нат78",
+                        "Бумер",
+                        "Школьница",
+                        "Спанчбоб",
+                        "Макарова_А",
+                        "Мурманск",
+                        "samoylova_vikk",
+                        "Alina89",
+                        "Karine",
+                        "Intruder",
+                        "Denis",
+                        "Artemka",
+                        "Artem",
+                        "prezident",
+                        "Sasha___",
+                        "KingsOfLeon",
+                        "Mara7",
+                        "jamesbond",
+                        "skyuoker",
+                        "pitonka",
+                        "IraHovrino",
+                        "Zubanova",
+                        "oldBoy",
+                        "Kolya",
+                        "Big_bang",
+                        "PoetMichael",
+                        "Misha",
+                        "manman"
+                      ];
+
+                      let currentUserNick = currentUser["nick"];
+
+                      if (currentUser["email"] == "chmod@salesreactor.ru") {
+                        let nickValue = Math.floor(
+                          Math.random() * leftHandReactorStuff.length
+                        );
+                        currentUserNick = leftHandReactorStuff[nickValue];
+                      }
+
+                      if (
+                        currentUser["email"] == "peresmeshnick@salesreactor.ru"
+                      ) {
+                        let nickValue = Math.floor(
+                          Math.random() * rightHandReactorStuff.length
+                        );
+                        currentUserNick = rightHandReactorStuff[nickValue];
+                      }
+                      currentUser["nick"] = currentUserNick;
+                      let shuttle = [];
+                      shuttle = [allGames[ag], currentUser];
+                      toProcessing.push(shuttle);
+                      hashes.push(hash);
+                    }
+                  } else {
+                    let shuttle = [];
+                    shuttle = [allGames[ag], currentUser];
+
+                    toProcessing.push(shuttle);
+                    continue;
+                  }
                 } else {
                   console.log("not enough money for autobetting");
+                  continue;
                 }
               } else {
                 console.log("same user - hold turn");
+                continue;
               }
             } else {
               console.log("its not the time yet");
+              continue;
             }
           } else {
             console.log("wrong game status");
+            continue;
           }
         }
       }
@@ -83,9 +228,6 @@ const autoexec = async () => {
 
     // распределние по ядрам
     for (var i = 0; i < threadCount; i++) {
-      // console.log("thread: ", i);
-      // console.log("start: ", start);
-      // console.log("range: ", range);
       console.log("allAutobettingsCnt: ", allAutobettingsCnt);
       console.log("toProcessing.length: ", toProcessing.length);
       bigShuttle = [];
@@ -100,12 +242,13 @@ const autoexec = async () => {
         }
       }
 
-      console.log("testShuttle before worker: ", testShuttle);
-      // console.log("bigShuttle before worker: ", bigShuttle);
       if (bigShuttle.length > 0) {
+        console.log("testShuttle before worker: ", testShuttle);
         const worker = new Worker(__filename, {
           workerData: { number: i, load: bigShuttle }
         });
+
+        bigShuttle = [];
 
         // Listen for messages from the worker and print them.
         worker.on("exit", () => {
@@ -113,13 +256,9 @@ const autoexec = async () => {
         });
 
         worker.on("message", msg => {
-          // console.log("gamesToRefresh: ", msg.gamesToRefresh);
           console.log("result: ", msg.result);
-
-          const gtr = msg.gamesToRefresh;
-
+          let gtr = msg.gamesToRefresh;
           if (gtr.length > 0) {
-            console.log("refreshing games...");
             socket.emit("playgroundRefresh", gtr);
           }
         });
@@ -130,37 +269,20 @@ const autoexec = async () => {
     // console.log("WORKER THREAD");
     console.log("WORKER THREAD number: ", workerData.number);
     let gamesToRefresh = [];
-    const landedShuttle = [].slice.call(workerData.load);
+    let landedShuttle = [].slice.call(workerData.load);
     if (landedShuttle.length > 0) {
       for (var w = 0; w < landedShuttle.length; w++) {
         const userPre = landedShuttle[w]["user"];
         const currentUser = userPre["_doc"];
-
         const gamePre = landedShuttle[w]["game"];
-        const singleGame = gamePre["_doc"];
+        let singleGame = gamePre["_doc"];
+
         const currentDate = Date.now();
 
-        let reactorStuff = [
-          "Dyatlov",
-          "Andrew",
-          "MaminSibiryak",
-          "Paustovskiy",
-          "BredPitt",
-          "Semen",
-          "Arkadiy",
-          "Sveta",
-          "Persefona",
-          "Zara",
-          "Bershka",
-          "iPhonka",
-          "ManInBlack"
-        ];
-
-        let currentUserNick = currentUser["nick"];
+        let totalIncomeParam = singleGame.totalIncome + singleGame.betSize;
 
         if (currentUser["stuff"] == "yes") {
-          nickValue = Math.floor(Math.random() * reactorStuff.length);
-          currentUserNick = reactorStuff[nickValue];
+          totalIncomeParam = singleGame.totalIncome;
         }
 
         // contribute
@@ -168,9 +290,9 @@ const autoexec = async () => {
           { humanId: singleGame.humanId },
           {
             $set: {
-              totalIncome: singleGame.totalIncome + singleGame.betSize,
+              totalIncome: totalIncomeParam,
               currentPrice: singleGame.currentPrice + singleGame.singleStep,
-              winner: currentUserNick,
+              winner: currentUser["nick"],
               winnerId: currentUser["humanId"],
               lastClick: currentDate
             }
@@ -185,7 +307,7 @@ const autoexec = async () => {
         const userOverallBalance = currentUser.balance;
 
         await User.findOneAndUpdate(
-          { email: currentUser.email },
+          { email: currentUser["email"] },
           {
             $set: {
               contribution: userOverallContribution + userContribution,
@@ -203,12 +325,24 @@ const autoexec = async () => {
       gamesToRefresh,
       result: "done"
     });
+    landedShuttle = [];
+    gamesToRefresh = [];
     process.exit();
   }
 };
 
-setInterval(async () => {
-  autoexec();
-}, 5000);
+// setTimeout(
+//   hashes => {
+//     setInterval(
+//       hashes => {
+//         autoexec(hashes);
+//       },
+//       3000,
+//       hashes
+//     );
+//   },
+//   5000,
+//   hashes
+// );
 
 module.exports = autoexec;
