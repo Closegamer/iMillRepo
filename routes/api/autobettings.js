@@ -12,102 +12,115 @@ autoexec = async (user, game, clickTime) => {
   if (user == null && game == null && clickTime == null) {
     console.log('autoexec null params');
 
-    // запуск автобеттинга без параметра
-    let result = [];
+autobettingExec = async result => {
+  let size = 2;
+  const autobetsOrdered = [];
 
-    let allGames = await AutoBetting.find();
+  for (let i = 0; i < Math.ceil(result.length / size); i++) {
+    autobetsOrdered[i] = result.slice(i * size, i * size + size);
+  }
 
-    for (var i = 0; i < allGames.length; i++) {
-      let preUser = allGames[i].user;
-      let preGame = allGames[i].game;
-      let clickTime = allGames[i].time;
+  // console.log('autobetsOrdered: ', autobetsOrdered);
 
-      let postUser = await User.findOne({ _id: preUser });
-      let postGame = await Games.findOne({ _id: preGame });
+  if (autobetsOrdered == []) return;
 
-      if (!postUser || !postGame) {
-        console.log('autoexec has problems with user or game');
-      } else {
-        const shuttle = [postUser, postGame, clickTime];
-        result.push(shuttle);
-      }
-    }
+  function getRandomArbitary(min, max) {
+    return Math.random() * (max - min) + min;
+  }
 
-    console.log('autoexec has ' + result.length + ' games to click');
+  autobetsOrdered => {
+    autobetsOrdered.forEach(async element => {
+      const user = element[0];
+      const singleGame = element[1];
 
-    if (result.length > 0) {
-      console.log('cron is running on server');
-      const gamesToRefresh = [];
+      // contribute
+      console.log('api autobetting contribute ');
+      const lastClick = Date.now();
 
-      for (var q = 0; q < result.length; q++) {
-        const currentUser = result[q][0];
-        const singleGame = result[q][1];
-        const clickTime = result[q][2];
-        const lastClick = singleGame.lastClick;
-        const timeToClick = lastClick + clickTime * 1000;
-        const currentDate = Date.now();
+      try {
+        const chosenGame = await Games.findById(singleGame);
 
-        if (singleGame.winner != currentUser.nick) {
-          if (currentDate >= timeToClick) {
-            gamesToRefresh.push(singleGame);
-
-            // contribute
-            console.log('api autobetting contribute by autoexec ');
-
-            try {
-              const chosenGame = await Games.findOne({ _id: singleGame._id });
-
-              if (chosenGame.status == 'opened') {
-                const balance = await Balance.findOne({
-                  user: currentUser._id
-                });
-                const value = balance.value;
-                const newValue = value - chosenGame.betSize;
-
-                if (newValue > 0) {
-                  await Games.updateOne(
-                    { _id: singleGame._id },
-                    {
-                      totalIncome: chosenGame.totalIncome + chosenGame.betSize,
-                      currentPrice:
-                        chosenGame.currentPrice + chosenGame.singleStep,
-                      winner: currentUser.nick,
-                      lastClick: currentDate
-                    }
-                  );
-
-                  await Balance.updateOne(
-                    { user: currentUser._id },
-                    {
-                      value: newValue
-                    }
-                  );
-
-                  const userContribution =
-                    chosenGame.betSize - chosenGame.singleStep;
-                  const updatedUser = await User.findOne({
-                    _id: currentUser._id
-                  });
-                  const userOverallContribution = updatedUser.contribution;
-
-                  await User.updateOne(
-                    { _id: currentUser._id },
-                    { contribution: userOverallContribution + userContribution }
-                  );
-                } else {
-                  console.log('user ' + currentUser.nick + ' is out of money');
-                }
-              } else {
-                console.log('wrong game status to autoexec');
+        if (chosenGame.status == 'opened') {
+          const balance = await Balance.findOne({ user });
+          const value = balance.value;
+          const newValue = value - chosenGame.betSize;
+          if (newValue > 0) {
+            await Games.updateOne(
+              { _id: singleGame },
+              {
+                totalIncome: chosenGame.totalIncome + chosenGame.betSize,
+                currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
+                winner: user.nick,
+                lastClick: lastClick
               }
-            } catch (err) {
-              console.error('some error with autoexe contrinute');
-            }
+            );
+
+            const updatedGame = await Games.findById(singleGame);
+
+            await Balance.updateOne(
+              { user },
+              {
+                value: newValue
+              }
+            );
+
+            const userContribution = chosenGame.betSize - chosenGame.singleStep;
+            const updatedUser = await User.findOne({ _id: user._id });
+            const userOverallContribution = updatedUser.contribution;
+
+            await User.updateOne(
+              { _id: user._id },
+              { contribution: userOverallContribution + userContribution }
+            );
+          } else {
+            console.log('no money');
           }
         } else {
-          console.log('same user - hold turn');
+          console.log('bad end');
         }
+      } catch (err) {
+        console.error('some error');
       }
+    });
+  };
+};
+
+updateAutobettings = async () => {
+  console.log('get updateAutobettings function');
+  try {
+    let autobettings = await AutoBetting.find();
+    if (autobettings.length > 0) {
+      let result = [];
+
+      autobettings.forEach(async record => {
+        let userOfAutobetting = await User.findOne({ _id: record.user });
+        let userOfAutobettingGame = await Games.findOne({ _id: record.game });
+        // console.log('userOfAutobettingGame: ', userOfAutobettingGame);
+        if (!!userOfAutobettingGame) {
+          let game = userOfAutobettingGame;
+
+          result.push(userOfAutobetting, game);
+        } else {
+          console.log('tick-tack');
+        }
+      });
+
+      const intervalAutobet = null;
+
+      if (result.length > 0) {
+        intervalAutobet = setTInterval(
+          result => {
+            // console.log('result: ', result);
+            autobettingExec(result);
+          },
+          10000,
+          result
+        );
+      } else {
+        clearInterval(intervalAutobet);
+        console.log('no autobetting games');
+      }
+    }
 
       // дернуть сокет отсюда
       const socket = socketIOClient('http://localhost:4001');
@@ -119,6 +132,9 @@ autoexec = async (user, game, clickTime) => {
     }
   }
 };
+
+updateAutobettings();
+
 // Routes
 router.post('/', async (req, res) => {
   const user = req.body.user._id;
@@ -130,6 +146,9 @@ router.post('/', async (req, res) => {
     for (var i = 0; i < userAutobettingGames.length; i++) {
       gamePool.push(userAutobettingGames[i]);
     }
+
+    updateAutobettings();
+
     res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
@@ -160,19 +179,19 @@ router.post('/get-timers', async (req, res) => {
 
 router.post('/refresh-game', async (req, res) => {
   try {
-    console.log('route refresh');
-    const games = req.body.games;
+    const autobettingList = req.body.autobettingList;
     const gameList = await Games.find({ status: 'opened' });
-    let gamesToChange = [];
+    let gamePool = [];
 
-    gameList.forEach(element => {
-      for (var i = 0; i < games.length; i++) {
-        if (element.humanId === games[i].humanId) {
-          gamesToChange.push(element);
+    autobettingList.forEach(element => {
+      for (var i = 0; i < gameList.length; i++) {
+        if (element.game === gameList[i].id) {
+          gamePool.push(gameList[i]);
         }
       }
     });
-    res.json({ success: true, games: gamesToChange });
+
+    res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');

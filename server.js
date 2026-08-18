@@ -90,9 +90,13 @@ io.on('connection', socket => {
     console.log('server: timer for ' + game.humanId + ' was synced');
     io.sockets.emit('timerSync', game);
   });
-  socket.on('playgroundRefresh', games => {
-    console.log('server: ' + games.length + ' games to be refreshed');
-    io.sockets.emit('playgroundRefresh', games);
+  socket.on('autobetExe', shuttle => {
+    console.log('server: autobetExe');
+    io.sockets.emit('autobetExe', shuttle);
+  });
+  socket.on('playgroundRefresh', game => {
+    console.log('playground refreshed');
+    io.sockets.emit('playgroundRefresh', game);
   });
 });
 
