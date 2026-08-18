@@ -14,8 +14,8 @@ router.post("/send-message", async (req, res) => {
     const message = req.body.message;
 
     sendMail(
-      "SalesReactor <nobelpremia@yandex.ru>",
-      "nobelpremia@yandex.ru",
+      "SalesReactor <no-reply@salesreactor.ru>",
+      "closegamer@mail.ru",
       "Сообщение с контактной формы сайта SalesReactor",
       `Сообщение с контактной формы от пользователя <b>${user}</b>.<br /><br />Тема: ${header}<br /><br />Сообщение: ${message}`
     );

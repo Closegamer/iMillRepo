@@ -15,37 +15,45 @@ export class List extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: config.socketEndpoint
+      endpointHTTP: config.socketEndpointHTTP,
+      endpointHTTPS: config.socketEndpointHTTPS
     };
   }
   static propTypes = {};
 
   componentDidMount() {
-    const { actions } = this.props;
-    actions.loadGames();
+    const { gamesActions } = this.props;
+    gamesActions.loadGames();
   }
 
   statusChange = (game, newStatus) => {
-    const { actions } = this.props;
-    actions.gameStatusChange(game, newStatus);
+    const { gamesActions } = this.props;
+    gamesActions.gameStatusChange(game, newStatus);
 
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     const shuttle = [game, newStatus];
     socket.emit("gameStatusChange", shuttle);
   };
 
   deleteCurrentGame = humanId => {
-    const { actions } = this.props;
-    actions.deleteGame(humanId);
+    const { gamesActions } = this.props;
+    gamesActions.deleteGame(humanId);
 
-    const socket = socketIOClient(this.state.endpoint);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTP;
+    const socket = socketIOClient(endpoint);
     socket.emit("gameDemolition", humanId);
   };
 
   reactorSwitch = (game, reactorSwitch) => {
-    console.log("hey");
-    const { actions } = this.props;
-    actions.gameReactorSwitch(game, reactorSwitch);
+    const { gamesActions } = this.props;
+    gamesActions.gameReactorSwitch(game, reactorSwitch);
   };
 
   render() {
@@ -261,7 +269,7 @@ const mapStateToProps = ({ games }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...gamesActions }, dispatch),
+  gamesActions: bindActionCreators({ ...gamesActions }, dispatch),
   playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch)
 });
 

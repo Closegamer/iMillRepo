@@ -1,5 +1,5 @@
 import React, { Component, useEffect } from "react";
-import { BrowserRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router, IndexRoute } from "react-router-dom";
 import socketIOClient from "socket.io-client";
 import Navigator from "./containers/Navigator";
 import LoginForm from "./containers/Login";
@@ -43,10 +43,8 @@ export class App extends Component {
     const endpoint =
       window.location.protocol === "https:"
         ? this.state.endpointHTTPS
-        : this.state.endpointHTTPS;
+        : this.state.endpointHTTP;
     const socket = socketIOClient(endpoint);
-
-    // setInterval(this.send(), 1000);
 
     socket.on("alert", msg => {
       alert(msg);
@@ -72,8 +70,11 @@ export class App extends Component {
     socket.on("timerSync", game => {
       store.dispatch(playgroundActions.timerSync(game));
     });
-    socket.on("playgroundRefresh", games => {
-      store.dispatch(playgroundActions.refresh(games));
+    socket.on('autobetExe', shuttle => {
+      console.log('autobetExe app: ', shuttle);
+    });
+    socket.on('playgroundRefresh', game => {
+      store.dispatch(playgroundActions.refresh(game));
     });
   }
 

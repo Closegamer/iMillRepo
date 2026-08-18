@@ -15,6 +15,7 @@ const ProfileForm = props => {
         component={TextField}
         label={"Ник"}
         group
+        disabled
         type="text"
       />
       <Field
@@ -22,26 +23,25 @@ const ProfileForm = props => {
         component={TextField}
         label={"Email"}
         group
+        disabled
         type="email"
       />
       <Field
-        name="header"
+        name="address"
         component={TextField}
-        label={"Введите тему сообщения"}
+        label={"Адрес доставки"}
         group
         type="text"
       />
       <Field
-        name="message"
+        name="phone"
         component={TextArea}
-        label={"Введите сообщение"}
+        label={"Телефон для связи"}
         group
-        type="textarea"
-        rows={"15"}
-        maxlength={"2000"}
+        type="text"
       />
       <MDBBtn color="unique" className="admin-buttons" type="submit">
-        Отправить
+        Обновить
       </MDBBtn>
     </form>
   );

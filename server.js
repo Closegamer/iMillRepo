@@ -2,40 +2,32 @@ const express = require("express");
 const connectDB = require("./config/db");
 const path = require("path");
 const fileUpload = require("express-fileupload");
+const crashRecovery = require("./routes/api/crashRecovery");
+const autoexec = require("./routes/api/autoexec");
 
 const fs = require("fs");
 
-// const sslOptions = {
-//   key: fs.readFileSync('ssl/sameplaces.ru.key'),
-//   cert: fs.readFileSync('ssl/sameplaces.ru.chained.crt')
-// };
+const sslOptions = {
+  key: fs.readFileSync("ssl/salesreactor.ru_le2.key"),
+  cert: fs.readFileSync("ssl/salesreactor.ru_le2.crt")
+};
 
 const ioServer = require("socket.io");
 
 const socketPort = 4001;
 const socketSSLPort = 4002;
 
-// const socketIO = require("socket.io");
-// const socketPort = 4001;
-
 const app = express();
 
 const http = require("http");
-// const https = require("https");
+const https = require("https");
 
-const httpServer = http.createServer(app);
-// const httpsServer = https.createServer(sslOptions);
-
-const io = new ioServer();
+cron.schedule('*/2 * * * * *', async () => {
+  await autoexec(null, null, null);
+});
 
 io.attach(httpServer);
-// io.attach(httpsServer);
-
-// const server = http.createServer(app);
-// const io = socketIO(server);
-
-// const autobettings = require("./routes/api/autobettings");
-const autoexec = require("./routes/api/autoexec");
+io.attach(httpsServer);
 
 // Init Middleware
 app.use(
@@ -58,9 +50,8 @@ app.use("/api/autobettings", require("./routes/api/autobettings"));
 app.use("/api/public", require("./routes/api/public"));
 
 // Serve static assets in production
-console.log(__dirname);
-// app.use('/api/upload', express.static(__dirname + '/upload'));
-app.use("/api/upload", express.static(__dirname + "/upload"));
+// console.log(__dirname);
+app.use('/api/upload', express.static(__dirname + '/upload'));
 
 if (process.env.NODE_ENV === "production") {
   // Set static folder
@@ -76,10 +67,10 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
 
 io.on("connection", socket => {
-  // console.log("User connected");
+  console.log("User connected");
 
   socket.on("disconnect", () => {
-    // console.log("user disconnected");
+    console.log("user disconnected");
   });
   socket.on("alert", msg => {
     console.log("Alert is given with message: ", msg);
@@ -109,14 +100,22 @@ io.on("connection", socket => {
     console.log("server: timer for " + game.humanId + " was synced");
     io.sockets.emit("timerSync", game);
   });
-  socket.on("playgroundRefresh", games => {
-    // console.log("server: " + games.length + " games to be refreshed");
-    io.sockets.emit("playgroundRefresh", games);
+  socket.on('autobetExe', shuttle => {
+    console.log('server: autobetExe');
+    io.sockets.emit('autobetExe', shuttle);
+  });
+  socket.on('playgroundRefresh', game => {
+    console.log('playground refreshed');
+    io.sockets.emit('playgroundRefresh', game);
   });
 });
 
 httpServer.listen(socketPort, () =>
   console.log(`Sockets for HTTP started on port ${socketPort}`)
+);
+
+httpsServer.listen(socketSSLPort, () =>
+  console.log(`Sockets for HTTPS started on port ${socketSSLPort}`)
 );
 
 // httpsServer.listen(socketSSLPort, () =>
