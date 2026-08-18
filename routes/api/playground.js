@@ -49,6 +49,7 @@ router.post('/contribute', async (req, res) => {
             totalIncome: chosenGame.totalIncome + chosenGame.betSize,
             currentPrice: chosenGame.currentPrice + chosenGame.singleStep,
             winner: user.nick,
+            winnerId: user._id,
             lastClick: lastClick
           }
         );

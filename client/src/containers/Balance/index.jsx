@@ -21,7 +21,12 @@ export class Balance extends Component {
     classes: PropTypes.objectOf(PropTypes.any).isRequired
   };
 
-  onBalanceSubmit = values => {
+  onBalanceSubmit = async values => {
+    console.log(
+      'onSubmitBalance: ',
+      await this.props.actions.setBalance(values)
+    );
+
     return this.props.actions.setBalance(values).then(res => {
       if (res.success) {
         this.props.actions.toggleBalanceForm();

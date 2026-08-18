@@ -41,12 +41,20 @@ export class Playground extends Component {
     actions.checkAutobettingSwitch();
   };
 
+  checkBalance = async () => {
+    const { balanceActions } = this.props;
+    const bal = await balanceActions.getBalance();
+    balanceActions.setBalanceSuccess(bal);
+  };
+
   render() {
     const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
     const allGames = this.props.playground;
 
     const autobettingList = this.props.autobettingList[0];
+
+    this.checkBalance();
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
@@ -99,7 +107,8 @@ const mapStateToProps = ({ playground }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+  actions: bindActionCreators({ ...playgroundActions }, dispatch),
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
 });
 
 export default connect(
