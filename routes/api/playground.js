@@ -37,11 +37,11 @@ router.post('/contribute', async (req, res) => {
 
   try {
     const chosenGame = await Games.findById(singleGame);
+    const currentUser = await User.findById(user);
 
     if (chosenGame.status == 'opened') {
-      const balance = await Balance.findOne({ user });
-      const value = balance.value;
-      const newValue = value - chosenGame.betSize;
+      const balance = currentUser.balance;
+      const newValue = balance - chosenGame.betSize;
       if (newValue > 0) {
         await Games.updateOne(
           { _id: singleGame },
@@ -56,10 +56,15 @@ router.post('/contribute', async (req, res) => {
 
         const updatedGame = await Games.findById(singleGame);
 
-        await Balance.updateOne(
-          { user },
+        const discount =
+          currentUser.discount +
+          (chosenGame.betSize - chosenGame.singleStep) / 4;
+
+        await User.updateOne(
+          { _id: user._id },
           {
-            value: newValue
+            balance: newValue,
+            discount
           }
         );
 

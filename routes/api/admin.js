@@ -18,16 +18,15 @@ const AutoBetting = require('../../models/AutoBetting');
 router.post('/games/setAutobetting', async (req, res) => {
   console.log('api admin games setAutobetting ');
 
-  const humanId = req.body.game.humanId;
   const game = req.body.game;
-  const user = req.body.user._id;
+  const user = req.body.user;
   const position = req.body.position;
 
-  console.log(humanId, user, position);
+  console.log('autobetting switched on: ', game.humanId, user.nick, position);
   try {
     let newRecord = null;
 
-    if (!humanId) {
+    if (!game) {
       return res.status(400).json({
         success: false,
         error: 'No game to update'
@@ -38,7 +37,8 @@ router.post('/games/setAutobetting', async (req, res) => {
         game
       });
 
-      if (isRecord) {
+      if (isRecord && position == false) {
+        console.log('here');
         await AutoBetting.findOneAndDelete({
           user,
           game
@@ -65,7 +65,7 @@ router.post('/games/setAutobetting', async (req, res) => {
 
     res.json({
       success: true,
-      humanId,
+      humanId: game.humanId,
       position
     });
   } catch (err) {
@@ -472,7 +472,7 @@ router.get('/games/gamover', async (req, res) => {
 router.get('/users/list', async (req, res) => {
   console.log('api admin users list');
   try {
-    let users = await Users.find().populate('balance', ['value']);
+    let users = await Users.find();
     if (users.length < 1) {
       return res.status(400).json({
         success: false,

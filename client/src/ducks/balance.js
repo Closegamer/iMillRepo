@@ -34,10 +34,12 @@ const getBalanceFail = error => ({
 });
 
 export const getBalance = () => dispatch => {
+  console.log('balance duck: getBalance');
   dispatch(getBalanceStart());
   return axios
     .get('/api/users/balance')
     .then(response => {
+      console.log('response ', response);
       if (!response.data.success) {
         throw new Error(response.data.error);
       } else {
@@ -111,7 +113,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         balanceIsLoading: false,
         balanceError: '',
-        value: action.balance.value,
+        value: action.balance,
         fetchedAt: action.fetchedAt
       });
     case GET_BALANCE_ERROR:
@@ -122,7 +124,7 @@ export default function reducer(state = initialState, action = {}) {
 
     case SET_BALANCE_SUCCESS:
       return Immutable.merge(state, {
-        value: action.balance.value,
+        value: action.balance,
         fetchedAt: action.fetchedAt
       });
     default:
