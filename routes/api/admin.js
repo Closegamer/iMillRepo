@@ -61,7 +61,7 @@ router.post('/games/setAutobetting', async (req, res) => {
       }
     }
 
-    autoexec(null, null, null);
+    updateAutobettings();
 
     res.json({
       success: true,
