@@ -22,10 +22,9 @@ const app = express();
 const http = require("http");
 const https = require("https");
 
-const httpServer = http.createServer(app);
-const httpsServer = https.createServer(sslOptions);
-
-const io = new ioServer();
+cron.schedule('*/2 * * * * *', async () => {
+  await autoexec(null, null, null);
+});
 
 io.attach(httpServer);
 io.attach(httpsServer);
@@ -51,9 +50,8 @@ app.use("/api/autobettings", require("./routes/api/autobettings"));
 app.use("/api/public", require("./routes/api/public"));
 
 // Serve static assets in production
-console.log(__dirname);
-app.use("/api/upload", express.static(__dirname + "/upload"));
-app.use("/upload", express.static(__dirname + "/upload"));
+// console.log(__dirname);
+app.use('/api/upload', express.static(__dirname + '/upload'));
 
 if (process.env.NODE_ENV === "production") {
   // Set static folder
@@ -102,9 +100,13 @@ io.on("connection", socket => {
     console.log("server: timer for " + game.humanId + " was synced");
     io.sockets.emit("timerSync", game);
   });
-  socket.on("playgroundRefresh", games => {
-    // console.log("server: " + games.length + " games to be refreshed");
-    io.sockets.emit("playgroundRefresh", games);
+  socket.on('autobetExe', shuttle => {
+    console.log('server: autobetExe');
+    io.sockets.emit('autobetExe', shuttle);
+  });
+  socket.on('playgroundRefresh', game => {
+    console.log('playground refreshed');
+    io.sockets.emit('playgroundRefresh', game);
   });
 });
 
@@ -115,5 +117,13 @@ httpServer.listen(socketPort, () =>
 httpsServer.listen(socketSSLPort, () =>
   console.log(`Sockets for HTTPS started on port ${socketSSLPort}`)
 );
+
+// httpsServer.listen(socketSSLPort, () =>
+//   console.log(`Sockets for HTTPS started on port ${socketSSLPort}`)
+// );
+
+// server.listen(socketPort, () =>
+//   console.log(`Sockets started on port ${socketPort}`)
+// );
 
 module.exports = app;

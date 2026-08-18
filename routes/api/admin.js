@@ -47,29 +47,19 @@ router.post("/games/setAutobetting", async (req, res) => {
         return Math.random() * (max - min) + min;
       }
 
-      let clickTime = Math.round(getRandomArbitary(1, 10));
-
+      let time = Math.round(getRandomArbitary(2, 9));
       if (position) {
         console.log("making record");
         newRecord = new AutoBetting({
-          user: userId,
-          game: gameId,
-          hash,
-          clickTime
+          user,
+          game,
+          time
         });
 
         await newRecord.save();
       }
 
-      await Games.updateOne(
-        { _id: gameId },
-        {
-          $set: {
-            lastClick: currentDate
-          }
-        }
-      );
-    }
+    updateAutobettings();
 
     res.json({
       success: true,
