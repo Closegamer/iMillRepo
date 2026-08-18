@@ -19,7 +19,14 @@ let Form = props => {
               </small>
             </h3>
           </div>
-          <FreeKassa />
+          <Field
+            name="balance"
+            component={TextField}
+            type="text"
+            label="Введите сумму"
+            group
+            normalize={value => Number(value)}
+          />
           <MDBBtn
             color="success"
             rounded
