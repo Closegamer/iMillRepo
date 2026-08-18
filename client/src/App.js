@@ -28,6 +28,11 @@ export class App extends Component {
     };
   }
 
+  setAlert = msg => {
+    const socket = socketIOClient(this.state.endpoint);
+    socket.emit('alert', msg);
+  };
+
   componentDidMount() {
     store.dispatch(loadUser());
 
@@ -61,8 +66,11 @@ export class App extends Component {
     socket.on("timerSync", game => {
       store.dispatch(playgroundActions.timerSync(game));
     });
-    socket.on("playgroundRefresh", games => {
-      store.dispatch(playgroundActions.refresh(games));
+    socket.on('autobetExe', shuttle => {
+      console.log('autobetExe app: ', shuttle);
+    });
+    socket.on('playgroundRefresh', game => {
+      store.dispatch(playgroundActions.refresh(game));
     });
   }
 
