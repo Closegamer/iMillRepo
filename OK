@@ -1,0 +1,11 @@
+● iptables.service - IPv4 firewall with iptables
+   Loaded: loaded (/usr/lib/systemd/system/iptables.service; enabled; vendor preset: disabled)
+   Active: active (exited) since Sat 2019-12-07 18:02:04 MSK; 11min ago
+  Process: 12292 ExecStop=/usr/libexec/iptables/iptables.init stop (code=exited, status=0/SUCCESS)
+  Process: 12332 ExecStart=/usr/libexec/iptables/iptables.init start (code=exited, status=0/SUCCESS)
+ Main PID: 12332 (code=exited, status=0/SUCCESS)
+
+Dec 07 18:02:04 sever.elm.su systemd[1]: Starting IPv4 firewall with iptables...
+Dec 07 18:02:04 sever.elm.su iptables.init[12332]: iptables: Applying firewall rules: [  OK  ]
+Dec 07 18:02:04 sever.elm.su iptables.init[12332]: iptables: Loading additional modules: ip_conntrack_ftp [  OK  ]
+Dec 07 18:02:04 sever.elm.su systemd[1]: Started IPv4 firewall with iptables.

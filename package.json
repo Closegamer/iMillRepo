@@ -4,7 +4,7 @@
   "description": "Social network for developers",
   "main": "server.js",
   "scripts": {
-    "start": "node server",
+    "start": "node --experimental-worker server",
     "server": "nodemon server",
     "client": "yarn --cwd ./client start",
     "dev": "concurrently \"yarn server\" \"yarn client\"",
@@ -16,6 +16,7 @@
     "async-await-foreach": "^1.0.4",
     "await-foreach": "^0.0.2",
     "bcryptjs": "^2.4.3",
+    "child_process": "^1.0.2",
     "config": "^3.1.0",
     "cron": "^1.7.1",
     "express": "^4.16.4",
@@ -25,6 +26,7 @@
     "mongoose": "^5.5.1",
     "node-cron": "^2.0.3",
     "nodemailer": "^6.2.1",
+    "os": "^0.1.1",
     "request": "^2.88.0",
     "socket.io": "^2.2.0",
     "uuid": "^3.3.2"

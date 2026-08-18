@@ -1,6 +1,7 @@
 {
-  // "mongoURI": "mongodb+srv://iMillUser1:***@iMillCluster1-w7wjp.mongodb.net/iMillDB?retryWrites=true",
-  "mongoURI": "mongodb://iMillUser1:***@imillcluster1-shard-00-00-w7wjp.mongodb.net:27017,imillcluster1-shard-00-01-w7wjp.mongodb.net:27017,imillcluster1-shard-00-02-w7wjp.mongodb.net:27017/iMillDB?ssl=true&replicaSet=iMillCluster1-shard-0&authSource=admin&retryWrites=true&w=majority",
+  "mongoURI": "mongodb://localhost:27017/SalesReactorDB",
   "jwtSecret": "***",
-  "jwtRefreshSecret": "***"
+  "jwtRefreshSecret": "***",
+  "mailUser": "admin@salesreactor.ru",
+  "mailPassword": "***"
 }

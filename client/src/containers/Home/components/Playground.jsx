@@ -11,17 +11,17 @@ export class Playground extends Component {
   static propTypes = {};
 
   componentDidMount() {
-    const { gamesLoadedAt, actions } = this.props;
+    const { gamesLoadedAt, playgroundActions } = this.props;
     if (!gamesLoadedAt) {
       setTimeout(() => {
         this.dispatchAutobetting();
       }, 100);
       setTimeout(
-        actions => {
-          actions.loadGames();
+        playgroundActions => {
+          playgroundActions.loadGames();
         },
         200,
-        actions
+        playgroundActions
       );
       setTimeout(() => {
         this.dispatchTimers();
@@ -30,15 +30,15 @@ export class Playground extends Component {
   }
 
   dispatchTimers = () => {
-    const { actions } = this.props;
-    console.log('checking for timers... from playground');
-    actions.getTimers();
+    const { playgroundActions } = this.props;
+    console.log("checking for timers... from playground");
+    playgroundActions.getTimers();
   };
 
   dispatchAutobetting = () => {
-    const { actions } = this.props;
-    console.log('checking for autobettings... from playground');
-    actions.checkAutobettingSwitch();
+    const { playgroundActions } = this.props;
+    console.log("checking for autobettings... from playground");
+    playgroundActions.checkAutobettingSwitch();
   };
 
   checkBalance = async () => {
@@ -47,14 +47,29 @@ export class Playground extends Component {
     balanceActions.setBalanceSuccess(bal);
   };
 
+  checkDiscount = async () => {
+    const { discountActions } = this.props;
+    const dis = await discountActions.getDiscount();
+    if (dis) {
+      discountActions.setDiscountSuccess(dis);
+    }
+  };
+
   render() {
-    const { gamesLoadingInProgress, gamesLoadingError } = this.props;
+    const {
+      gamesLoadingInProgress,
+      gamesLoadingError,
+      isLoggedIn,
+      currentUser
+    } = this.props;
 
     const allGames = this.props.playground;
 
     const autobettingList = this.props.autobettingList[0];
 
     this.checkBalance();
+
+    this.checkDiscount();
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
@@ -71,22 +86,24 @@ export class Playground extends Component {
     }, 15000);
 
     return (
-      <MDBContainer className='playground-cont' fluid>
+      <MDBContainer className="playground-cont" fluid>
         <MDBRow>
-          {allGames.map((game, index) => {
+          {allGames.map((singleGame, index) => {
             return (
               <MDBCol
-                xs='12'
-                sm='4'
-                md='3'
-                lg='2'
-                xl='2'
+                xs="12"
+                sm="4"
+                md="3"
+                lg="2"
+                xl="2"
                 key={index}
                 style={colStyle}
               >
                 <Single
-                  game={game}
+                  singleGame={singleGame}
+                  isLoggedIn={isLoggedIn}
                   index={index}
+                  currentUser={currentUser}
                   autobettingList={autobettingList}
                 />
               </MDBCol>
@@ -98,7 +115,9 @@ export class Playground extends Component {
   }
 }
 
-const mapStateToProps = ({ playground }) => ({
+const mapStateToProps = ({ auth, playground }) => ({
+  isLoggedIn: auth.isLoggedIn,
+  currentUser: auth.user,
   playground: playground.list,
   gamesLoadingInProgress: playground.gamesLoadingInProgress,
   gamesLoadingError: playground.gamesLoadingError,
@@ -107,11 +126,9 @@ const mapStateToProps = ({ playground }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch),
-  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
+  playgroundActions: bindActionCreators({ ...playgroundActions }, dispatch),
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch),
+  discountActions: bindActionCreators({ ...discountActions }, dispatch)
 });
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(Playground);
+export default connect(mapStateToProps, mapDispatchToProps)(Playground);

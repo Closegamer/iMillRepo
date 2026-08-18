@@ -1,9 +1,9 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const config = require('config');
-const AutoBetting = require('../../models/AutoBetting');
-const socketIOClient = require('socket.io-client');
-const configClient = require('../../client/src/config.json');
+const config = require("config");
+const AutoBetting = require("../../models/AutoBetting");
+const Games = require("../../models/Games");
+const configClient = require("../../client/src/config.json");
 
 console.log('AutoBetting control is here');
 
@@ -133,9 +133,9 @@ updateAutobettings = async () => {
   }
 };
 // Routes
-router.post('/', async (req, res) => {
-  const user = req.body.user;
-  console.log('autobettings api');
+router.post("/", async (req, res) => {
+  const user = req.body.userId;
+  console.log("autobettings api");
   try {
     let userAutobettingGames = await AutoBetting.find({ user });
 
@@ -148,11 +148,11 @@ router.post('/', async (req, res) => {
     res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
-router.post('/get-timers', async (req, res) => {
+router.post("/get-timers", async (req, res) => {
   try {
     let status = req.body.status;
     let allGames = await Games.find({ status });
@@ -165,15 +165,14 @@ router.post('/get-timers', async (req, res) => {
         timers.push({ game: allGames[i]._id, timer: timerUpdated });
       }
     }
-    // console.log('timers', timers);
     res.json({ success: true, timers: timers });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
-router.post('/refresh-game', async (req, res) => {
+router.post("/refresh-game", async (req, res) => {
   try {
     const autobettingList = req.body.autobettingList;
     const gameList = await Games.find({ status: 'opened' });
@@ -190,7 +189,7 @@ router.post('/refresh-game', async (req, res) => {
     res.json({ success: true, games: gamePool });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).send("Server error");
   }
 });
 
