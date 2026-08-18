@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const config = require("config");
 
-const Games = require("../../models/Games");
+const Games = require('../../models/Games');
+const Balance = require('../../models/Balance');
+const User = require('../../models/User');
 
 // @route    GET api/playground
 // @desc     Game list for playground
@@ -66,13 +68,18 @@ router.post("/contribute", async (req, res) => {
           }
         );
 
-        const updatedBalance = await User.findById(user);
+        const userContribution = chosenGame.betSize - chosenGame.singleStep;
 
-        res.json({
-          success: true,
-          updatedGame,
-          balance: updatedBalance.balance
-        });
+        const updatedUser = await User.findOne({ _id: user._id });
+
+        const userOverallContribution = updatedUser.contribution;
+
+        await User.updateOne(
+          { _id: user._id },
+          { contribution: userOverallContribution + userContribution }
+        );
+
+        res.json({ success: true, updatedGame, balance: newValue });
       } else {
         res.status(401).json({ error: "No money" });
       }

@@ -1,12 +1,11 @@
-import React, { Component } from "react";
-import { connect } from "react-redux";
-import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from "mdbreact";
-import { bindActionCreators } from "redux";
-import * as playgroundActions from "../../../ducks/playground";
-import * as balanceActions from "../../../ducks/balance";
-import * as discountActions from "../../../ducks/discount";
-import Single from "./Single";
-import "../styles.css";
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
+import { bindActionCreators } from 'redux';
+import * as playgroundActions from '../../../ducks/playground';
+import socketIOClient from 'socket.io-client';
+import Single from './Single';
+import '../styles.css';
 
 export class Playground extends Component {
   static propTypes = {};
@@ -45,9 +44,7 @@ export class Playground extends Component {
   checkBalance = async () => {
     const { balanceActions } = this.props;
     const bal = await balanceActions.getBalance();
-    if (bal) {
-      balanceActions.setBalanceSuccess(bal);
-    }
+    balanceActions.setBalanceSuccess(bal);
   };
 
   checkDiscount = async () => {
@@ -82,6 +79,11 @@ export class Playground extends Component {
       minHeight: 550,
       marginBottom: 25
     };
+
+    setInterval(() => {
+      const socket = socketIOClient('localhost:4001');
+      socket.emit('playgroundRefresh', null);
+    }, 15000);
 
     return (
       <MDBContainer className="playground-cont" fluid>

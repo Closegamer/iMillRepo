@@ -44,5 +44,5 @@
       "last 1 safari version"
     ]
   },
-  "proxy": "https://salesreactor.ru:5000"
+  "proxy": "http://salesreactor.ru:5000"
 }
