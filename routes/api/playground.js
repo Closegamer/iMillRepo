@@ -4,6 +4,7 @@ const config = require('config');
 
 const Games = require('../../models/Games');
 const Balance = require('../../models/Balance');
+const User = require('../../models/User');
 
 // @route    GET api/playground
 // @desc     Game list for playground
@@ -36,11 +37,11 @@ router.post('/contribute', async (req, res) => {
 
   try {
     const chosenGame = await Games.findById(singleGame);
+    const currentUser = await User.findById(user);
 
     if (chosenGame.status == 'opened') {
-      const balance = await Balance.findOne({ user });
-      const value = balance.value;
-      const newValue = value - chosenGame.betSize;
+      const balance = currentUser.balance;
+      const newValue = balance - chosenGame.betSize;
       if (newValue > 0) {
         await Games.updateOne(
           { _id: singleGame },
@@ -55,11 +56,27 @@ router.post('/contribute', async (req, res) => {
 
         const updatedGame = await Games.findById(singleGame);
 
-        await Balance.updateOne(
-          { user },
+        const discount =
+          currentUser.discount +
+          (chosenGame.betSize - chosenGame.singleStep) / 4;
+
+        await User.updateOne(
+          { _id: user._id },
           {
-            value: newValue
+            balance: newValue,
+            discount
           }
+        );
+
+        const userContribution = chosenGame.betSize - chosenGame.singleStep;
+
+        const updatedUser = await User.findOne({ _id: user._id });
+
+        const userOverallContribution = updatedUser.contribution;
+
+        await User.updateOne(
+          { _id: user._id },
+          { contribution: userOverallContribution + userContribution }
         );
 
         res.json({ success: true, updatedGame, balance: newValue });

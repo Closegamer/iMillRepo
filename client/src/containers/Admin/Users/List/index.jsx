@@ -79,7 +79,7 @@ export class List extends Component {
                       <td>{user.nick}</td>
                       <td>{user.email}</td>
                       <td>{user.role}</td>
-                      <td>{!!user.balance && user.balance.value}</td>
+                      <td>{user.balance}</td>
                       <td>{user.contribution}</td>
                       <td>{user.date}</td>
                     </tr>

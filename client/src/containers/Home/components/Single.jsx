@@ -24,6 +24,7 @@ import * as balanceActions from '../../../ducks/balance';
 import * as gamesActions from '../../../ducks/games';
 import '../styles.css';
 import store from '../../../store';
+import config from '../../../config.json';
 
 class Single extends Component {
   static defaultProps = {
@@ -32,7 +33,7 @@ class Single extends Component {
 
   state = {
     flipped: false,
-    endpoint: '5.253.61.226:4001',
+    endpoint: config.socketEndpoint,
     switchOn: false
   };
 
@@ -40,7 +41,7 @@ class Single extends Component {
     const { autobettingList, game } = this.props;
     if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i].game === game._id) {
+        if (autobettingList[i].game[0]._id === game._id) {
           this.setState({ switchOn: true });
         }
       }
@@ -96,15 +97,19 @@ class Single extends Component {
   };
 
   setAutobetting = singleGame => {
+    const socket = socketIOClient(this.state.endpoint);
     const { gameActions } = this.props;
     console.log('single setAutobetting');
     gameActions.setAutobetting(singleGame, true);
+    socket.emit('timerSync', singleGame);
   };
 
   unsetAutobetting = singleGame => {
+    const socket = socketIOClient(this.state.endpoint);
     const { gameActions } = this.props;
     console.log('single unsetAutobetting');
     gameActions.setAutobetting(singleGame, false);
+    socket.emit('timerSync', singleGame);
   };
 
   render() {
@@ -116,7 +121,7 @@ class Single extends Component {
 
     const index = this.props.index;
 
-    const uploadDir = 'http://5.253.61.226:5000/upload/';
+    const uploadDir = config.uploadDir;
 
     const colStyle = {
       height: 530,
@@ -163,7 +168,7 @@ class Single extends Component {
         style={colStyle}
       >
         <MDBCard className='face front'>
-          <MDBCardUp>
+          <MDBCardBody>
             <img
               className='card-img-top'
               src={`${uploadDir}${singleGame.bigPic.guid}${
@@ -171,8 +176,6 @@ class Single extends Component {
               }`}
               alt={singleGame.caption}
             />
-          </MDBCardUp>
-          <MDBCardBody>
             <h4 className='font-weight-bold mb-3'>{singleGame.caption}</h4>
             <p className='font-weight-bold blue-text'>
               №: {singleGame.humanId}

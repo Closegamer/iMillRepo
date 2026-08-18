@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { MDBSpinner, MDBCol, MDBRow, MDBContainer } from 'mdbreact';
 import { bindActionCreators } from 'redux';
 import * as playgroundActions from '../../../ducks/playground';
+import socketIOClient from 'socket.io-client';
 import Single from './Single';
 import '../styles.css';
 
@@ -40,12 +41,20 @@ export class Playground extends Component {
     actions.checkAutobettingSwitch();
   };
 
+  checkBalance = async () => {
+    const { balanceActions } = this.props;
+    const bal = await balanceActions.getBalance();
+    balanceActions.setBalanceSuccess(bal);
+  };
+
   render() {
     const { gamesLoadingInProgress, gamesLoadingError } = this.props;
 
     const allGames = this.props.playground;
 
     const autobettingList = this.props.autobettingList[0];
+
+    this.checkBalance();
 
     if (!!gamesLoadingError) return <div>{gamesLoadingError}</div>;
 
@@ -55,6 +64,11 @@ export class Playground extends Component {
       minHeight: 550,
       marginBottom: 25
     };
+
+    setInterval(() => {
+      const socket = socketIOClient('localhost:4001');
+      socket.emit('playgroundRefresh', null);
+    }, 15000);
 
     return (
       <MDBContainer className='playground-cont' fluid>
@@ -93,7 +107,8 @@ const mapStateToProps = ({ playground }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-  actions: bindActionCreators({ ...playgroundActions }, dispatch)
+  actions: bindActionCreators({ ...playgroundActions }, dispatch),
+  balanceActions: bindActionCreators({ ...balanceActions }, dispatch)
 });
 
 export default connect(

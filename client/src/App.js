@@ -15,6 +15,7 @@ import './App.css';
 // Redux
 import { Provider } from 'react-redux';
 import store from './store';
+import config from './config.json';
 
 setInterceptors();
 
@@ -22,18 +23,9 @@ export class App extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: '5.253.61.226:4001'
+      endpoint: config.socketEndpoint
     };
   }
-
-  // send = () => {
-  //   const socket = socketIOClient(this.state.endpoint);
-  //   socket.emit('change color', this.state.color);
-  // };
-
-  // setColor = color => {
-  //   this.setState({ color });
-  // };
 
   setAlert = msg => {
     const socket = socketIOClient(this.state.endpoint);
@@ -71,8 +63,11 @@ export class App extends Component {
     socket.on('timerSync', game => {
       store.dispatch(playgroundActions.timerSync(game));
     });
-    socket.on('playgroundRefresh', games => {
-      store.dispatch(playgroundActions.refresh(games));
+    socket.on('autobetExe', shuttle => {
+      console.log('autobetExe app: ', shuttle);
+    });
+    socket.on('playgroundRefresh', game => {
+      store.dispatch(playgroundActions.refresh(game));
     });
   }
 

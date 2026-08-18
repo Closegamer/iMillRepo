@@ -3,12 +3,16 @@ const mongoose = require('mongoose');
 const AutoBettingSchema = new mongoose.Schema(
   {
     user: {
-      type: mongoose.Types.ObjectId,
-      ref: 'users'
+      type: Array,
+      required: true
     },
     game: {
       type: mongoose.Types.ObjectId,
       ref: 'games'
+    },
+    time: {
+      type: Number,
+      required: true
     }
   },
   { versionKey: false }
