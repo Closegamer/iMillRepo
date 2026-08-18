@@ -1,10 +1,10 @@
-import axios from 'axios';
-import Immutable from 'seamless-immutable';
-import { setBalanceSuccess } from './balance';
-import socketIOClient from 'socket.io-client';
-import config from '../config.json';
+import axios from "axios";
+import Immutable from "seamless-immutable";
+import { setBalanceSuccess } from "./balance";
+import socketIOClient from "socket.io-client";
+import config from "../config.json";
 
-const prefix = 'playground';
+const prefix = "playground";
 
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
 const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;
@@ -133,10 +133,10 @@ const playgroundRefreshExecute = games => ({
 });
 
 export const getTimers = () => (dispatch, getState) => {
-  console.log('=====================================> getTimers is here');
+  console.log("=====================================> getTimers is here");
   return axios
-    .post('/api/autobettings/get-timers', {
-      status: 'opened'
+    .post("/api/autobettings/get-timers", {
+      status: "opened"
     })
     .then(response => {
       const timers = response.data.timers;
@@ -175,7 +175,7 @@ export const refresh = game => (dispatch, getState) => {
 };
 
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
-  console.log('checkAutobettingSwitch is here');
+  console.log("checkAutobettingSwitch is here");
   return axios
     .post('/api/autobettings', {
       user: getState().auth.user
@@ -191,35 +191,35 @@ export const checkAutobettingSwitch = () => (dispatch, getState) => {
 };
 
 export const timerSync = game => (dispatch, getState) => {
-  console.log('================================== > timerSync is here ');
+  console.log("================================== > timerSync is here ");
   return dispatch(timerSyncExecution(game));
 };
 
 export const gameCardUpdate = game => (dispatch, getState) => {
-  console.log('gameCardUpdate is here');
+  console.log("gameCardUpdate is here");
   return dispatch(gameCardUpdateExecution(game));
 };
 
 export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
-  console.log('gameStatusChange is here');
+  console.log("gameStatusChange is here");
   return dispatch(gameStatusChangeExecution(game, newStatus));
 };
 
 export const gameAppear = newGame => (dispatch, getState) => {
-  console.log('gameAppear is here');
+  console.log("gameAppear is here");
   return dispatch(gameAppearExecution(newGame));
 };
 
 export const gameDemolition = humanId => (dispatch, getState) => {
-  console.log('gameDemolition is here');
+  console.log("gameDemolition is here");
   dispatch(gameDemolitionExecution(humanId));
 };
 
 export const gameContribution = singleGame => (dispatch, getState) => {
-  console.log('gameContribution is here');
+  console.log("gameContribution is here");
   dispatch(gameContributeStart());
   return axios
-    .post('/api/playground/contribute', {
+    .post("/api/playground/contribute", {
       singleGame,
       user: getState().auth.user
     })
@@ -229,7 +229,6 @@ export const gameContribution = singleGame => (dispatch, getState) => {
       return response;
     })
     .then(response => {
-      console.log('response ================>', response.data);
       dispatch(
         setBalanceSuccess({
           balance: response.data.balance
@@ -239,9 +238,9 @@ export const gameContribution = singleGame => (dispatch, getState) => {
     })
     .then(response => {
       dispatch(gameCardUpdateExecution(response.data.updatedGame));
-      const socket = socketIOClient(config.socketEndpoint);
-      socket.emit('gameCardUpdate', response.data.updatedGame);
-      socket.emit('timerSync', response.data.updatedGame);
+      const socket = socketIOClient(config.socketEndpointHTTPS);
+      socket.emit("gameCardUpdate", response.data.updatedGame);
+      socket.emit("timerSync", response.data.updatedGame);
       return response.data;
     })
 
@@ -253,7 +252,7 @@ export const gameContribution = singleGame => (dispatch, getState) => {
 export const loadGames = () => (dispatch, getState) => {
   dispatch(loadGamesStart());
   return axios
-    .get('/api/playground')
+    .get("/api/playground")
     .then(response => {
       dispatch(loadGamesSucceed(response.data.playground));
     })
@@ -264,14 +263,14 @@ export const loadGames = () => (dispatch, getState) => {
 
 const initialState = Immutable({
   gamesLoadingInProgress: false,
-  gamesLoadingError: '',
+  gamesLoadingError: "",
   gamesLoadedAt: 0,
   gameContributionInProgress: false,
-  gameContributionError: '',
+  gameContributionError: "",
   gameContributedAt: 0,
   lastContribute: 0,
   list: [],
-  gameAutobettingSwitchCheckError: '',
+  gameAutobettingSwitchCheckError: "",
   autobettingList: []
 });
 
@@ -281,14 +280,14 @@ export default function reducer(state = initialState, action = {}) {
     case LOADING_GAMES_START:
       return Immutable.merge(state, {
         gamesLoadingInProgress: true,
-        gamesLoadingError: ''
+        gamesLoadingError: ""
       });
 
     case LOADING_GAMES_SUCCEED:
       return Immutable.merge(state, {
         gamesLoadedAt: action.fetchedAt,
         gamesLoadingInProgress: false,
-        gamesLoadingError: '',
+        gamesLoadingError: "",
         list: action.playground
       });
 
@@ -301,7 +300,7 @@ export default function reducer(state = initialState, action = {}) {
     case GAME_CONTRIBUTE_START:
       return Immutable.merge(state, {
         gameContributionInProgress: true,
-        gameContributionError: ''
+        gameContributionError: ""
       });
 
     case GAME_CONTRIBUTE_SUCCEED:

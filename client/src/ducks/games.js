@@ -1,7 +1,10 @@
-import axios from 'axios';
-import Immutable from 'seamless-immutable';
+import axios from "axios";
+import Immutable from "seamless-immutable";
 
-const prefix = 'games_for_admin';
+const socketIOClient = require("socket.io-client");
+// import socketIOClient from "socket.io-client";
+// import config from "../config.json";
+const prefix = "games_for_admin";
 
 const LOADING_GAMES_START = `${prefix}/LOADING_GAMES_START`;
 const LOADING_GAMES_SUCCEED = `${prefix}/LOADING_GAMES_SUCCEED`;
@@ -106,9 +109,9 @@ const gameReactorSwitchStart = () => ({
   type: GAME_REACTOR_SWITCH_START
 });
 
-const gameReactorSwitchSucceed = ({ game, reactor }) => ({
+const gameReactorSwitchSucceed = (humanId, reactor) => ({
   type: GAME_REACTOR_SWITCH_SUCCEED,
-  humanId: game.humanId,
+  humanId,
   reactor
 });
 
@@ -144,9 +147,9 @@ const adminGameOverNoticeMake = (game, status) => ({
 
 // Game set autobetting
 
-const setAutobettingSucceed = (game, position) => ({
+const setAutobettingSucceed = (gameId, position) => ({
   type: GAME_SET_AUTOBETTING_SUCCEED,
-  game,
+  gameId,
   position
 });
 
@@ -158,28 +161,26 @@ const setAutobettingFailed = (game, position) => ({
 
 export const gameOver = game => () => {
   return axios
-    .post('/api/admin/games/gameover', {
+    .post("/api/admin/games/gameover", {
       game
     })
     .then(response => {
-      console.log('gameover secceeded');
       return response.data;
     })
     .catch(error => {
-      console.log('gameover failed: ', error);
+      console.log("gameover failed: ", error);
     });
 };
 
 export const setAutobetting = (game, position) => (dispatch, getState) => {
-  console.log('setAutobetting is here');
   return axios
-    .post('/api/admin/games/setAutobetting', {
-      game,
-      user: getState().auth.user,
+    .post("/api/admin/games/setAutobetting", {
+      game: game._id,
+      user: getState().auth.user._id,
+      hash: getState().auth.user._id + game._id,
       position
     })
     .then(response => {
-      console.log(response.data);
       dispatch(setAutobettingSucceed(response.data));
       return response.data;
     })
@@ -189,8 +190,25 @@ export const setAutobetting = (game, position) => (dispatch, getState) => {
 };
 
 export const adminGameOverNotice = game => (dispatch, getState) => {
-  console.log('adminGameOverNotice is here');
-  return dispatch(adminGameOverNoticeMake(game, 'closed'));
+  return dispatch(adminGameOverNoticeMake(game, "closed"));
+};
+
+export const gameOverCheck = game => (dispatch, getState) => {
+  return axios
+    .post("/api/admin/games/gameover-check", {
+      game
+    })
+    .then(response => {
+      if (response.data.gameIsOver == true) {
+        console.log("response.data.gameIsOver ", response.data.gameIsOver);
+        dispatch(gameStatusChange(response.data.game, "closed"));
+        dispatch(gameOver(response.data.game));
+        dispatch(adminGameOverNotice(response.data.game));
+      }
+    })
+    .catch(error => {
+      console.log(error);
+    });
 };
 
 export const gameReactorSwitch = (game, reactorSwitch) => (
@@ -199,12 +217,14 @@ export const gameReactorSwitch = (game, reactorSwitch) => (
 ) => {
   dispatch(gameReactorSwitchStart());
   return axios
-    .post('/api/admin/games/reactor-switch', {
-      game: game,
+    .post("/api/admin/games/reactor-switch", {
+      game,
       reactorSwitch: reactorSwitch
     })
     .then(response => {
-      dispatch(gameReactorSwitchSucceed(response.data));
+      const humanId = response.data.humanId;
+      const reactor = response.data.reactor;
+      dispatch(gameReactorSwitchSucceed(humanId, reactor));
       return response.data;
     })
     .catch(error => {
@@ -215,15 +235,15 @@ export const gameReactorSwitch = (game, reactorSwitch) => (
 export const gameStatusChange = (game, newStatus) => (dispatch, getState) => {
   dispatch(gameStatusChangeStart());
   return axios
-    .post('/api/admin/games/status-change', {
+    .post("/api/admin/games/status-change", {
       game,
       humanId: game.humanId,
       newStatus: newStatus
     })
     .then(response => {
       dispatch(gameStatusChangeSucceed(response.data));
-      if (newStatus === 'paused' || newStatus === 'closed') {
-        dispatch(gameReactorSwitch(game.humanId, 'off'));
+      if (newStatus === "paused" || newStatus === "closed") {
+        dispatch(gameReactorSwitch(game, "off"));
       }
       return response.data;
     })
@@ -247,7 +267,7 @@ export const loadGame = humanId => (dispatch, getState) => {
 export const loadGames = () => (dispatch, getState) => {
   dispatch(loadGamesStart());
   return axios
-    .get('/api/admin/games/list')
+    .get("/api/admin/games/list")
     .then(response => {
       dispatch(loadGamesSucceed(response.data.games));
     })
@@ -277,11 +297,11 @@ export const createGame = ({ bigPic, ...values }) => (dispatch, getState) => {
   }
   if (bigPic) {
     for (var i = 0; i < bigPic.length; i++) {
-      formData.append('bigPic', bigPic[i], bigPic[i].name);
+      formData.append("bigPic", bigPic[i], bigPic[i].name);
     }
   }
   return axios
-    .post('/api/admin/games/create', formData)
+    .post("/api/admin/games/create", formData)
     .then(response => {
       dispatch(createGameSucceed(response.data.game));
       return response.data;
@@ -293,23 +313,23 @@ export const createGame = ({ bigPic, ...values }) => (dispatch, getState) => {
 
 const initialState = Immutable({
   gamesLoadingInProgress: false,
-  gamesLoadingError: '',
+  gamesLoadingError: "",
   gamesLoadedAt: 0,
   gameLoadingInProgress: false,
-  gameLoadingError: '',
+  gameLoadingError: "",
   gameLoadedAt: 0,
   gameCreationInProgress: false,
-  gameCreationError: '',
+  gameCreationError: "",
   gameCreatedAt: 0,
   gameStatusChangingInProgress: false,
-  gameStatusChangingError: '',
+  gameStatusChangingError: "",
   gameStatusChangedAt: 0,
   gameDemolitionInProgress: false,
-  gameDemolitionError: '',
+  gameDemolitionError: "",
   gameDemolitedAt: 0,
   loadedGame: false,
   gameSetAutobettingSucceed: false,
-  gameSetAutobettingError: '',
+  gameSetAutobettingError: "",
   list: []
 });
 
@@ -319,7 +339,7 @@ export default function reducer(state = initialState, action = {}) {
     case LOADING_GAMES_START:
       return Immutable.merge(state, {
         gamesLoadingInProgress: true,
-        gamesLoadingError: ''
+        gamesLoadingError: ""
       });
 
     case LOADING_GAMES_SUCCEED:
@@ -327,7 +347,7 @@ export default function reducer(state = initialState, action = {}) {
         list: action.games,
         gamesLoadedAt: action.fetchedAt,
         gamesLoadingInProgress: false,
-        gamesLoadingError: ''
+        gamesLoadingError: ""
       });
 
     case LOADING_GAMES_FAILED:
@@ -339,14 +359,14 @@ export default function reducer(state = initialState, action = {}) {
     case CREATING_GAME_START:
       return Immutable.merge(state, {
         gameCreationInProgress: true,
-        gameCreationError: ''
+        gameCreationError: ""
       });
 
     case CREATING_GAME_SUCCEED:
       return Immutable.merge(state, {
         gameCreatedAt: action.fetchedAt,
         gameCreationInProgress: false,
-        gameCreationError: ''
+        gameCreationError: ""
       });
 
     case CREATING_GAME_FAILED:
@@ -358,7 +378,7 @@ export default function reducer(state = initialState, action = {}) {
     case LOADING_GAME_START:
       return Immutable.merge(state, {
         gameLoadingInProgress: true,
-        gameLoadingError: ''
+        gameLoadingError: ""
       });
 
     case LOADING_GAME_SUCCEED:
@@ -366,7 +386,7 @@ export default function reducer(state = initialState, action = {}) {
         loadedGame: action.game,
         gameLoadedAt: action.fetchedAt,
         gameLoadingInProgress: false,
-        gameLoadingError: ''
+        gameLoadingError: ""
       });
 
     case LOADING_GAME_FAILED:
@@ -378,7 +398,7 @@ export default function reducer(state = initialState, action = {}) {
     case CHANGING_GAME_STATUS_START:
       return Immutable.merge(state, {
         gameStatusChangingInProgress: true,
-        gameStatusChangingError: ''
+        gameStatusChangingError: ""
       });
 
     case CHANGING_GAME_STATUS_SUCCEED:
@@ -386,8 +406,8 @@ export default function reducer(state = initialState, action = {}) {
         gameStatusChangingInProgress: false,
         list: Immutable.flatMap(state.list, game => {
           if (game.humanId === action.humanId) {
-            if (action.status === 'closed' || action.status === 'paused') {
-              return { ...game, status: action.status, reactor: 'off' };
+            if (action.status === "closed" || action.status === "paused") {
+              return { ...game, status: action.status, reactor: "off" };
             } else {
               return { ...game, status: action.status };
             }
@@ -406,14 +426,14 @@ export default function reducer(state = initialState, action = {}) {
     case GAME_REACTOR_SWITCH_START:
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: true,
-        gameReactorSwitchError: ''
+        gameReactorSwitchError: ""
       });
 
     case GAME_REACTOR_SWITCH_SUCCEED:
       return Immutable.merge(state, {
         gameReactorSwitchInProgress: false,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
+          if (game.humanId === action.humanId) {
             return { ...game, reactor: action.reactor };
           } else {
             return game;
@@ -430,7 +450,7 @@ export default function reducer(state = initialState, action = {}) {
     case GAME_DEMOLITION_START:
       return Immutable.merge(state, {
         gameDemolitionInProgress: true,
-        gameDemolitionError: ''
+        gameDemolitionError: ""
       });
 
     case GAME_DEMOLITION_SUCCEED:
@@ -463,7 +483,7 @@ export default function reducer(state = initialState, action = {}) {
       return Immutable.merge(state, {
         gameSetAutobettingSucceed: true,
         list: Immutable.flatMap(state.list, game => {
-          if (game.humanId === action.game.humanId) {
+          if (game._id === action.gameId) {
             return {
               ...game,
               autoBetting: action.position
