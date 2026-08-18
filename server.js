@@ -13,8 +13,8 @@ const cron = require('node-cron');
 // Initial autobetting grab
 const autobettings = require('./routes/api/autobettings');
 
-cron.schedule('*/5 * * * * *', () => {
-  autoexec(null, null, null);
+cron.schedule('*/2 * * * * *', async () => {
+  await autoexec(null, null, null);
 });
 
 // Connect Database
@@ -40,8 +40,7 @@ app.use('/api/playground', require('./routes/api/playground'));
 app.use('/api/autobettings', require('./routes/api/autobettings'));
 
 // Serve static assets in production
-console.log(__dirname);
-// app.use('/api/upload', express.static(__dirname + '/upload'));
+// console.log(__dirname);
 app.use('/api/upload', express.static(__dirname + '/upload'));
 
 if (process.env.NODE_ENV === 'production') {
@@ -91,9 +90,13 @@ io.on('connection', socket => {
     console.log('server: timer for ' + game.humanId + ' was synced');
     io.sockets.emit('timerSync', game);
   });
-  socket.on('playgroundRefresh', games => {
-    console.log('server: ' + games.length + ' games to be refreshed');
-    io.sockets.emit('playgroundRefresh', games);
+  socket.on('autobetExe', shuttle => {
+    console.log('server: autobetExe');
+    io.sockets.emit('autobetExe', shuttle);
+  });
+  socket.on('playgroundRefresh', game => {
+    console.log('playground refreshed');
+    io.sockets.emit('playgroundRefresh', game);
   });
 });
 

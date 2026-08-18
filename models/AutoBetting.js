@@ -7,10 +7,10 @@ const AutoBettingSchema = new mongoose.Schema(
       required: true
     },
     game: {
-      type: Array,
-      required: true
+      type: mongoose.Types.ObjectId,
+      ref: 'games'
     },
-    clickTime: {
+    time: {
       type: Number,
       required: true
     }
