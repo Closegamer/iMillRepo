@@ -118,4 +118,12 @@ httpsServer.listen(socketSSLPort, () =>
   console.log(`Sockets for HTTPS started on port ${socketSSLPort}`)
 );
 
+// httpsServer.listen(socketSSLPort, () =>
+//   console.log(`Sockets for HTTPS started on port ${socketSSLPort}`)
+// );
+
+// server.listen(socketPort, () =>
+//   console.log(`Sockets started on port ${socketPort}`)
+// );
+
 module.exports = app;

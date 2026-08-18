@@ -29,8 +29,12 @@ export class App extends Component {
   }
 
   setAlert = msg => {
-    const socket = socketIOClient(this.state.endpoint);
-    socket.emit('alert', msg);
+    const endpoint =
+      window.location.protocol === "https:"
+        ? this.state.endpointHTTPS
+        : this.state.endpointHTTPS;
+    const socket = socketIOClient(endpoint);
+    socket.emit("alert", msg);
   };
 
   componentDidMount() {
