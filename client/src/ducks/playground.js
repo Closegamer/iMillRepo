@@ -2,6 +2,7 @@ import axios from 'axios';
 import Immutable from 'seamless-immutable';
 import { setBalanceSuccess } from './balance';
 import socketIOClient from 'socket.io-client';
+import config from '../config.json';
 
 const prefix = 'playground';
 
@@ -131,27 +132,8 @@ const playgroundRefreshExecute = games => ({
   games
 });
 
-export const refresh = games => (dispatch, getState) => {
-  console.log('playground refresh is here');
-
-  // const autobettingList = getState().playground.autobettingList[0];
-  if (games) {
-    return axios
-      .post('/api/autobettings/refresh-game/', {
-        games
-      })
-      .then(response => {
-        dispatch(playgroundRefreshExecute(response.data.games));
-        return response.data;
-      })
-      .catch(error => {
-        console.log('error: ', error);
-      });
-  }
-};
-
 export const getTimers = () => (dispatch, getState) => {
-  console.log('getTimers is here');
+  console.log('=====================================> getTimers is here');
   return axios
     .post('/api/autobettings/get-timers', {
       status: 'opened'
@@ -172,10 +154,30 @@ export const getTimers = () => (dispatch, getState) => {
     });
 };
 
+export const refresh = game => (dispatch, getState) => {
+  console.log('playground refresh is here');
+
+  const autobettingList = getState().playground.autobettingList[0];
+  if (autobettingList.length > 0) {
+    return axios
+      .post('/api/autobettings/refresh-game', {
+        autobettingList
+      })
+      .then(response => {
+        dispatch(playgroundRefreshExecute(response.data.games));
+        console.log('refreshed games: ', response.data.games);
+        return response.data;
+      })
+      .catch(error => {
+        console.log('error: ', error);
+      });
+  }
+};
+
 export const checkAutobettingSwitch = () => (dispatch, getState) => {
   console.log('checkAutobettingSwitch is here');
   return axios
-    .post('/api/autobettings/', {
+    .post('/api/autobettings', {
       user: getState().auth.user
     })
     .then(response => {
@@ -189,7 +191,7 @@ export const checkAutobettingSwitch = () => (dispatch, getState) => {
 };
 
 export const timerSync = game => (dispatch, getState) => {
-  console.log('timerSync is here');
+  console.log('================================== > timerSync is here ');
   return dispatch(timerSyncExecution(game));
 };
 
@@ -227,16 +229,17 @@ export const gameContribution = singleGame => (dispatch, getState) => {
       return response;
     })
     .then(response => {
+      console.log('response ================>', response.data);
       dispatch(
         setBalanceSuccess({
-          balance: { value: response.data.balance }
+          balance: response.data.balance
         })
       );
       return response;
     })
     .then(response => {
       dispatch(gameCardUpdateExecution(response.data.updatedGame));
-      const socket = socketIOClient('5.253.61.226:4001');
+      const socket = socketIOClient(config.socketEndpoint);
       socket.emit('gameCardUpdate', response.data.updatedGame);
       socket.emit('timerSync', response.data.updatedGame);
       return response.data;
@@ -403,24 +406,21 @@ export default function reducer(state = initialState, action = {}) {
         })
       });
     case PLAYGROUND_REFRESH:
-      const allGames = [...state.list.asMutable()];
-      const actGames = action.games;
-
-      const actGamesIds = actGames.map(g => g.humanId);
-
-      allGames.forEach((game, index) => {
-        if (actGamesIds.includes(game.humanId)) {
-          const refreshedGameIndex = actGames.findIndex(
-            g => g.humanId === game.humanId
-          );
-          const refreshedGame = actGames[refreshedGameIndex];
-          allGames[index] = refreshedGame;
-        }
+      action.games.forEach(actgame => {
+        return Immutable.merge(state, {
+          list: Immutable.flatMap(state.list, game => {
+            if (game.humanId === actgame.humanId) {
+              return {
+                ...game,
+                currentPrice: actgame.currentPrice,
+                winner: actgame.winner
+              };
+            } else {
+              return game;
+            }
+          })
+        });
       });
-      return Immutable.merge(state, {
-        list: Immutable(allGames)
-      });
-
     default:
       return state;
   }

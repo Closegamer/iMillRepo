@@ -7,12 +7,13 @@ import * as gamesActions from '../../../../ducks/games';
 import * as playgroundActions from '../../../../ducks/playground';
 import Form from './Form';
 import '../../styles.css';
+import config from '../../../../config.json';
 
 export class Edit extends Component {
   constructor() {
     super();
     this.state = {
-      endpoint: '5.253.61.226:4001'
+      endpoint: config.socketEndpoint
     };
   }
   static propTypes = {};
@@ -59,12 +60,12 @@ export class Edit extends Component {
       };
     }
     return (
-      <div className='monitor-cont'>
+      <div className="monitor-cont">
         {humanId && <h3>Редактировать игру</h3>}
         {!humanId && <h3>Новая</h3>}
         <MDBContainer>
           <MDBRow>
-            <MDBCol size='4'>
+            <MDBCol size="4">
               <Form onSubmit={this.onSubmit} initialValues={initialValues} />
             </MDBCol>
           </MDBRow>
