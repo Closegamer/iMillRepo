@@ -132,16 +132,12 @@ updateAutobettings = async () => {
     }
   }
 };
-
-updateAutobettings();
-
 // Routes
 router.post('/', async (req, res) => {
-  const user = req.body.user._id;
-
+  const user = req.body.user;
+  console.log('autobettings api');
   try {
     let userAutobettingGames = await AutoBetting.find({ user });
-    let gamePool = [];
 
     for (var i = 0; i < userAutobettingGames.length; i++) {
       gamePool.push(userAutobettingGames[i]);

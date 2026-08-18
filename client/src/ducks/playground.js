@@ -229,9 +229,10 @@ export const gameContribution = singleGame => (dispatch, getState) => {
       return response;
     })
     .then(response => {
+      console.log('response ================>', response.data);
       dispatch(
         setBalanceSuccess({
-          balance: { value: response.data.balance }
+          balance: response.data.balance
         })
       );
       return response;

@@ -41,7 +41,7 @@ class Single extends Component {
     const { autobettingList, game } = this.props;
     if (autobettingList) {
       for (var i = 0; i < autobettingList.length; i++) {
-        if (autobettingList[i].game === game._id) {
+        if (autobettingList[i].game[0]._id === game._id) {
           this.setState({ switchOn: true });
         }
       }
