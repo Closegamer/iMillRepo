@@ -62,7 +62,7 @@ export const setBalanceSuccess = data => ({
 });
 
 export const setBalance = ({ balance }) => dispatch => {
-  // console.log('balance duck: setBalance: ', balance);
+  console.log('balance duck: setBalance: ', balance);
   return axios
     .post('/api/users/balance', {
       balance

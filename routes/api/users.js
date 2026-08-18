@@ -141,10 +141,8 @@ router.post(
     }
 
     const { balance } = req.body;
-    console.log('api user balance post balance: ', balance);
-    const currentUserId = req.user.id;
 
-    console.log(currentUserId);
+    const user = req.user;
     try {
       const foundUserId = await User.findById(currentUserId);
       console.log(foundUserId);
